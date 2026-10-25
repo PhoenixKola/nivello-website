@@ -14,7 +14,7 @@ function entry(paths: LocalizedPaths, locale: Locale): MetadataRoute.Sitemap[num
   return {
     url: url(paths[locale]),
     alternates: {
-      languages: { en: url(paths.en), it: url(paths.it), 'x-default': url(paths.en) }
+      languages: { en: url(paths.en), it: url(paths.it), 'x-default': url(paths.it) }
     }
   }
 }

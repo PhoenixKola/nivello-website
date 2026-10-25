@@ -22,7 +22,7 @@ type SiteRoute = {
 }
 
 export const siteRoutes: SiteRoute[] = [
-  { key: 'home', paths: { en: '/', it: '/it/' }, labels: { en: 'Home', it: 'Home' }, nav: true },
+  { key: 'home', paths: { en: '/en/', it: '/' }, labels: { en: 'Home', it: 'Home' }, nav: true },
   { key: 'services', paths: { en: '/services/', it: '/it/services/' }, labels: { en: 'Services', it: 'Servizi' }, nav: true },
   { key: 'work', paths: { en: '/work/', it: '/it/work/' }, labels: { en: 'Our Work', it: 'Lavori' }, nav: true },
   { key: 'process', paths: { en: '/process/', it: '/it/process/' }, labels: { en: 'How we work', it: 'Metodo' }, nav: true },
@@ -63,13 +63,13 @@ export function getRoutePath(key: RouteKey, locale: Locale) {
 
 export function getPathLocale(path: string): Locale {
   const normalized = normalizePath(path)
-  return normalized === '/it' || normalized.startsWith('/it/') ? 'it' : 'en'
+  return normalized === '/' || normalized === '/it' || normalized.startsWith('/it/') ? 'it' : 'en'
 }
 
 export function findRouteByPath(path: string) {
   const normalized = normalizePath(path)
   return siteRoutes.find(route =>
-    Object.values(route.paths).some(routePath => normalizePath(routePath) === normalized)
+    (route.key === 'home' && normalized === '/it') || Object.values(route.paths).some(routePath => normalizePath(routePath) === normalized)
   )
 }
 

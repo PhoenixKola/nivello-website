@@ -62,7 +62,7 @@ export default function Header() {
   return (
     <header data-site-header className="sticky top-0 z-40 bg-stone-50/95 backdrop-blur-md dark:bg-slate-950/95">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:py-3.5">
-        <Link href={isItalian ? '/it/' : '/'} className="flex shrink-0 items-center gap-2" aria-label={isItalian ? 'Nivello, homepage' : 'Nivello home'}>
+        <Link href={getRoutePath('home', locale)} className="flex shrink-0 items-center gap-2" aria-label={isItalian ? 'Nivello, homepage' : 'Nivello home'}>
           <Image
             src="/nivello-logo-text-light.svg"
             alt="Nivello"

@@ -30,7 +30,7 @@ export const siteViewport: Viewport = {
 export function localeAlternates(paths: Record<Locale, string>, locale: Locale): Metadata['alternates'] {
   return {
     canonical: paths[locale],
-    languages: { en: paths.en, it: paths.it, 'x-default': paths.en }
+    languages: { en: paths.en, it: paths.it, 'x-default': paths.it }
   }
 }
 

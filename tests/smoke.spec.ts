@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('EN homepage renders', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Nivello')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern web development')
@@ -15,7 +15,7 @@ test('IT homepage renders', async ({ page }) => {
 })
 
 test('main navigation reaches the work page', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   const nav = page.getByRole('navigation', { name: 'Main navigation' }).first()
   await nav.getByRole('link', { name: 'Our Work' }).click()
   await expect(page).toHaveURL(/\/work\/$/)
@@ -24,7 +24,7 @@ test('main navigation reaches the work page', async ({ page }) => {
 })
 
 test('theme toggle switches the theme', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   const html = page.locator('html')
   await expect(html).toHaveClass(/\bdark\b/)
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
@@ -34,7 +34,7 @@ test('theme toggle switches the theme', async ({ page }) => {
 })
 
 test('project launcher carries context into the contact form', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   const launcher = page.getByRole('region', { name: 'Two quick answers, and your project is already taking shape.' })
   await launcher.getByRole('button', { name: /^Web app/ }).click()
   await launcher.getByRole('button', { name: /^Redesign/ }).click()
@@ -45,7 +45,7 @@ test('project launcher carries context into the contact form', async ({ page }) 
 })
 
 test('featured work defaults to ProGreen and exposes both project surfaces', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   const spotlight = page.getByRole('region', { name: 'Real projects, brought on stage.' })
   const projectTabs = spotlight.getByRole('tab')
 
@@ -77,7 +77,7 @@ test('case study loads', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-for (const path of ['/', '/it/', '/work/', '/contact/']) {
+for (const path of ['/', '/en/', '/it/', '/work/', '/contact/']) {
   test(`no horizontal overflow on mobile: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)
@@ -99,11 +99,11 @@ test('language switch links point to the matching page in the other language', a
 test('the 404 page offers the other language home, not a missing page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist/')
   expect(response?.status()).toBe(404)
-  await expect(page.locator('header a[href="/it/"]').first()).toBeAttached()
+  await expect(page.locator('header a[href="/"]').first()).toBeAttached()
   await expect(page.locator('a[href*="_not-found"]')).toHaveCount(0)
 })
 
-for (const [path, cta, email] of [['/', 'Start a conversation', 'office@nivello.it'], ['/it/', 'Iniziamo a parlarne', 'office@nivello.it']]) {
+for (const [path, cta, email] of [['/en/', 'Start a conversation', 'office@nivello.it'], ['/it/', 'Iniziamo a parlarne', 'office@nivello.it']]) {
   test(`homepage footer renders once with working links (${path})`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('footer#site-footer')).toHaveCount(1)
@@ -116,7 +116,16 @@ for (const [path, cta, email] of [['/', 'Start a conversation', 'office@nivello.
 
 
 test('classic homepage does not mount the dormant 3D experience', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/en/')
   await expect(page.locator('.home-assembly-hero')).toBeVisible()
   await expect(page.locator('[data-cin-root], canvas')).toHaveCount(0)
+})
+
+test('Italian is the default homepage and English remains accessible', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sviluppo web moderno')
+  await page.locator('header a[aria-label="English"]').first().click()
+  await expect(page).toHaveURL(/\/en\/$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
