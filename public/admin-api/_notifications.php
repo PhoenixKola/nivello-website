@@ -30,6 +30,8 @@ require_once __DIR__ . '/_ops.php';
 const NOTIF_LIMIT = 200;
 const NOTIF_SEEN_LIMIT = 1500;
 const NOTIF_LOOKBACK_DAYS = 14;
+/** Most reminders created by one pass; the rest follow on later passes. */
+const NOTIF_GENERATE_MAX_EVENTS = 40;
 const NOTIF_GENERATE_MIN_SECONDS = 30;
 /** Opening the bell asks for a fresh look, but never more often than this. */
 const NOTIF_GENERATE_FORCED_MIN_SECONDS = 3;
@@ -48,6 +50,41 @@ function notif_user_active(string $userId): bool
     return $user !== null && $user['status'] === 'active';
 }
 
+/** Adds the event to the document unless its key was already created. Returns true when added. */
+function notif_add(array &$doc, array $event): bool
+{
+    $doc['items'] = is_array($doc['items'] ?? null) ? $doc['items'] : [];
+    $seen = is_array($doc['seen'] ?? null) ? $doc['seen'] : [];
+    if (isset($seen[$event['key']])) {
+        return false;
+    }
+    $now = time();
+    $seen[$event['key']] = $now;
+    if (count($seen) > NOTIF_SEEN_LIMIT) {
+        asort($seen);
+        $seen = array_slice($seen, -NOTIF_SEEN_LIMIT, null, true);
+    }
+    $doc['seen'] = $seen;
+    array_unshift($doc['items'], [
+        'id' => new_id('ntf'),
+        'key' => $event['key'],
+        'type' => $event['type'],
+        'title' => mb_substr((string) $event['title'], 0, 160),
+        'body' => mb_substr((string) ($event['body'] ?? ''), 0, 240),
+        'link' => $event['link'] + ['tab' => null],
+        'at' => now_iso($now),
+        'readAt' => null,
+    ]);
+    if (count($doc['items']) > NOTIF_LIMIT) {
+        // Drop read items first, then the oldest.
+        $kept = array_values(array_filter($doc['items'], fn ($i) => $i['readAt'] === null));
+        $read = array_values(array_filter($doc['items'], fn ($i) => $i['readAt'] !== null));
+        $doc['items'] = array_slice(array_merge($kept, $read), 0, NOTIF_LIMIT);
+        usort($doc['items'], fn ($a, $b) => strcmp($b['at'], $a['at']));
+    }
+    return true;
+}
+
 /** Adds the notification unless its key was already created for this user. Returns true when added. */
 function notif_push(string $userId, array $event): bool
 {
@@ -55,35 +92,9 @@ function notif_push(string $userId, array $event): bool
         return false;
     }
     return notif_store($userId)->mutate(function (array &$doc, bool &$dirty) use ($event) {
-        $doc['items'] = is_array($doc['items'] ?? null) ? $doc['items'] : [];
-        $seen = is_array($doc['seen'] ?? null) ? $doc['seen'] : [];
-        if (isset($seen[$event['key']])) {
+        if (!notif_add($doc, $event)) {
             $dirty = false;
             return false;
-        }
-        $now = time();
-        $seen[$event['key']] = $now;
-        if (count($seen) > NOTIF_SEEN_LIMIT) {
-            asort($seen);
-            $seen = array_slice($seen, -NOTIF_SEEN_LIMIT, null, true);
-        }
-        $doc['seen'] = $seen;
-        array_unshift($doc['items'], [
-            'id' => new_id('ntf'),
-            'key' => $event['key'],
-            'type' => $event['type'],
-            'title' => mb_substr((string) $event['title'], 0, 160),
-            'body' => mb_substr((string) ($event['body'] ?? ''), 0, 240),
-            'link' => $event['link'] + ['tab' => null],
-            'at' => now_iso($now),
-            'readAt' => null,
-        ]);
-        if (count($doc['items']) > NOTIF_LIMIT) {
-            // Drop read items first, then the oldest.
-            $kept = array_values(array_filter($doc['items'], fn ($i) => $i['readAt'] === null));
-            $read = array_values(array_filter($doc['items'], fn ($i) => $i['readAt'] !== null));
-            $doc['items'] = array_slice(array_merge($kept, $read), 0, NOTIF_LIMIT);
-            usort($doc['items'], fn ($a, $b) => strcmp($b['at'], $a['at']));
         }
         return true;
     });
@@ -203,10 +214,17 @@ function notif_generate(array $user, int $tzOffset, bool $force = false): void
         }
     }
 
-    foreach ($events as $event) {
-        notif_push($user['id'], $event);
-    }
-    $store->mutate(function (array &$d) use ($now) {
+    // One locked write for the whole pass; a large import must not turn into hundreds of file writes or a wall of reminders.
+    $store->mutate(function (array &$d) use ($now, $events) {
+        $added = 0;
+        foreach ($events as $event) {
+            if ($added >= NOTIF_GENERATE_MAX_EVENTS) {
+                break;
+            }
+            if (notif_add($d, $event)) {
+                $added++;
+            }
+        }
         $d['generatedAt'] = $now;
     });
 }

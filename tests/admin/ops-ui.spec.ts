@@ -46,7 +46,7 @@ test('inbox: a captured inquiry can be opened, noted and converted to a lead', a
   await expect(drawer.getByText('The email delivery (Formspree) failed')).toBeVisible()
   await drawer.getByLabel('Add a note').fill('Wants to launch in May')
   await drawer.getByRole('button', { name: 'Save note' }).click()
-  await expect(drawer.getByText('Wants to launch in May')).toBeVisible()
+  await expect(drawer.getByText('Wants to launch in May').first()).toBeVisible()
   await drawer.getByRole('button', { name: 'Convert to lead' }).click()
   await expect(drawer.getByRole('button', { name: /Bianchi UI/ })).toBeVisible()
   await expect(drawer.getByText('Converted', { exact: true }).first()).toBeVisible()

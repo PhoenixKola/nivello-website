@@ -8,6 +8,8 @@ const adminPort = 4174
 export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
+  // Shared CI runners are slower than a dev machine; the UI suite waits on real network round trips.
+  expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

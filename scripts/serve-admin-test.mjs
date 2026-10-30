@@ -1,12 +1,15 @@
 // Local full-stack harness for the admin (Playwright "admin" project, or manual use):
 //   mock Google Maps scraper  -> 127.0.0.1:8191
 //   mock GitHub Actions API   -> 127.0.0.1:8192 (spawns scripts/lead-discovery-runner.mjs per dispatch)
-//   PHP built-in server       -> 127.0.0.1:4174 serving ./out (run `npm run build` first)
+//   PHP built-in server       -> 127.0.0.1:4175 (private), behind a small front server on 127.0.0.1:4174 that serves ./out
+//                                and proxies /admin-api to PHP (run `npm run build` first). PHP's built-in server stalls
+//                                browsers that open many parallel connections on Linux, so it never faces them directly.
 // Uses a fresh data directory and a random per-run callback secret; nothing touches real GitHub.
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { createServer, request as httpRequest } from 'node:http'
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { extname, join, normalize, resolve } from 'node:path'
 
 const root = resolve('.admin-test')
 const dataDir = resolve(root, 'data')
@@ -51,7 +54,7 @@ start('github', process.execPath, ['scripts/mock-github-actions.mjs'], {
   SCRAPER_URL: `http://127.0.0.1:${ports.scraper}`,
   RUNNER_TIME_SCALE: '0.02'
 })
-start('php', 'php', ['-S', `127.0.0.1:${ports.php}`, '-t', 'out'], {
+start('php', 'php', ['-S', `127.0.0.1:${ports.php + 1}`, '-t', 'out'], {
   NIVELLO_ADMIN_DATA_DIR: dataDir,
   NIVELLO_ADMIN_ACCESS_CODE: accessCode,
   NIVELLO_CREDENTIALS_KEY: credentialsKey,
@@ -64,4 +67,56 @@ start('php', 'php', ['-S', `127.0.0.1:${ports.php}`, '-t', 'out'], {
   NIVELLO_TEST_TIME_SCALE: '0.02',
   PHP_CLI_SERVER_WORKERS: '4'
 })
+
+const outRoot = resolve('out')
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2'
+}
+function staticFile(pathname) {
+  try {
+    const target = normalize(join(outRoot, decodeURIComponent(pathname)))
+    if (!target.startsWith(outRoot)) return null
+    const info = statSync(target)
+    return info.isDirectory() ? join(target, 'index.html') : target
+  } catch {
+    return null
+  }
+}
+createServer((req, res) => {
+  const { pathname } = new URL(req.url, 'http://localhost')
+  const file = pathname.startsWith('/admin-api/') ? null : staticFile(pathname)
+  if (file && (req.method === 'GET' || req.method === 'HEAD')) {
+    try {
+      const body = readFileSync(file)
+      res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Content-Length': body.length })
+      res.end(req.method === 'HEAD' ? undefined : body)
+      return
+    } catch {
+      // fall through to PHP
+    }
+  }
+  // One upstream connection per request so no PHP worker is ever held by an idle keep-alive socket.
+  const upstream = httpRequest(
+    { host: '127.0.0.1', port: ports.php + 1, path: req.url, method: req.method, headers: { ...req.headers, connection: 'close' }, agent: false },
+    response => {
+      res.writeHead(response.statusCode ?? 502, response.headers)
+      response.pipe(res)
+    }
+  )
+  upstream.on('error', () => {
+    if (!res.headersSent) res.writeHead(502)
+    res.end()
+  })
+  req.pipe(upstream)
+}).listen(ports.php, '127.0.0.1')
 console.log(`[admin-stack] http://127.0.0.1:${ports.php}/admin/`)
