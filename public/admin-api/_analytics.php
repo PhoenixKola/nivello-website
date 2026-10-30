@@ -14,7 +14,7 @@ if (!defined('NIVELLO_ADMIN')) {
 
 require_once __DIR__ . '/_geoip.php';
 
-const ANALYTICS_EVENTS = ['page_view', 'cta_click', 'project_launcher_start', 'project_launcher_complete', 'contact_start', 'contact_submit', 'work_case_study_open'];
+const ANALYTICS_EVENTS = ['page_view', 'cta_click', 'project_launcher_start', 'project_launcher_complete', 'contact_start', 'contact_attempt', 'contact_error', 'contact_submit', 'work_case_study_open'];
 const ANALYTICS_DEVICES = ['mobile', 'tablet', 'desktop'];
 const ANALYTICS_LOCALES = ['en', 'it'];
 const ANALYTICS_MAX_KEYS = 400;
@@ -283,6 +283,9 @@ function analytics_summary(string $from, string $to): array
         'totals' => $totals + [
             'contactSubmits' => $events['contact_submit'],
             'contactStarts' => $events['contact_start'],
+            'contactAttempts' => $events['contact_attempt'],
+            'contactErrors' => $events['contact_error'],
+            'caseStudyContactClicks' => $maps['labels']['cta_click:case_study_contact'] ?? 0,
             'launcherStarts' => $events['project_launcher_start'],
             'launcherCompletes' => $events['project_launcher_complete'],
             'caseStudyOpens' => $events['work_case_study_open'],

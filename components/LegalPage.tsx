@@ -95,7 +95,7 @@ export default function LegalPage({
         <div className="mx-auto grid max-w-6xl items-start gap-6 px-5 py-12 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:px-8 lg:py-16">
           <aside className="space-y-5 lg:sticky lg:top-28">
             <nav aria-label={content.center} className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none">
-              <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{content.center}</p>
+              <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.center}</p>
               {documents.map(document => {
                 const active = document.kind === kind
                 const Icon = document.icon
@@ -136,7 +136,7 @@ export default function LegalPage({
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{content.document}</p>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.document}</p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{content.labels[kind]}</p>
                 </div>
               </div>

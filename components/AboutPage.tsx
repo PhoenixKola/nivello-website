@@ -335,7 +335,7 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                     </div>
 
                     <div className={core ? 'mt-auto pt-20' : index === 3 ? 'mt-5 md:mt-0' : 'mt-8'}>
-                      <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${core ? 'text-[var(--brand-blue)] dark:text-sky-300' : 'text-slate-400 dark:text-slate-500'}`}>{principle.label}</p>
+                      <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${core ? 'text-[var(--brand-blue)] dark:text-sky-300' : 'text-slate-500 dark:text-slate-400'}`}>{principle.label}</p>
                       <h3 className={`${core ? 'mt-3 max-w-md text-3xl sm:text-4xl' : 'mt-2 text-xl'} font-display font-semibold tracking-tight`}>{principle.title}</h3>
                     </div>
 
@@ -392,7 +392,7 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                     viewport={{ once: true }}
                     transition={reducedMotion ? { duration: 0 } : { duration: 0.55, delay: 0.12 + index * 0.12, ease: 'easeOut' }}
                   />
-                  <span className="font-mono text-[9px] font-semibold text-slate-400 dark:text-slate-500">0{index + 1}</span>
+                  <span className="font-mono text-[9px] font-semibold text-slate-500 dark:text-slate-400">0{index + 1}</span>
                   <span className="mt-5 block text-xs font-semibold text-slate-700 dark:text-slate-200">{stage}</span>
                 </li>
               ))}

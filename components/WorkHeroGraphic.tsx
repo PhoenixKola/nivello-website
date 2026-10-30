@@ -38,7 +38,7 @@ export default function WorkHeroGraphic({ locale }: { locale: Locale }) {
             <LayoutDashboard className="h-3.5 w-3.5 text-[var(--brand-gold)]" />
             <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">{t.app}</span>
           </div>
-          <span className="border-l border-slate-200 pl-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:border-white/10 dark:text-slate-500">{t.appType}</span>
+          <span className="border-l border-slate-200 pl-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:border-white/10 dark:text-slate-400">{t.appType}</span>
         </div>
         <div className="relative aspect-[16/8] overflow-hidden rounded-xl border border-slate-100 bg-[#f6f7ef] dark:border-white/10">
           <Image src="/work-progreen-app-redacted.webp" alt="" fill sizes="(max-width: 1024px) 76vw, 420px" className="object-cover object-top" loading="eager" />

@@ -248,7 +248,7 @@ export default function HomeProjectStage({ locale }: { locale: Locale }) {
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               {hasApp ? (
                 <div className="w-full sm:w-auto">
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                     {t.surfaceLabel}
                   </p>
                   <div
@@ -289,7 +289,7 @@ export default function HomeProjectStage({ locale }: { locale: Locale }) {
               )}
 
               <div className="flex items-center gap-2">
-                <span className="mr-1 text-xs font-medium tabular-nums text-slate-400 dark:text-slate-500">
+                <span className="mr-1 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
                 </span>
                 <button
@@ -349,7 +349,7 @@ export default function HomeProjectStage({ locale }: { locale: Locale }) {
 
               {result && (
                 <div className="home-work-outcome">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                     {t.result}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{result}</p>

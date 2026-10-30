@@ -319,6 +319,9 @@ export type AnalyticsSummary = {
     sessions: number
     contactSubmits: number
     contactStarts: number
+    contactAttempts: number
+    contactErrors: number
+    caseStudyContactClicks: number
     launcherStarts: number
     launcherCompletes: number
     caseStudyOpens: number

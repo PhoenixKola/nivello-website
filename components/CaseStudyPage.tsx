@@ -177,7 +177,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                 <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                 <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
                 <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-600" />
-                <span className="ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-[11px] text-slate-400 dark:bg-slate-950/60 dark:text-slate-500">
+                <span className="ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-[11px] text-slate-400 dark:bg-slate-950/60 dark:text-slate-400">
                   {domain}
                 </span>
               </div>
@@ -304,6 +304,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
           <motion.div {...rise(0.1)} className="mt-10 flex justify-center">
             <Link
               href={getRoutePath('contact', locale)}
+              data-track-cta="case_study_contact"
               className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-[var(--brand-blue)] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--brand-blue)]/40 hover:shadow dark:border-white/10 dark:bg-white/[0.03] dark:text-[var(--brand-gold)] dark:hover:border-[var(--brand-gold)]/40"
             >
               {t.similar}

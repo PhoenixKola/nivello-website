@@ -108,7 +108,7 @@ function SelectField({
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
       </span>
     </label>
   )
@@ -139,6 +139,7 @@ export default function ContactForm({ locale = 'en' }: { locale?: Locale }) {
     setStatus('submitting')
     submissionId.current ??= newSubmissionId()
     const source = brief.build ? `launcher_${brief.build}` : 'direct'
+    track('contact_attempt', source)
     let delivered = false
     try {
       const response = await fetch(CONTACT_FORM_ENDPOINT, {
@@ -160,6 +161,7 @@ export default function ContactForm({ locale = 'en' }: { locale?: Locale }) {
       form.reset()
     } else {
       setStatus('error')
+      track('contact_error', source)
     }
   }
 
@@ -234,7 +236,7 @@ export default function ContactForm({ locale = 'en' }: { locale?: Locale }) {
           {status === 'submitting' ? content.submitting as string : content.submit as string}
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </button>
-        <p className="inline-flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+        <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
           {content.reassurance as string}
         </p>

@@ -148,7 +148,7 @@ export default function WorkShowcase({ locale }: { locale: Locale }) {
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="mb-3 h-1 w-10 rounded-full transition-all duration-300 group-hover:w-16" style={{ backgroundColor: project.color }} />
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{project.category}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{project.category}</p>
                     <h3 className="mt-2 font-display text-xl font-semibold text-slate-900 dark:text-slate-50">{project.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">{project.websiteSummary || project.desc}</p>
                     <ProjectTypeBadges kinds={['website']} locale={locale} className="mt-4" />
@@ -192,7 +192,7 @@ export default function WorkShowcase({ locale }: { locale: Locale }) {
                       </span>
                       <ProjectTypeBadges kinds={['app']} locale={locale} />
                     </div>
-                    <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">{project.title}</p>
+                    <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{project.title}</p>
                     <h3 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">{project.app.title}</h3>
                     <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base dark:text-slate-300/80">{project.app.description}</p>
                     <ul className="mt-6 space-y-3">

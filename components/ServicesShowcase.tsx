@@ -56,7 +56,7 @@ export default function ServicesShowcase({ locale }: { locale: Locale }) {
 
           <motion.div initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} transition={{ ...transition, delay: 0.1 }} className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_28px_70px_-36px_rgba(15,23,42,0.45)] dark:border-white/10 dark:bg-white/[0.035] dark:shadow-[0_28px_70px_-32px_rgba(0,0,0,0.75)] sm:p-6">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{t.flowLabel}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{t.flowLabel}</p>
               <span className="font-display text-2xl font-semibold text-slate-200 dark:text-slate-700">01—04</span>
             </div>
             <div className="mt-6">
@@ -72,7 +72,7 @@ export default function ServicesShowcase({ locale }: { locale: Locale }) {
                       <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">0{index + 1}</p>
                       <p className="mt-0.5 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{service.shortTitle}</p>
                     </div>
-                    <span className="inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 transition-colors group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-300">
+                    <span className="inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400 transition-colors group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-300">
                       {flowStages[locale][index]}
                       <ArrowRight className="h-3.5 w-3.5" style={{ color: service.color }} />
                     </span>

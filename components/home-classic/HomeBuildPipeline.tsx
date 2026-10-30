@@ -67,7 +67,7 @@ function ProjectArtifact({
         <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
         <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
         <span className="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-        <span className="ml-2 truncate text-[10px] font-medium text-slate-400 dark:text-slate-500">{titleLabel}</span>
+        <span className="ml-2 truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">{titleLabel}</span>
         <motion.span
           className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400"
           initial={false}
@@ -256,7 +256,7 @@ export default function HomeBuildPipeline({ locale }: { locale: Locale }) {
                     transition={ease}
                   />
                 </div>
-                <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-slate-500">
+                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   {String(active).padStart(2, '0')} / {String(stages.length).padStart(2, '0')}
                 </span>
               </div>
@@ -298,7 +298,7 @@ export default function HomeBuildPipeline({ locale }: { locale: Locale }) {
                         ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white dark:border-[var(--brand-gold)] dark:bg-[var(--brand-gold)] dark:text-slate-950'
                         : isDone
                           ? 'border-slate-300 bg-white text-slate-500 dark:border-white/25 dark:bg-slate-900 dark:text-slate-300'
-                          : 'border-slate-200 bg-white text-slate-400 dark:border-white/12 dark:bg-slate-900 dark:text-slate-500'
+                          : 'border-slate-200 bg-white text-slate-400 dark:border-white/12 dark:bg-slate-900 dark:text-slate-400'
                     }`}
                     initial={false}
                     animate={{ scale: isActive && !reducedMotion ? 1.06 : 1 }}
@@ -315,7 +315,7 @@ export default function HomeBuildPipeline({ locale }: { locale: Locale }) {
                     >
                       {stage.title}
                     </h3>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">{stage.duration}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{stage.duration}</span>
                   </div>
 
                   <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">
