@@ -49,7 +49,7 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
                   )}
                 </div>
 
-                <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{item.name}</p>
+                <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{item.name}</p>
                 <p className="mt-2 font-display text-3xl font-semibold leading-tight text-slate-900 dark:text-white">{item.range}</p>
                 <p className="mt-4 min-h-12 text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">{item.desc}</p>
 

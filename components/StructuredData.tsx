@@ -3,7 +3,7 @@ export default function StructuredData() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': ['Organization', 'LocalBusiness'],
+        '@type': 'Organization',
         '@id': 'https://www.nivello.it/#organization',
         name: 'Nivello',
         url: 'https://www.nivello.it',
@@ -28,10 +28,10 @@ export default function StructuredData() {
         '@id': 'https://www.nivello.it/#services',
         name: 'Nivello services',
         itemListElement: [
-          { '@type': 'Service', position: 1, name: 'React and Next.js web development', provider: { '@id': 'https://www.nivello.it/#organization' } },
-          { '@type': 'Service', position: 2, name: 'Website strategy', provider: { '@id': 'https://www.nivello.it/#organization' } },
-          { '@type': 'Service', position: 3, name: 'Marketing pages and messaging', provider: { '@id': 'https://www.nivello.it/#organization' } },
-          { '@type': 'Service', position: 4, name: 'Brand and product design', provider: { '@id': 'https://www.nivello.it/#organization' } }
+          { '@type': 'ListItem', position: 1, item: { '@type': 'Service', name: 'React and Next.js web development', provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 2, item: { '@type': 'Service', name: 'Website strategy', provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 3, item: { '@type': 'Service', name: 'Marketing pages and messaging', provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 4, item: { '@type': 'Service', name: 'Brand and product design', provider: { '@id': 'https://www.nivello.it/#organization' } } }
         ]
       }
     ]

@@ -12,9 +12,9 @@ import { getRoutePath, type Locale } from '@/lib/site'
 const STORAGE_KEY = 'nv_privacy_notice'
 
 const copy = {
-  en: { text: 'We use only necessary technical storage and privacy-friendly, cookieless aggregate statistics.', more: 'Learn more', ok: 'OK', label: 'Privacy notice' },
-  it: { text: 'Usiamo solo memorizzazione tecnica necessaria e statistiche aggregate senza cookie, rispettose della privacy.', more: 'Scopri di più', ok: 'OK', label: 'Avviso privacy' }
-} satisfies Record<Locale, { text: string; more: string; ok: string; label: string }>
+  en: { text: 'We use only necessary technical storage and privacy-friendly, cookieless aggregate statistics.', more: 'Learn more', moreLabel: 'Learn more about our cookie and storage policy', ok: 'OK', label: 'Privacy notice' },
+  it: { text: 'Usiamo solo memorizzazione tecnica necessaria e statistiche aggregate senza cookie, rispettose della privacy.', more: 'Scopri di più', moreLabel: 'Scopri di più sulla nostra cookie policy', ok: 'OK', label: 'Avviso privacy' }
+} satisfies Record<Locale, { text: string; more: string; moreLabel: string; ok: string; label: string }>
 
 export default function PrivacyNotice({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false)
@@ -51,7 +51,7 @@ export default function PrivacyNotice({ locale }: { locale: Locale }) {
     >
       <p className="leading-relaxed">
         {t.text}{' '}
-        <Link href={getRoutePath('cookies', locale)} className="font-semibold text-slate-900 underline underline-offset-2 hover:text-[var(--brand-blue)] dark:text-white dark:hover:text-[var(--brand-gold)]">
+        <Link href={getRoutePath('cookies', locale)} aria-label={t.moreLabel} className="font-semibold text-slate-900 underline underline-offset-2 hover:text-[var(--brand-blue)] dark:text-white dark:hover:text-[var(--brand-gold)]">
           {t.more}
         </Link>
       </p>

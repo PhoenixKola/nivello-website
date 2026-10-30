@@ -8,10 +8,14 @@ export const ANALYTICS_EVENTS = [
   'project_launcher_start',
   'project_launcher_complete',
   'contact_start',
+  'contact_attempt',
+  'contact_error',
   'contact_submit',
   'work_case_study_open'
 ] as const
 
+// contact_start: first focus in the form (once per session). contact_attempt: a valid submit was sent.
+// contact_error: delivery failed (the visitor saw the error message). contact_submit: delivery CONFIRMED.
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number]
 
 const ENDPOINT = '/admin-api/analytics-track.php'

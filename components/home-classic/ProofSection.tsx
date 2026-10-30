@@ -227,7 +227,7 @@ export default function ProofSection({ locale }: { locale: Locale }) {
                 <span className={`text-sm leading-snug sm:text-base ${isActive ? 'font-semibold' : 'font-medium'}`}>
                   {item.project.title}
                 </span>
-                <span className="text-xs text-slate-400 dark:text-slate-500">{item.project.category}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{item.project.category}</span>
               </button>
             )
           })}
@@ -270,7 +270,7 @@ export default function ProofSection({ locale }: { locale: Locale }) {
 
                 <div className="mt-8 grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2 dark:border-white/10">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{t.delivered}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{t.delivered}</p>
                     <ul className="mt-2.5 flex flex-wrap gap-1.5">
                       {project.services.map(service => (
                         <li
@@ -283,7 +283,7 @@ export default function ProofSection({ locale }: { locale: Locale }) {
                     </ul>
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{t.outcome}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{t.outcome}</p>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{project.result}</p>
                   </div>
                 </div>

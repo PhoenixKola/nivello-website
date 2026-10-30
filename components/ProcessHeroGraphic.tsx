@@ -49,7 +49,7 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
             {content.title as string}
           </p>
         </div>
-        <LayoutPanelTop className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" />
+        <LayoutPanelTop className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400" />
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[0.82fr_1.18fr]">
@@ -59,7 +59,7 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
             return (
               <div
                 key={stage}
-                className={`flex items-center gap-3 border-b border-slate-200 py-3 last:border-b-0 dark:border-white/10 ${active ? 'text-slate-950 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}
+                className={`flex items-center gap-3 border-b border-slate-200 py-3 last:border-b-0 dark:border-white/10 ${active ? 'text-slate-950 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
               >
                 <span className="h-7 w-1 shrink-0" style={{ backgroundColor: colors[index], opacity: active ? 1 : 0.42 }} />
                 <span className="w-5 text-[10px] font-semibold tabular-nums">0{index + 1}</span>
@@ -74,7 +74,7 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
             <span className="border border-purple-200 bg-purple-50 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-purple-700 dark:border-purple-400/20 dark:bg-purple-400/10 dark:text-purple-300">
               03 / 05
             </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
               {content.status as string}
             </span>
           </div>
@@ -87,7 +87,7 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
             <div className="flex gap-3">
               <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-purple)]" />
               <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
                   {content.ready as string}
                 </p>
                 <p className="mt-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -99,7 +99,7 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
 
           <div className="mt-auto flex items-end justify-between gap-3 pt-6">
             <div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
                 {content.next as string}
               </p>
               <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-200">{content.nextValue as string}</p>

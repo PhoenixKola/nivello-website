@@ -90,7 +90,7 @@ export default function Footer() {
           </div>
 
           <nav aria-label={content.explore}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">{content.explore}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{content.explore}</p>
             <ul className="mt-5 space-y-3">
               {exploreLinks.map(link => (
                 <li key={link.href}>
@@ -103,7 +103,7 @@ export default function Footer() {
           </nav>
 
           <nav aria-label={content.company}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">{content.company}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{content.company}</p>
             <ul className="mt-5 space-y-3">
               {companyLinks.map(link => (
                 <li key={link.href}>
@@ -116,7 +116,7 @@ export default function Footer() {
           </nav>
 
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">{content.contact}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{content.contact}</p>
             <a
               href="mailto:office@nivello.it"
               className="group mt-5 flex items-center justify-between border-b border-slate-300 pb-3 text-sm font-semibold text-slate-900 transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)] dark:border-white/15 dark:text-white dark:hover:border-sky-400 dark:hover:text-sky-400"
@@ -128,7 +128,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-slate-200 pt-6 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-500">
+        <div className="flex flex-col gap-2 border-t border-slate-200 pt-6 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-slate-400">
           <p>© {year} Nivello. {content.rights}</p>
           <p>Development · Design · Strategy</p>
         </div>

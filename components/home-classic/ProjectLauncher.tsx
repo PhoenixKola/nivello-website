@@ -352,7 +352,7 @@ export default function ProjectLauncher({ locale }: { locale: Locale }) {
                       />
                       <span
                         className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${
-                          lit ? 'text-slate-700 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'
+                          lit ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {label}
@@ -381,7 +381,7 @@ export default function ProjectLauncher({ locale }: { locale: Locale }) {
               <p aria-live="polite" className="min-h-5 text-sm font-medium text-slate-700 dark:text-slate-200">
                 {status}
               </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">{t.note}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.note}</p>
             </div>
           </div>
         </div>

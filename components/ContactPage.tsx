@@ -303,7 +303,7 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         isOpen
                           ? 'border-[var(--brand-blue)] text-[var(--brand-blue)] dark:border-[var(--brand-gold)] dark:text-[var(--brand-gold)]'
-                          : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-500'
+                          : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-400'
                       }`}
                     >
                       <Plus className="h-3.5 w-3.5" />

@@ -103,7 +103,7 @@ export default function ServiceDetailPage({ slug, locale = 'en' }: { slug: Servi
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold text-white" style={{ backgroundColor: service.color }}>0{index + 1}</span>
                   <div className="pt-1">
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{step}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400 dark:text-slate-500">{service.deliverables[index]}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{service.deliverables[index]}</p>
                   </div>
                 </div>
               ))}

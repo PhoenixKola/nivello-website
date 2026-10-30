@@ -151,6 +151,23 @@ test.describe('analytics', () => {
     expect(empty.body.data.previous).toMatchObject({ pageViews: 0, sessions: 0 })
   })
 
+  test('contact attempts, errors and case-study contact clicks are aggregated; confirmed stays separate', async () => {
+    const day = today()
+    const before = (await api.get(`analytics.php?action=summary&from=${day}&to=${day}`)).body.data.totals
+    await track({ e: 'contact_attempt', p: '/contact/', s: sid(21), c: 'direct' })
+    await track({ e: 'contact_error', p: '/contact/', s: sid(21), c: 'direct' })
+    await track({ e: 'contact_attempt', p: '/contact/', s: sid(21), c: 'direct' })
+    await track({ e: 'contact_submit', p: '/contact/', s: sid(21), c: 'direct' })
+    await track({ e: 'cta_click', p: '/work/alpha/', s: sid(21), c: 'case_study_contact' })
+    const after = (await api.get(`analytics.php?action=summary&from=${day}&to=${day}`)).body.data.totals
+    expect(after.contactAttempts - before.contactAttempts).toBe(2)
+    expect(after.contactErrors - before.contactErrors).toBe(1)
+    expect(after.contactSubmits - before.contactSubmits).toBe(1)
+    expect(after.caseStudyContactClicks - before.caseStudyContactClicks).toBe(1)
+    // Free-form events are still refused.
+    expect((await track({ e: 'contact_name', p: '/contact/', s: sid(21), c: 'Mario' })).status).toBeGreaterThanOrEqual(400)
+  })
+
   test('public ingestion is rate limited per client', async () => {
     clearRateLimits()
     let limited = 0

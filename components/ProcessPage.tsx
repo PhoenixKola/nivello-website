@@ -66,7 +66,7 @@ export default function ProcessPage({ locale }: { locale: Locale }) {
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-slate-900">
                       <step.icon aria-hidden="true" className="h-5 w-5" style={{ color: step.color }} />
                     </span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">{step.duration}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{step.duration}</span>
                   </div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">0{index + 1}</p>
                   <h2 className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-50">{step.title}</h2>

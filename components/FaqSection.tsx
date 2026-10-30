@@ -109,7 +109,7 @@ export default function FaqSection({ locale = 'en' }: { locale?: Locale }) {
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       isOpen
                         ? 'border-[var(--brand-gold)] text-[var(--brand-gold)]'
-                        : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-500'
+                        : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-400'
                     }`}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export default function FaqSection({ locale = 'en' }: { locale?: Locale }) {
           })}
         </div>
 
-        <p className="mt-4 text-xs text-slate-400 dark:text-slate-500">
+        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
           {content.outroStart}{' '}
           <Link href={getRoutePath('contact', locale)} className="text-[var(--brand-blue)] hover:text-blue-500 dark:text-[var(--brand-gold)] dark:hover:text-yellow-300">
             {content.link}

@@ -261,7 +261,10 @@ export default function Analytics() {
               </Card>
               <Card>
                 <CardHeader title="Contact funnel" />
-                <Funnel steps={[{ label: 'Sessions', value: t.sessions }, { label: 'Started the form', value: t.contactStarts }, { label: 'Submitted', value: t.contactSubmits }]} />
+                <Funnel steps={[{ label: 'Sessions', value: t.sessions }, { label: 'Started the form', value: t.contactStarts }, { label: 'Tried to send', value: t.contactAttempts }, { label: 'Confirmed sent', value: t.contactSubmits }]} />
+                <p className="px-5 pb-4 text-xs text-slate-500 dark:text-slate-400">
+                  {formatNumber(t.contactErrors)} failed send{t.contactErrors === 1 ? '' : 's'} · {formatNumber(t.caseStudyContactClicks)} click{t.caseStudyContactClicks === 1 ? '' : 's'} from case studies to the contact page. “Confirmed sent” counts only deliveries the visitor saw succeed.
+                </p>
               </Card>
             </div>
             <Card>
