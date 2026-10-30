@@ -570,7 +570,36 @@ export type ProposalSummary = {
   acceptedAt: string | null
 }
 
-export type ProjectDetail = { project: Project; inquiry: InboxSummary | null; proposals: ProposalSummary[]; invoices: InvoiceSummary[]; activities: OpsActivity[] }
+export type PaymentStatus = 'unpaid' | 'partial' | 'paid'
+
+/** Derived balance of one Fattura: money received through allocated payments (same currency only). */
+export type InvoiceBalance = {
+  currency: Currency
+  total: number
+  received: number
+  remaining: number
+  paymentStatus: PaymentStatus | null
+  overdue: boolean
+  /** Marked paid but not backed by payment records; settled, never counted as received. */
+  paidWithoutRecord: number
+  overpaid: boolean
+  paymentCount: number
+  foreignPaymentCount: number
+}
+
+export type ReconciliationWarning = { code: string; message: string; paymentId?: string; paymentIds?: string[]; invoiceId?: string }
+
+export type ProjectReconciliation = {
+  invoices: (InvoiceBalance & { id: string; number: string | null; status: InvoiceStatus; dueDate: string | null })[]
+  allocatedPaid: number
+  unallocatedPaid: number
+  currencies: Record<string, { invoiced: number; received: number; remaining: number; overdue: number }>
+  warnings: ReconciliationWarning[]
+}
+
+export type Receivables = Record<string, { count: number; remaining: number; overdueCount: number; overdueRemaining: number; partialCount: number }>
+
+export type ProjectDetail = { project: Project; inquiry: InboxSummary | null; proposals: ProposalSummary[]; invoices: InvoiceSummary[]; reconciliation: ProjectReconciliation; activities: OpsActivity[] }
 
 export type ProposalItem = { id: string; title: string; description: string; details: string; quantity: number; unit: ProposalUnit; unitPrice: number; optional: boolean; total: number; code?: string }
 export type ProposalSection = { id: string; title: string; note: string; order: number; subtotal: number; items: ProposalItem[] }
@@ -739,6 +768,8 @@ export type Invoice = {
   proposal: { id: string; number: string; status: ProposalStatus } | null
   createdBy: UserBrief | null
   xmlProblems: string[]
+  balance: InvoiceBalance
+  payments: InvoicePaymentRow[]
 }
 
 export type InvoiceSummary = {
@@ -754,10 +785,16 @@ export type InvoiceSummary = {
   projectId: string | null
   proposalId: string | null
   sdiStatus: SdiStatus
+  paymentStatus: PaymentStatus | null
+  received: number | null
+  remaining: number | null
+  paidWithoutRecord: number
   updatedAt: string
 }
 
-export type InvoiceDetail = { invoice: Invoice; billingReady: boolean; activities: OpsActivity[] }
+export type InvoicePaymentRow = { id: string; projectId: string; amount: number; currency: Currency; date: string | null; method: PaymentMethod; reference: string; recordedBy: UserBrief | null }
+
+export type InvoiceDetail = { invoice: Invoice; billingReady: boolean; activities: OpsActivity[]; warnings?: string[] }
 
 export type InvoiceLineInput = { description: string; quantity: number | string; unit: string; unitPrice: number | string; discountPercent: number | string; vatRate: number | string; vatNature: string; vatReference: string }
 export type InvoiceInput = Partial<{
@@ -774,3 +811,63 @@ export type InvoiceInput = Partial<{
   stampDuty: boolean
   lines: InvoiceLineInput[]
 }>
+
+/** In-app notification for the signed-in admin (reminders only update while an admin is online). */
+export type AppNotification = {
+  id: string
+  type: 'task_assigned' | 'task_due' | 'task_overdue' | 'lead_followup'
+  title: string
+  body: string
+  link: AgendaLink
+  at: string
+  read: boolean
+}
+export type NotificationSnapshot = { items: AppNotification[]; unread: number; total: number; now: string }
+
+// ── Clients & global search ──────────────────────────────────────────────────
+
+export type ClientLinkEntity = 'lead' | 'inbox' | 'project' | 'proposal' | 'invoice'
+
+export type Client = {
+  id: string
+  name: string
+  legalName: string
+  contactName: string
+  email: string
+  phone: string
+  sector: string
+  address: string
+  city: string
+  country: string
+  website: string
+  clientCode: string
+  notes: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type ClientInput = Partial<Omit<Client, 'id' | 'createdAt' | 'updatedAt'>>
+
+export type ClientRow = Pick<Client, 'id' | 'name' | 'contactName' | 'email' | 'phone' | 'sector' | 'clientCode' | 'updatedAt'> & { city?: string; links?: Partial<Record<ClientLinkEntity, number>>; reason?: string }
+
+export type ClientSuggestion = { entity: ClientLinkEntity; id: string; label: string; type: string; reason: string }
+
+export type ClientFinance = Record<string, { contracted: number; invoiced: number; paid: number; outstanding: number }>
+
+export type ClientDetail = {
+  client: Client
+  related: {
+    leads: { id: string; companyName: string; status: LeadStatus; city: string; nextAction: string; followUpAt: string | null; updatedAt: string }[]
+    inbox: InboxSummary[]
+    projects: { id: string; name: string; stage: string; priority: string; targetDate: string | null; due: string | null; value: number | null; currency: string; taskPercent: number | null; taskCount: number; completedTasks: number; updatedAt: string }[]
+    proposals: ProposalSummary[]
+    invoices: InvoiceSummary[]
+  }
+  finance: ClientFinance
+  timeline: { id: string; entity: string; entityId: string; label: string | null; message: string; at: string; actor: string | null }[]
+  suggestions: ClientSuggestion[]
+}
+
+export type SearchResultType = 'client' | 'lead' | 'project' | 'proposal' | 'invoice' | 'task' | 'milestone' | 'inbox'
+export type SearchResult = { type: SearchResultType; id: string; parentId?: string; title: string; subtitle: string; badge?: string }
+export type SearchResponse = { groups: { type: SearchResultType; items: SearchResult[] }[]; truncated: boolean; minLength: number }

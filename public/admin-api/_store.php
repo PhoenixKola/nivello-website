@@ -79,6 +79,7 @@ final class Store
             'projects' => [],
             'proposals' => [],
             'invoices' => [],
+            'clients' => [],
             'opsActivities' => [],
             'counters' => [],
             'settings' => [],

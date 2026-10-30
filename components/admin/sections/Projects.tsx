@@ -20,6 +20,7 @@ import PageHeader from '../ui/PageHeader'
 import { useToast } from '../ui/Toast'
 import { cx, divide, focusRing, surface } from '../ui/styles'
 import { fromForm, ProjectFields, toForm, type FormState } from './projects/ProjectForm'
+import TemplatePicker from './templates/TemplatePicker'
 import ProjectWorkspace from './projects/ProjectWorkspace'
 
 type View = 'pipeline' | 'all' | 'due' | 'archived'
@@ -214,6 +215,7 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
 function NewProjectModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
   const toast = useToast()
   const [form, setForm] = useState<FormState>(toForm())
+  const [templateId, setTemplateId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const submit = async (event: FormEvent) => {
@@ -221,9 +223,10 @@ function NewProjectModal({ open, onClose, onCreated }: { open: boolean; onClose:
     setBusy(true)
     setError(null)
     try {
-      const created = await api.createProject(fromForm(form) as Partial<Project>)
+      const created = templateId ? await api.createProjectFromTemplate(fromForm(form) as Partial<Project>, templateId) : await api.createProject(fromForm(form) as Partial<Project>)
       toast.success('Project created', created.project.name)
       setForm(toForm())
+      setTemplateId('')
       onCreated(created.project.id)
     } catch (err) {
       setError((err as Error).message)
@@ -249,6 +252,7 @@ function NewProjectModal({ open, onClose, onCreated }: { open: boolean; onClose:
       }
     >
       <form id="new-project" onSubmit={submit} noValidate>
+        <TemplatePicker value={templateId} onChange={setTemplateId} />
         <ProjectFields form={form} setForm={setForm} />
         {error && (
           <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-400/10 dark:text-red-300">

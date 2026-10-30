@@ -26,12 +26,24 @@ api_run([
         $status = (string) ($_GET['status'] ?? 'all');
         $q = mb_strtolower(trim((string) ($_GET['q'] ?? '')));
         $items = [];
+        $payment = (string) ($_GET['payment'] ?? 'all');
+        if (!in_array($payment, ['all', 'unpaid', 'partial', 'paid', 'overdue'], true)) {
+            throw new ApiError('VALIDATION_ERROR', 'Unknown payment filter.', 422);
+        }
         $counts = array_fill_keys(INVOICE_STATUSES, 0) + ['overdue' => 0];
+        $paymentCounts = ['unpaid' => 0, 'partial' => 0, 'paid' => 0, 'overdue' => 0];
         foreach ($state['invoices'] as $invoice) {
-            $summary = invoice_summary($invoice);
+            $summary = invoice_summary($invoice, $state);
             $counts[$summary['status']]++;
             $counts['overdue'] += $summary['due'] === 'overdue' ? 1 : 0;
+            if ($summary['paymentStatus'] !== null) {
+                $paymentCounts[$summary['paymentStatus']]++;
+                $paymentCounts['overdue'] += $summary['due'] === 'overdue' ? 1 : 0;
+            }
             if ($status !== 'all' && $summary['status'] !== $status && !($status === 'overdue' && $summary['due'] === 'overdue')) {
+                continue;
+            }
+            if ($payment !== 'all' && ($payment === 'overdue' ? $summary['due'] !== 'overdue' : $summary['paymentStatus'] !== $payment)) {
                 continue;
             }
             if ($q !== '' && !str_contains(mb_strtolower(($summary['number'] ?? '') . ' ' . $summary['clientName']), $q)) {
@@ -40,8 +52,10 @@ api_run([
             $items[] = $summary;
         }
         usort($items, fn ($a, $b) => strcmp($b['updatedAt'], $a['updatedAt']));
-        return ['invoices' => $items, 'counts' => $counts, 'billingReady' => !billing_profile_missing(billing_profile($state))];
+        return ['invoices' => $items, 'counts' => $counts, 'paymentCounts' => $paymentCounts, 'billingReady' => !billing_profile_missing(billing_profile($state))];
     },
+    /** Unpaid / partially paid / overdue receivables per currency (never converted). */
+    'GET receivables' => fn () => ['currencies' => receivables_summary(Store::instance()->read())],
     'GET get' => fn () => invoice_detail(Store::instance()->read(), v_id($_GET['id'] ?? '', 'inv', 'Invoice')),
     'GET suggest-client' => function () {
         $state = Store::instance()->read();
@@ -158,6 +172,9 @@ api_run([
             if ($status === 'draft' && $invoice['sdi']['transmissionStatus'] !== 'not_exported') {
                 throw new ApiError('VALIDATION_ERROR', 'The XML was already generated; the invoice can no longer return to draft.', 409);
             }
+            if ($status === 'cancelled' && invoice_linked_payments($state, $invoice)) {
+                throw new ApiError('INVOICE_HAS_PAYMENTS', 'Payments are allocated to this invoice. Unlink or re-allocate them on the project Finance tab before cancelling it.', 409);
+            }
             if ($status === 'cancelled' && $from === 'issued' && $reason === '') {
                 throw new ApiError('VALIDATION_ERROR', 'An issued Fattura cannot simply be deleted: describe the credit note (nota di credito) issued for it.', 422);
             }
@@ -176,15 +193,30 @@ api_run([
             $state['invoices'][$i] = $invoice;
             invoice_activity($state, $invoice, 'status', ['draft' => 'Returned to draft', 'issued' => 'Marked as issued externally', 'paid' => 'Marked as paid', 'cancelled' => 'Cancelled' . ($reason !== '' ? ': ' . $reason : '')][$status]);
 
-            // Optionally mirror the payment into the project once (never twice for the same invoice).
+            // Optionally record the payment still missing for this invoice. Existing allocated payments
+            // are respected, so marking an invoice paid never invents a second payment.
+            $warnings = [];
             if ($status === 'paid' && $recordPayment && $invoice['projectId']) {
                 $pi = ops_index($state, 'projects', $invoice['projectId'], 'Project');
-                $already = array_filter($state['projects'][$pi]['payments'] ?? [], fn ($p) => ($p['linkedInvoiceId'] ?? null) === $id);
-                if (!$already) {
-                    record_project_payment($state, $pi, ['amount' => $invoice['totals']['total'] / 100, 'date' => $paymentDate, 'method' => $invoice['paymentMode'] === 'MP05' ? 'bank_transfer' : 'other', 'reference' => 'Fattura ' . $invoice['number'], 'linkedInvoiceId' => $id], 'invoice-' . substr($id, 4), $confirmOverpayment);
+                $currency = $invoice['currency'];
+                if ($state['projects'][$pi]['currency'] !== $currency) {
+                    $warnings[] = 'The project is in ' . $state['projects'][$pi]['currency'] . ' and the invoice in ' . $currency . ': no payment was recorded (Nivello never converts currencies).';
+                } else {
+                    $missing = $invoice['totals']['total'] - invoice_received(invoice_linked_payments($state, $invoice), $currency);
+                    if ($missing > 0) {
+                        record_project_payment($state, $pi, ['amount' => $missing / 100, 'date' => $paymentDate, 'method' => $invoice['paymentMode'] === 'MP05' ? 'bank_transfer' : 'other', 'reference' => 'Fattura ' . $invoice['number'], 'linkedInvoiceId' => $id], 'invoice-' . substr($id, 4) . '-' . $missing, $confirmOverpayment);
+                    }
                 }
             }
-            return invoice_detail($state, $id);
+            if ($status === 'paid' && !$recordPayment) {
+                $b = invoice_balance($state, $invoice);
+                if ($b['paidWithoutRecord'] > 0) {
+                    $warnings[] = 'Marked paid without a payment record for ' . money_label($b['paidWithoutRecord'], $invoice['currency']) . '. Record or allocate the payment on the project Finance tab.';
+                }
+            }
+            $detail = invoice_detail($state, $id);
+            $detail['warnings'] = $warnings;
+            return $detail;
         });
     },
     /** Records what happened after the user submitted the XML outside Nivello. */

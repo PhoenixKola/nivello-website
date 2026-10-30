@@ -7,6 +7,7 @@ import { CURRENCIES } from '@/lib/admin/constants'
 import { formatDay, formatMoney } from '@/lib/admin/format'
 import type { BillingMeta, ClientBilling, Invoice, InvoiceDetail, InvoiceLineInput, SdiStatus } from '@/lib/admin/types'
 import { useAdmin } from '../../AdminContext'
+import ClientPicker from '../../ui/ClientPicker'
 import { Badge } from '../../ui/Badge'
 import { Button } from '../../ui/Button'
 import { Card, CardHeader } from '../../ui/Card'
@@ -17,6 +18,7 @@ import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
 import PageHeader from '../../ui/PageHeader'
 import { cx, fieldBase, focusRing, surface } from '../../ui/styles'
+import { InvoiceBalancePanel } from '../finance/Reconciliation'
 import { ActivityTimeline, RecordLink } from '../ops/shared'
 import { INVOICE_STATUS_META, SDI_STATUS_META } from './meta'
 
@@ -131,6 +133,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
   const [paidOpen, setPaidOpen] = useState(false)
   const [paidDate, setPaidDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [recordPayment, setRecordPayment] = useState(true)
+  const [overpay, setOverpay] = useState<string | null>(null)
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -335,6 +338,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
         <fieldset disabled={!editable} className="min-w-0">
           <div className={surface}>
             <FormBlock title="Client billing details" description="The fiscal identity on this Fattura. It is a snapshot: later lead or project edits do not change it.">
+              <ClientPicker entity="invoice" recordId={inv.id} className="mb-3" />
               <div className="grid grid-cols-6 gap-3">
                 <TextField label="Legal name" wrapperClassName="col-span-6" maxLength={80} value={draft.client.name} onChange={e => setClient('name', e.target.value)} />
                 <TextField label="Partita IVA" wrapperClassName="col-span-6 sm:col-span-3" maxLength={11} value={draft.client.vatNumber} onChange={e => setClient('vatNumber', e.target.value.replace(/\s/g, ''))} />
@@ -498,6 +502,8 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
             </div>
           </Card>
 
+          <InvoiceBalancePanel invoice={inv} />
+
           <Card>
             <CardHeader title="Activity" />
             <ActivityTimeline activities={detail.activities} />
@@ -507,22 +513,35 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
 
       <Modal
         open={paidOpen}
-        onClose={() => setPaidOpen(false)}
+        onClose={() => { setPaidOpen(false); setOverpay(null) }}
         size="sm"
         title="Mark as paid"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setPaidOpen(false)}>
+            <Button variant="ghost" onClick={() => { setPaidOpen(false); setOverpay(null) }}>
               Cancel
             </Button>
             <Button
               variant="primary"
               loading={busy === 'paid'}
               onClick={async () => {
-                if (await run('paid', () => api.invoiceStatus(id, 'paid', { recordPayment: recordPayment && !!inv.projectId, paymentDate: paidDate, confirmOverpayment: true }), 'Marked as paid')) setPaidOpen(false)
+                setBusy('paid')
+                try {
+                  const next = await api.invoiceStatus(id, 'paid', { recordPayment: recordPayment && !!inv.projectId, paymentDate: paidDate, confirmOverpayment: overpay !== null })
+                  apply(next)
+                  setPaidOpen(false)
+                  setOverpay(null)
+                  toast.success('Marked as paid')
+                  next.warnings?.forEach(w => toast.info('Check the payment record', w))
+                } catch (err) {
+                  if (err instanceof ApiError && (err.code === 'OVERPAYMENT' || err.code === 'INVOICE_OVERPAYMENT')) setOverpay(err.message)
+                  else toast.error('Not done', (err as Error).message)
+                } finally {
+                  setBusy(null)
+                }
               }}
             >
-              Mark paid
+              {overpay ? 'Record anyway' : 'Mark paid'}
             </Button>
           </>
         }
@@ -530,9 +549,14 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
         <div className="space-y-3">
           <TextField label="Payment received on" type="date" value={paidDate} onChange={e => setPaidDate(e.target.value)} />
           {inv.projectId ? (
-            <Switch checked={recordPayment} onChange={setRecordPayment} label="Record this payment in the project" description="Adds the full amount to the project’s payments once. It is skipped if a payment linked to this Fattura already exists." />
+            <Switch checked={recordPayment} onChange={setRecordPayment} label="Record this payment in the project" description="Records only the amount still missing, as a payment allocated to this Fattura. Payments already allocated are respected, so nothing is counted twice. Off: the Fattura is settled without a payment record." />
           ) : (
             <p className="text-xs text-slate-500">This Fattura is not linked to a project, so no project payment is recorded.</p>
+          )}
+          {overpay && (
+            <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
+              {overpay}
+            </p>
           )}
         </div>
       </Modal>

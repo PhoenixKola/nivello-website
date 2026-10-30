@@ -19,6 +19,7 @@ import PageHeader from '../ui/PageHeader'
 import { cx, divide, focusRing, sectionTitle } from '../ui/styles'
 import { SourceTag, useOpenAgendaLink } from './agenda/AgendaParts'
 import DiscoveryCard from './DiscoveryCard'
+import { ReceivablesSummary } from './finance/Reconciliation'
 
 const STATUS_BAR: Record<LeadStatus, string> = {
   new: 'bg-sky-500',
@@ -405,6 +406,9 @@ export default function Dashboard() {
           </div>
           <div className="order-3 lg:order-none">
             <Pipeline data={data} />
+          </div>
+          <div className="order-3 lg:order-none empty:hidden">
+            <ReceivablesSummary />
           </div>
           <Card className="order-5 lg:order-none">
             <CardHeader

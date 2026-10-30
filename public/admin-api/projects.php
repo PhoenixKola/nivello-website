@@ -7,18 +7,21 @@ require __DIR__ . '/_ops.php';
 require __DIR__ . '/_invoices.php';
 require __DIR__ . '/_finance.php';
 require __DIR__ . '/_vault.php';
+require __DIR__ . '/_templates.php';
+require __DIR__ . '/_notifications.php';
 
 function project_detail(array $state, string $id): array
 {
     $project = $state['projects'][ops_index($state, 'projects', $id, 'Project')];
     $inquiry = ops_find($state, 'inbox', $project['inboxId']);
     $proposals = array_values(array_map('proposal_summary', array_filter($state['proposals'], fn ($p) => $p['projectId'] === $id || $p['id'] === $project['proposalId'])));
-    $invoices = array_values(array_map(fn ($inv) => invoice_summary($inv), array_filter($state['invoices'] ?? [], fn ($inv) => ($inv['projectId'] ?? null) === $id)));
+    $invoices = array_values(array_map(fn ($inv) => invoice_summary($inv, $state), array_filter($state['invoices'] ?? [], fn ($inv) => ($inv['projectId'] ?? null) === $id)));
     return [
         'project' => project_view($state, $project, gmdate('Y-m-d')),
         'inquiry' => $inquiry ? inbox_summary($inquiry) : null,
         'proposals' => $proposals,
         'invoices' => $invoices,
+        'reconciliation' => project_reconciliation($state, $state['projects'][ops_index($state, 'projects', $id, 'Project')]),
         'activities' => ops_activities_for($state, 'project', $id),
     ];
 }
@@ -86,6 +89,47 @@ function log_task_assignment(array &$state, string $projectId, ?string $before, 
         ? 'Task assigned to ' . ($people[$after]['displayName'] ?? 'a team member') . ': ' . $task['title']
         : 'Task unassigned: ' . $task['title'];
     add_ops_activity($state, 'project', $projectId, 'task_assigned', $message, ['taskId' => $task['id'], 'assigneeUserId' => $after]);
+    notif_task_assigned($state, $projectId, $task, $before, $after);
+}
+
+/**
+ * Copies a template's milestones and tasks into a project through the normal milestone/task input
+ * validators (fresh ids, order and milestone links preserved) and records the run on the project.
+ * Existing milestones and tasks are never touched.
+ */
+function apply_template_to_project(array &$state, int $pi, array $template, string $baseDate): array
+{
+    $projectId = $state['projects'][$pi]['id'];
+    $work = template_build_work($template, $baseDate);
+    $state['projects'][$pi]['milestones'] ??= [];
+    $state['projects'][$pi]['tasks'] ??= [];
+    if (count($state['projects'][$pi]['milestones']) + count($work['milestones']) > 200 || count($state['projects'][$pi]['tasks']) + count($work['tasks']) > 1000) {
+        throw new ApiError('VALIDATION_ERROR', 'This project would exceed the milestone or task limit.', 422);
+    }
+    $runId = new_id('tpr');
+    $milestoneIds = [];
+    foreach ($work['milestones'] as $i => $input) {
+        $milestone = project_milestone_input($input);
+        $milestone['projectId'] = $projectId;
+        $milestone['order'] = count($state['projects'][$pi]['milestones']);
+        $milestone['templateRunId'] = $runId;
+        $state['projects'][$pi]['milestones'][] = $milestone;
+        $milestoneIds[$i] = $milestone['id'];
+    }
+    foreach ($work['tasks'] as $input) {
+        $task = project_task_input([
+            'title' => $input['title'], 'description' => $input['description'], 'priority' => $input['priority'],
+            'dueDate' => $input['dueDate'], 'milestoneId' => $input['milestoneIndex'] !== null ? ($milestoneIds[$input['milestoneIndex']] ?? null) : null,
+        ], $state['projects'][$pi]);
+        $task['order'] = count($state['projects'][$pi]['tasks']);
+        $task['templateRunId'] = $runId;
+        $state['projects'][$pi]['tasks'][] = $task;
+    }
+    $run = ['runId' => $runId, 'templateId' => $template['id'], 'templateName' => $template['name'], 'appliedAt' => now_iso(), 'baseDate' => $baseDate, 'milestones' => count($work['milestones']), 'tasks' => count($work['tasks'])] + (function_exists('activity_actor') ? activity_actor() : []);
+    $state['projects'][$pi]['appliedTemplates'] = array_slice([...($state['projects'][$pi]['appliedTemplates'] ?? []), $run], -50);
+    $state['projects'][$pi]['updatedAt'] = now_iso();
+    add_ops_activity($state, 'project', $projectId, 'template_applied', 'Template applied: ' . $template['name'] . ' (' . count($work['milestones']) . ' milestones, ' . count($work['tasks']) . ' tasks)', ['templateId' => $template['id'], 'runId' => $runId]);
+    return $run;
 }
 
 api_run([
@@ -121,11 +165,16 @@ api_run([
     },
     'GET get' => fn () => project_detail(Store::instance()->read(), v_id($_GET['id'] ?? '', 'prj', 'Project id')),
     'POST create' => function () {
-        $fields = json_body()['project'] ?? [];
+        $body = json_body();
+        $fields = $body['project'] ?? [];
         if (!is_array($fields)) {
             throw new ApiError('VALIDATION_ERROR', 'Project details are required.', 422);
         }
-        return Store::instance()->mutate(function (array &$state) use ($fields) {
+        // Optional: start from a template (read before the CRM lock is taken, then copied in the same write).
+        $template = isset($body['templateId']) && $body['templateId'] !== null && $body['templateId'] !== ''
+            ? template_find(templates_read(), v_id($body['templateId'], 'ptpl', 'Template id'))
+            : null;
+        return Store::instance()->mutate(function (array &$state) use ($fields, $template) {
             if (count($state['projects']) >= PROJECT_LIMIT) {
                 throw new ApiError('VALIDATION_ERROR', 'Project limit reached.', 422);
             }
@@ -136,6 +185,12 @@ api_run([
             }
             $state['projects'][] = $project;
             add_ops_activity($state, 'project', $project['id'], 'created', 'Project created in ' . PROJECT_STAGE_LABELS[$project['stage']]);
+            if ($template !== null) {
+                if (!$template['enabled']) {
+                    throw new ApiError('VALIDATION_ERROR', 'This template is disabled.', 422);
+                }
+                apply_template_to_project($state, array_key_last($state['projects']), $template, $project['startDate'] ?? gmdate('Y-m-d'));
+            }
             if ($project['leadId']) {
                 add_activity($state, $project['leadId'], 'project_linked', 'Project "' . $project['name'] . '" created', ['projectId' => $project['id']]);
             }
@@ -286,6 +341,31 @@ api_run([
             return project_detail($state, $projectId);
         });
     },
+    // Applies a template to an existing project. Requires the explicit confirmation flag; a template that
+    // already ran on this project needs a second explicit confirmation (confirmDuplicate).
+    'POST template-apply' => function () {
+        $body = json_body();
+        $projectId = v_id($body['projectId'] ?? '', 'prj', 'Project id');
+        $templateId = v_id($body['templateId'] ?? '', 'ptpl', 'Template id');
+        $baseDate = v_date($body['baseDate'] ?? null, 'Base date');
+        if (!v_bool($body['confirm'] ?? false)) {
+            throw new ApiError('CONFIRMATION_REQUIRED', 'Confirm that you want to add this template\'s milestones and tasks.', 409);
+        }
+        $confirmDuplicate = v_bool($body['confirmDuplicate'] ?? false);
+        $template = template_find(templates_read(), $templateId);
+        if (!$template['enabled']) {
+            throw new ApiError('VALIDATION_ERROR', 'This template is disabled.', 422);
+        }
+        return Store::instance()->mutate(function (array &$state) use ($projectId, $template, $baseDate, $confirmDuplicate) {
+            $pi = ops_index($state, 'projects', $projectId, 'Project');
+            $already = array_filter($state['projects'][$pi]['appliedTemplates'] ?? [], fn ($run) => ($run['templateId'] ?? null) === $template['id']);
+            if ($already && !$confirmDuplicate) {
+                throw new ApiError('TEMPLATE_ALREADY_APPLIED', 'This template was already applied to this project. Confirm to add its items again.', 409, ['runs' => array_values($already)]);
+            }
+            apply_template_to_project($state, $pi, $template, $baseDate ?? ($state['projects'][$pi]['startDate'] ?? null) ?? gmdate('Y-m-d'));
+            return project_detail($state, $projectId);
+        });
+    },
     'POST payment-create' => function () {
         $body = json_body();
         $projectId = v_id($body['projectId'] ?? '', 'prj', 'Project id');
@@ -312,9 +392,25 @@ api_run([
             $before = $payments[$index];
             $after = payment_input($state, $state['projects'][$pi], $input, $before);
             guard_overpayment($state, $state['projects'][$pi], payments_total($payments, $id) + $after['amount'], $confirm);
+            if ($after['amount'] !== $before['amount'] || ($after['linkedInvoiceId'] ?? null) !== ($before['linkedInvoiceId'] ?? null)) {
+                guard_payment_allocation($state, $after, $id, $confirm);
+            }
             $state['projects'][$pi]['payments'][$index] = $after;
             $state['projects'][$pi]['updatedAt'] = now_iso();
             add_ops_activity($state, 'project', $projectId, 'payment_updated', 'Payment updated: ' . money_label($before['amount'], $before['currency']) . ' → ' . money_label($after['amount'], $after['currency']), ['paymentId' => $id, 'amount' => $after['amount']]);
+            return project_detail($state, $projectId);
+        });
+    },
+    /** Allocates a received payment to an invoice, or (invoiceId null) leaves it unallocated. */
+    'POST payment-allocate' => function () {
+        $body = json_body();
+        $projectId = v_id($body['projectId'] ?? '', 'prj', 'Project id');
+        $id = v_id($body['id'] ?? '', 'pay', 'Payment id');
+        $invoiceId = $body['invoiceId'] ?? null;
+        $confirm = v_bool($body['confirmOverpayment'] ?? false);
+        return Store::instance()->mutate(function (array &$state) use ($projectId, $id, $invoiceId, $confirm) {
+            $pi = ops_index($state, 'projects', $projectId, 'Project');
+            allocate_project_payment($state, $pi, $id, is_string($invoiceId) && $invoiceId !== '' ? $invoiceId : null, $confirm);
             return project_detail($state, $projectId);
         });
     },

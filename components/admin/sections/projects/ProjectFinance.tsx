@@ -14,8 +14,8 @@ import { Select } from '../../ui/Listbox'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
 import { cx, divide, focusRing } from '../../ui/styles'
-import { Badge } from '../../ui/Badge'
-import { INVOICE_STATUS_META, PAYMENT_METHOD_LABEL } from '../invoices/meta'
+import { AllocateControl, ReconciliationPanel } from '../finance/Reconciliation'
+import { PAYMENT_METHOD_LABEL } from '../invoices/meta'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const newRequestId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`)
@@ -57,7 +57,7 @@ type Draft = { amount: string; date: string; method: PaymentMethod; reference: s
 const blankDraft = (): Draft => ({ amount: '', date: today(), method: 'bank_transfer', reference: '', note: '', linkedInvoiceId: '' })
 
 export default function ProjectFinance({ detail, onChange }: { detail: ProjectDetail; onChange: (detail: ProjectDetail) => void }) {
-  const { people, navigate } = useAdmin()
+  const { people } = useAdmin()
   const toast = useToast()
   const p = detail.project
   const [editing, setEditing] = useState<ProjectPayment | 'new' | null>(null)
@@ -87,7 +87,7 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
       setOverpay(null)
       toast.success(editing === 'new' ? 'Payment recorded' : 'Payment updated')
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'OVERPAYMENT') setOverpay(err.message)
+      if (err instanceof ApiError && (err.code === 'OVERPAYMENT' || err.code === 'INVOICE_OVERPAYMENT')) setOverpay(err.message)
       else toast.error('Payment not saved', (err as Error).message)
     } finally {
       setBusy(false)
@@ -109,7 +109,7 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
 
       <Block
         title="Payments received"
-        description="Record each payment from the client as it arrives."
+        description="Record each payment as it arrives and allocate it to the Fattura it settles, or leave it unallocated."
         actions={
           <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open()}>
             Record payment
@@ -137,7 +137,7 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
                     <td className="px-3 py-3">
                       <span className="block text-slate-800 dark:text-slate-100">{PAYMENT_METHOD_LABEL[payment.method]}</span>
                       {(payment.reference || payment.note) && <span className="block text-xs text-slate-500">{[payment.reference, payment.note].filter(Boolean).join(' · ')}</span>}
-                      {payment.linkedInvoiceId && <span className="block text-xs text-slate-500">Fattura {detail.invoices.find(i => i.id === payment.linkedInvoiceId)?.number ?? ''}</span>}
+                      <AllocateControl detail={detail} payment={payment} onChange={onChange} />
                     </td>
                     <td className="px-3 py-3 text-xs text-slate-500">{recorder(payment.recordedByUserId) ?? '—'}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{formatMoney(payment.amount, payment.currency)}</td>
@@ -164,21 +164,7 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
         )}
       </Block>
 
-      {detail.invoices.length > 0 && (
-        <Block title="Invoiced (Fatture)" description="Invoices raise a request for payment; they only count as paid once a payment is recorded above.">
-          <ul className={divide}>
-            {detail.invoices.map(inv => (
-              <li key={inv.id}>
-                <button type="button" onClick={() => navigate('proposals', { doc: 'invoices', invoice: inv.id })} className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}>
-                  <span className="min-w-0 flex-1 text-sm font-medium text-slate-900 dark:text-white">{inv.number ? `Fattura ${inv.number}` : 'Fattura draft'}</span>
-                  <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
-                  <span className="w-28 text-right text-sm tabular-nums text-slate-700 dark:text-slate-200">{formatMoney(inv.total, inv.currency)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Block>
-      )}
+      <ReconciliationPanel detail={detail} />
 
       <Modal
         open={editing !== null}
@@ -212,14 +198,14 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
             <Select label="Method" value={draft.method} onChange={v => setDraft(d => ({ ...d, method: v }))} options={(Object.keys(PAYMENT_METHOD_LABEL) as PaymentMethod[]).map(value => ({ value, label: PAYMENT_METHOD_LABEL[value] }))} />
           </div>
           <TextField label="Reference (optional)" maxLength={120} value={draft.reference} onChange={e => setDraft(d => ({ ...d, reference: e.target.value }))} placeholder="e.g. CRO / transfer reference" />
-          {detail.invoices.length > 0 && (
+          {detail.reconciliation.invoices.length > 0 && (
             <div>
-              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">Linked Fattura (optional)</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">Settles Fattura (optional)</span>
               <Select
                 label="Linked Fattura"
                 value={draft.linkedInvoiceId}
                 onChange={v => setDraft(d => ({ ...d, linkedInvoiceId: v }))}
-                options={[{ value: '', label: 'None' }, ...detail.invoices.filter(i => i.number).map(i => ({ value: i.id, label: `${i.number} · ${formatMoney(i.total, i.currency)}` }))]}
+                options={[{ value: '', label: 'None (unallocated)' }, ...detail.reconciliation.invoices.filter(i => i.currency === p.currency).map(i => ({ value: i.id, label: `${i.number ?? ''} · ${formatMoney(i.total, i.currency)} · ${formatMoney(i.remaining, i.currency)} left` }))]}
               />
             </div>
           )}

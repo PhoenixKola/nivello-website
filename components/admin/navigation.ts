@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react'
-import { Activity, BarChart3, CalendarDays, FileText, FolderKanban, Inbox, LayoutDashboard, Radar, Settings } from 'lucide-react'
+import { Activity, BarChart3, CalendarDays, FileText, FolderKanban, Inbox, LayoutDashboard, Radar, Settings, Users } from 'lucide-react'
 import type { AdminSection } from '@/lib/admin/hooks'
 
 /**
  * Two-level navigation: the sidebar lists product areas; pages inside an area use local tabs.
  */
-export type AreaId = 'overview' | 'leadforge' | 'analytics' | 'inbox' | 'calendar' | 'projects' | 'proposals' | 'health' | 'settings'
+export type AreaId = 'overview' | 'leadforge' | 'analytics' | 'inbox' | 'calendar' | 'projects' | 'proposals' | 'clients' | 'health' | 'settings'
 
 export type Area = {
   id: AreaId
@@ -31,7 +31,8 @@ export const AREA_GROUPS: { label: string; areas: Area[] }[] = [
       { id: 'inbox', label: 'Inbox', icon: Inbox, home: 'inbox', sections: ['inbox'] },
       { id: 'calendar', label: 'Calendar', icon: CalendarDays, home: 'calendar', sections: ['calendar'] },
       { id: 'projects', label: 'Projects', icon: FolderKanban, home: 'projects', sections: ['projects'] },
-      { id: 'proposals', label: 'Proposals', icon: FileText, home: 'proposals', sections: ['proposals'] }
+      { id: 'proposals', label: 'Proposals', icon: FileText, home: 'proposals', sections: ['proposals'] },
+      { id: 'clients', label: 'Clients', icon: Users, home: 'clients', sections: ['clients'] }
     ]
   },
   { label: 'Operations', areas: [{ id: 'health', label: 'Site Health', icon: Activity, home: 'health', sections: ['health'] }] },
@@ -69,6 +70,7 @@ export const SECTION_TITLES: Record<AdminSection, string> = {
   calendar: 'Calendar',
   projects: 'Projects',
   proposals: 'Proposals',
+  clients: 'Clients',
   health: 'Site Health',
   settings: 'Settings'
 }

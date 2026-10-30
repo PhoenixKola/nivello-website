@@ -21,6 +21,7 @@ import { cx, divide, focusRing } from '../ui/styles'
 import AccountSettings from './settings/AccountSettings'
 import BillingSettings from './settings/BillingSettings'
 import TeamSettings from './settings/TeamSettings'
+import TemplatesSettings from './settings/TemplatesSettings'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -309,14 +310,15 @@ function GeneralSettings() {
   )
 }
 
-type SettingsTab = 'general' | 'account' | 'team' | 'billing'
-const SETTINGS_TABS: SettingsTab[] = ['general', 'account', 'team', 'billing']
+type SettingsTab = 'general' | 'account' | 'team' | 'billing' | 'templates'
+const SETTINGS_TABS: SettingsTab[] = ['general', 'account', 'team', 'billing', 'templates']
 
 const TAB_DESCRIPTION: Record<SettingsTab, string> = {
   general: 'Lead discovery, storage and backups, and the tags used across the CRM.',
   account: 'Your sign-in, personal access code and two-factor authentication.',
   team: 'Who can sign in to the admin, and each person’s own access.',
-  billing: 'Nivello’s fiscal identity, copied into every Fattura when it is finalized.'
+  billing: 'Nivello’s fiscal identity, copied into every Fattura when it is finalized.',
+  templates: 'Reusable project plans and the service catalog used when writing Preventivi.'
 }
 
 export default function SettingsPage() {
@@ -327,7 +329,8 @@ export default function SettingsPage() {
     { id: 'general', label: 'General' },
     { id: 'account', label: 'Account & security' },
     { id: 'team', label: 'Team' },
-    { id: 'billing', label: 'Billing' }
+    { id: 'billing', label: 'Billing' },
+    { id: 'templates', label: 'Templates' }
   ]
   return (
     <div>
@@ -346,6 +349,7 @@ export default function SettingsPage() {
       {tab === 'account' && <AccountSettings />}
       {tab === 'team' && <TeamSettings />}
       {tab === 'billing' && <BillingSettings />}
+      {tab === 'templates' && <TemplatesSettings />}
     </div>
   )
 }

@@ -6,6 +6,8 @@ import { ChevronDown, LogOut, Menu as MenuIcon, UserRound, X } from 'lucide-reac
 import type { AdminSection } from '@/lib/admin/hooks'
 import { useAdmin } from './AdminContext'
 import AdminThemeToggle from './AdminThemeToggle'
+import CommandPalette, { SearchTrigger } from './CommandPalette'
+import NotificationBell from './NotificationBell'
 import { AREA_GROUPS, areaFor, LEADFORGE_TABS, SECTION_TITLES, type AreaId } from './navigation'
 import LeadDrawer from './sections/LeadDrawer'
 import Dashboard from './sections/Dashboard'
@@ -22,6 +24,7 @@ import SiteHealth from './sections/SiteHealth'
 import Inbox from './sections/Inbox'
 import Projects from './sections/Projects'
 import Proposals from './sections/Proposals'
+import Clients from './sections/clients/Clients'
 import { IconButton } from './ui/Button'
 import LocalNav from './ui/LocalNav'
 import { Menu } from './ui/Listbox'
@@ -42,6 +45,7 @@ const VIEWS: Partial<Record<AdminSection, ComponentType>> = {
   calendar: Calendar,
   projects: Projects,
   proposals: Proposals,
+  clients: Clients,
   settings: SettingsPage
 }
 
@@ -180,8 +184,20 @@ function LeadForgeNav() {
 export default function AdminShell() {
   const { route, logout, me, navigate } = useAdmin()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const area = areaFor(route.section)
   const View = VIEWS[route.section]
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(open => !open)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -264,6 +280,8 @@ export default function AdminShell() {
             <Breadcrumb />
           </div>
           <DiscoveryStatus variant="alert" />
+          <SearchTrigger onOpen={() => setSearchOpen(true)} />
+          <NotificationBell />
           <AdminThemeToggle />
           {account}
         </header>
@@ -275,6 +293,7 @@ export default function AdminShell() {
         </main>
       </div>
       <LeadDrawer />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   )
 }

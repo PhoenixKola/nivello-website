@@ -420,6 +420,6 @@ test('project workspace tabs, Fatture and Team render the new records without ho
 
   await page.goto('/admin/#/settings?tab=team')
   await expect(main.getByText('Amelio CEO')).toBeVisible()
-  await expect(main.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect(main.getByText('Disabled', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Signed in as Francesko CTO/ })).toBeVisible()
 })

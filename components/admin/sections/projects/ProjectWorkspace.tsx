@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { AlertCircle, ArrowRight, CalendarClock, ChevronDown, FilePlus2, FileText, Link2, MoreHorizontal, Pencil, Receipt, Trash2 } from 'lucide-react'
+import { AlertCircle, ArrowRight, CalendarClock, ChevronDown, FilePlus2, FileText, Link2, ListChecks, MoreHorizontal, Pencil, Receipt, Trash2 } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import { PRIORITY_LABEL, PROJECT_STAGES, PROPOSAL_STATUS_META, STAGE_LABEL, STATUS_LABEL } from '@/lib/admin/constants'
 import { formatDay, formatMoney } from '@/lib/admin/format'
@@ -13,8 +13,10 @@ import { Card } from '../../ui/Card'
 import { EmptyState, Progress, Skeleton, Tabs } from '../../ui/Controls'
 import { Block } from '../../ui/Layout'
 import { Menu } from '../../ui/Listbox'
+import ApplyTemplateDialog from '../templates/ApplyTemplateDialog'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import PageHeader from '../../ui/PageHeader'
+import ClientPicker from '../../ui/ClientPicker'
 import { useToast } from '../../ui/Toast'
 import { cx, divide, focusRing, inset } from '../../ui/styles'
 import UserAvatar from '../../ui/UserAvatar'
@@ -50,6 +52,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
   const [form, setForm] = useState<FormState>(toForm())
   const [saving, setSaving] = useState(false)
   const [picker, setPicker] = useState(false)
+  const [applyingTemplate, setApplyingTemplate] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const tab: WorkspaceTab = TABS.includes(requestedTab as WorkspaceTab) ? (requestedTab as WorkspaceTab) : 'overview'
 
@@ -128,7 +131,12 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
         level={2}
         className="mb-5"
         back={{ label: 'Projects', onClick: back }}
-        eyebrow={p.clientName || 'No client set'}
+        eyebrow={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{p.clientName || 'No client set'}</span>
+            <ClientPicker entity="project" recordId={p.id} />
+          </span>
+        }
         title={<span className="break-words">{p.name}</span>}
         meta={
           <>
@@ -170,6 +178,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
               label="Project actions"
               items={[
                 { label: 'New Preventivo', icon: <FilePlus2 className="h-4 w-4" />, onSelect: () => navigate('proposals', { new: '1', project: p.id }) },
+                { label: 'Apply template…', icon: <ListChecks className="h-4 w-4" />, onSelect: () => setApplyingTemplate(true) },
                 { label: p.lead ? 'Change linked lead' : 'Link lead', icon: <Link2 className="h-4 w-4" />, onSelect: () => setPicker(true) },
                 { label: 'Delete project', icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => setConfirmDelete(true) }
               ]}
@@ -306,6 +315,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
           <ProjectFields form={form} setForm={update => setForm(f => update(f))} />
         </form>
       </Modal>
+      <ApplyTemplateDialog open={applyingTemplate} projectId={id} startDate={p.startDate} onClose={() => setApplyingTemplate(false)} onApplied={apply} />
       <EntityPicker kind="lead" open={picker} onClose={() => setPicker(false)} onPick={leadId => { save({ leadId }, 'Lead linked') }} />
       <ConfirmDialog
         open={confirmDelete}

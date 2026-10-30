@@ -1,5 +1,11 @@
 import type {
+  ClientDetail,
+  ClientInput,
+  ClientLinkEntity,
+  ClientRow,
+  SearchResponse,
   AdminUser,
+  NotificationSnapshot,
   BillingMeta,
   BillingProfile,
   CredentialInput,
@@ -26,6 +32,7 @@ import type {
   InboxStatus,
   InboxSummary,
   Proposal,
+  Receivables,
   ProposalDetail,
   ProposalStatus,
   ProposalSummary,
@@ -47,6 +54,7 @@ import type {
   SavedView,
   Tag
 } from './types'
+import type { CatalogService, CatalogServiceInput, ProjectTemplate, ProjectTemplateInput, TemplatePreview, TemplatesOverview } from './templates'
 
 /** Proposal fields as the API accepts them: money as decimal amounts (the server converts to cents). */
 export type ProposalInput = Omit<Proposal, 'id' | 'number' | 'status' | 'items' | 'sections' | 'milestones' | 'totals' | 'clientLogo' | 'versions' | 'createdAt' | 'updatedAt' | 'sentAt' | 'acceptedAt' | 'rejectedAt' | 'expiredAt'> & {
@@ -195,6 +203,9 @@ async function downloadResponse(response: Response, fallbackName: string) {
 
 export const api = {
   session: () => request<AdminSession>('auth', 'session'),
+  notifications: (force = false, signal?: AbortSignal) => request<NotificationSnapshot>('notifications', 'list', force ? { tzOffset: tzOffset(), force: '1' } : { tzOffset: tzOffset() }, { signal }),
+  markNotificationsRead: (ids: string[]) => post<NotificationSnapshot>('notifications', 'mark-read', { ids }),
+  markAllNotificationsRead: () => post<NotificationSnapshot>('notifications', 'mark-all-read'),
   login: (identifier: string, code: string) => post<AdminLoginResult>('auth', 'login', { identifier, code }),
   changeAccessCode: (current: string, next: string) => post<{ user: AdminUser }>('auth', 'change-access-code', { current, next }),
   setupInfo: (token: string) => request<{ displayName: string; login: string; title: string }>('auth', 'setup-info', { token }),
@@ -219,8 +230,11 @@ export const api = {
   updatePayment: (projectId: string, id: string, payment: Omit<Partial<ProjectPayment>, 'amount'> & { amount: number | string }, confirmOverpayment = false) =>
     post<ProjectDetail>('projects', 'payment-update', { projectId, id, payment, confirmOverpayment }),
   deletePayment: (projectId: string, id: string) => post<ProjectDetail>('projects', 'payment-delete', { projectId, id }),
+  allocatePayment: (projectId: string, id: string, invoiceId: string | null, confirmOverpayment = false) => post<ProjectDetail>('projects', 'payment-allocate', { projectId, id, invoiceId, confirmOverpayment }),
+  receivables: () => request<{ currencies: Receivables }>('invoices', 'receivables'),
 
-  invoices: (status: InvoiceStatus | 'all' | 'overdue', q = '') => request<{ invoices: InvoiceSummary[]; counts: Record<InvoiceStatus | 'overdue', number>; billingReady: boolean }>('invoices', 'list', { status, q }),
+  invoices: (status: InvoiceStatus | 'all' | 'overdue', q = '', payment: 'all' | 'unpaid' | 'partial' | 'paid' | 'overdue' = 'all') =>
+    request<{ invoices: InvoiceSummary[]; counts: Record<InvoiceStatus | 'overdue', number>; paymentCounts: Record<'unpaid' | 'partial' | 'paid' | 'overdue', number>; billingReady: boolean }>('invoices', 'list', { status, q, payment }),
   invoice: (id: string) => request<InvoiceDetail>('invoices', 'get', { id }),
   createInvoice: (invoice: InvoiceInput, from?: { proposalId?: string; projectId?: string; mode?: 'items' | 'percent'; percent?: number }) => post<InvoiceDetail>('invoices', 'create', { invoice, from }),
   updateInvoice: (id: string, invoice: InvoiceInput) => post<InvoiceDetail>('invoices', 'update', { id, invoice }),
@@ -317,6 +331,20 @@ export const api = {
   project: (id: string) => request<ProjectDetail>('projects', 'get', { id }),
   createProject: (project: Partial<Project>) => post<ProjectDetail>('projects', 'create', { project }),
   updateProject: (id: string, changes: Partial<Project>) => post<ProjectDetail>('projects', 'update', { id, changes }),
+  createProjectFromTemplate: (project: Partial<Project>, templateId: string) => post<ProjectDetail>('projects', 'create', { project, templateId }),
+  applyProjectTemplate: (projectId: string, templateId: string, options: { baseDate?: string; confirmDuplicate?: boolean }) =>
+    post<ProjectDetail>('projects', 'template-apply', { projectId, templateId, confirm: true, ...options }),
+  templates: () => request<TemplatesOverview>('templates', 'list'),
+  template: (id: string) => request<{ template: ProjectTemplate }>('templates', 'get', { id }),
+  createTemplate: (template: ProjectTemplateInput) => post<{ template: ProjectTemplate } & TemplatesOverview>('templates', 'create', { template }),
+  updateTemplate: (id: string, template: ProjectTemplateInput) => post<{ template: ProjectTemplate } & TemplatesOverview>('templates', 'update', { id, template }),
+  duplicateTemplate: (id: string) => post<{ template: ProjectTemplate } & TemplatesOverview>('templates', 'duplicate', { id }),
+  deleteTemplate: (id: string) => post<TemplatesOverview>('templates', 'delete', { id }),
+  templatePreview: (id: string, projectId: string | null, baseDate?: string) => request<TemplatePreview>('templates', 'preview', { id, ...(projectId ? { projectId } : {}), ...(baseDate ? { baseDate } : {}) }),
+  catalogServices: (q = '', signal?: AbortSignal) => request<{ services: CatalogService[] }>('templates', 'services', { q }, { signal }),
+  createService: (service: CatalogServiceInput) => post<{ service: CatalogService } & TemplatesOverview>('templates', 'service-create', { service }),
+  updateService: (id: string, service: Partial<CatalogServiceInput>) => post<{ service: CatalogService } & TemplatesOverview>('templates', 'service-update', { id, service }),
+  deleteService: (id: string) => post<TemplatesOverview>('templates', 'service-delete', { id }),
   deleteProject: (id: string) => post<{ deleted: boolean }>('projects', 'delete', { id }),
   createProjectMilestone: (projectId: string, milestone: Partial<ProjectMilestone>) => post<ProjectDetail>('projects', 'milestone-create', { projectId, milestone }),
   updateProjectMilestone: (projectId: string, id: string, changes: Partial<ProjectMilestone>) => post<ProjectDetail>('projects', 'milestone-update', { projectId, id, changes }),
@@ -379,5 +407,20 @@ export const api = {
   importEvaluate: (token: string, mapping: Record<string, string>) =>
     post<{ counts: ImportPreview['counts']; sample: ImportRow[] }>('import', 'evaluate', { token, mapping }),
   importCommit: (token: string, mapping: Record<string, string>) =>
-    post<{ imported: number; duplicateCandidates: number; total: number; new: number; duplicate: number; invalid: number }>('import', 'commit', { token, mapping })
+    post<{ imported: number; duplicateCandidates: number; total: number; new: number; duplicate: number; invalid: number }>('import', 'commit', { token, mapping }),
+
+  // Clients & global search
+  search: (q: string, signal?: AbortSignal) => request<SearchResponse>('search', 'query', { q, perSource: '5' }, { signal }),
+  clients: (q = '', page = 1, pageSize = 25, signal?: AbortSignal) =>
+    request<{ items: ClientRow[]; total: number; page: number; pages: number }>('clients', 'list', { q, page: String(page), pageSize: String(pageSize) }, { signal }),
+  client: (id: string) => request<ClientDetail>('clients', 'get', { id }),
+  clientForRecord: (entity: ClientLinkEntity, id: string) => request<{ client: ClientRow | null }>('clients', 'for-record', { entity, id }),
+  createClient: (client: ClientInput, force = false) => post<ClientDetail>('clients', 'create', { client, force }),
+  createClientFrom: (entity: ClientLinkEntity, id: string, force = false) => post<ClientDetail>('clients', 'create-from', { entity, id, force }),
+  updateClient: (id: string, client: ClientInput) => post<ClientDetail>('clients', 'update', { id, client }),
+  deleteClient: (id: string) => post<{ deleted: boolean; unlinked: number }>('clients', 'delete', { id }),
+  linkRecord: (entity: ClientLinkEntity, id: string, clientId: string | null) => post<{ changed: boolean; client: ClientRow | null }>('clients', 'link', { entity, id, clientId }),
+  linkRecords: (clientId: string, items: { entity: ClientLinkEntity; id: string }[]) => post<ClientDetail & { linked: number }>('clients', 'link-many', { clientId, items }),
+  createClientProject: (clientId: string, name?: string) => post<{ projectId: string }>('clients', 'create-project', { clientId, name }),
+  createClientProposal: (clientId: string, title?: string) => post<{ proposalId: string }>('clients', 'create-proposal', { clientId, title })
 }

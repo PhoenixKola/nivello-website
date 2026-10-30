@@ -7,6 +7,7 @@ if (!defined('NIVELLO_ADMIN')) {
 }
 
 require_once __DIR__ . '/_ops.php';
+require_once __DIR__ . '/_reconcile.php';
 
 /*
  * Fatture (invoices). In Italy the fiscal invoice is the FatturaPA XML delivered through the Sistema di
@@ -363,8 +364,11 @@ function invoice_view(array $state, array $invoice): array
     $project = ops_find($state, 'projects', $invoice['projectId']);
     $proposal = ops_find($state, 'proposals', $invoice['proposalId']);
     $people = project_people_index();
+    $balance = invoice_balance($state, $invoice);
     return $invoice + [
-        'due' => invoice_due_state($invoice, gmdate('Y-m-d')),
+        'due' => $balance['overdue'] ? 'overdue' : null,
+        'balance' => $balance,
+        'payments' => array_map(fn ($p) => ['id' => $p['id'], 'projectId' => $p['projectId'], 'amount' => $p['amount'], 'currency' => $p['currency'] ?? $balance['currency'], 'date' => $p['date'] ?? null, 'method' => $p['method'] ?? '', 'reference' => $p['reference'] ?? '', 'recordedBy' => $people[$p['recordedByUserId'] ?? ''] ?? null], invoice_linked_payments($state, $invoice)),
         'project' => $project ? ['id' => $project['id'], 'name' => $project['name']] : null,
         'proposal' => $proposal ? ['id' => $proposal['id'], 'number' => $proposal['number'], 'status' => $proposal['status']] : null,
         'createdBy' => $people[$invoice['createdByUserId'] ?? ''] ?? null,
@@ -372,14 +376,19 @@ function invoice_view(array $state, array $invoice): array
     ];
 }
 
-function invoice_summary(array $invoice): array
+function invoice_summary(array $invoice, ?array $state = null): array
 {
     $invoice = array_replace_recursive(blank_invoice(), $invoice);
+    $balance = $state !== null ? invoice_balance($state, $invoice) : null;
     return [
         'id' => $invoice['id'],
         'number' => $invoice['number'],
         'status' => $invoice['status'],
-        'due' => invoice_due_state($invoice, gmdate('Y-m-d')),
+        'due' => $balance !== null ? ($balance['overdue'] ? 'overdue' : null) : invoice_due_state($invoice, gmdate('Y-m-d')),
+        'paymentStatus' => $balance['paymentStatus'] ?? null,
+        'received' => $balance['received'] ?? null,
+        'remaining' => $balance['remaining'] ?? null,
+        'paidWithoutRecord' => $balance['paidWithoutRecord'] ?? 0,
         'issueDate' => $invoice['issueDate'],
         'dueDate' => $invoice['dueDate'],
         'clientName' => $invoice['client']['name'],

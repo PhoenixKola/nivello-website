@@ -592,6 +592,30 @@ check('project finance keeps contracted, invoiced and paid separate', function (
     expect_api_error(fn () => v_brand_colors([['hex' => '#12345G']]), 'VALIDATION_ERROR');
 });
 
+check('invoice balances derive from linked payments in the same currency only', function () {
+    $state = Store::emptyState();
+    $project = blank_project();
+    $inv = blank_invoice();
+    $inv['status'] = 'issued';
+    $inv['projectId'] = $project['id'];
+    $inv['currency'] = 'EUR';
+    $inv['totals']['total'] = 100000;
+    $inv['dueDate'] = '2020-01-01';
+    $pay = fn (int $amount, string $currency, ?string $link) => ['id' => new_id('pay'), 'amount' => $amount, 'currency' => $currency, 'date' => '2026-10-01', 'createdAt' => now_iso(), 'linkedInvoiceId' => $link];
+    $project['payments'] = [$pay(30000, 'EUR', $inv['id']), $pay(99999, 'USD', $inv['id']), $pay(5000, 'EUR', null)];
+    $state['projects'][] = $project;
+    $state['invoices'][] = $inv;
+    $b = invoice_balance($state, $inv, '2026-10-30');
+    ensure($b['received'] === 30000 && $b['remaining'] === 70000 && $b['paymentStatus'] === 'partial' && $b['overdue'] === true && $b['foreignPaymentCount'] === 1, 'partial: ' . json_encode($b));
+    $inv['status'] = 'paid';
+    $paid = invoice_balance($state, $inv, '2026-10-30');
+    ensure($paid['remaining'] === 0 && $paid['paidWithoutRecord'] === 70000 && $paid['overdue'] === false && $paid['received'] === 30000, 'paid without record is settled but not received: ' . json_encode($paid));
+    $inv['status'] = 'draft';
+    ensure(invoice_balance($state, $inv)['paymentStatus'] === null, 'drafts have no receivable');
+    $r = project_reconciliation($state, $state['projects'][0]);
+    ensure($r['unallocatedPaid'] === 5000 && $r['allocatedPaid'] === 30000, 'project split: ' . json_encode($r));
+});
+
 // cleanup
 $it =new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmp, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
 foreach ($it as $file) {

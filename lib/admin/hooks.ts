@@ -15,9 +15,10 @@ export type AdminSection =
   | 'calendar'
   | 'projects'
   | 'proposals'
+  | 'clients'
   | 'health'
   | 'settings'
-const SECTIONS: AdminSection[] = ['dashboard', 'find', 'leads', 'followups', 'duplicates', 'history', 'insights', 'analytics', 'inbox', 'calendar', 'projects', 'proposals', 'health', 'settings']
+const SECTIONS: AdminSection[] = ['dashboard', 'find', 'leads', 'followups', 'duplicates', 'history', 'insights', 'analytics', 'inbox', 'calendar', 'projects', 'proposals', 'clients', 'health', 'settings']
 
 /** `raw` is the unvalidated first path segment (e.g. "setup" for one-time account setup links). */
 export type AdminRoute = { section: AdminSection; params: URLSearchParams; raw: string }

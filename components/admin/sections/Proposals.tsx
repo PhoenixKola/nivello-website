@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import Image from 'next/image'
-import { AlertCircle, ArrowDown, ArrowUp, Copy, Download, Eye, FilePlus2, FileText, Link2, Plus, Printer, Receipt, Send, Trash2, X } from 'lucide-react'
+import { AlertCircle, ArrowDown, ArrowUp, BookMarked, Copy, Download, Eye, FilePlus2, FileText, Link2, Plus, Printer, Receipt, Send, Trash2, X } from 'lucide-react'
 import { api, type ProposalInput } from '@/lib/admin/api'
 import { CURRENCIES, PROPOSAL_STATUSES, PROPOSAL_STATUS_META, PROPOSAL_UNITS, STAGE_LABEL, STATUS_LABEL } from '@/lib/admin/constants'
 import { formatDay, formatMoney } from '@/lib/admin/format'
@@ -22,6 +22,8 @@ import { cx, divide, fieldBase, focusRing, surface } from '../ui/styles'
 import { ActivityTimeline, EntityPicker, RecordLink, type PickerKind } from './ops/shared'
 import { computeDraft, fromDraft, newKey, toDraft, type Draft } from './proposals/model'
 import DocumentTabs from './invoices/DocumentTabs'
+import ServicePicker from './templates/ServicePicker'
+import ClientPicker from '../ui/ClientPicker'
 import Invoices from './invoices/Invoices'
 import ProposalDocument, { draftToProposal } from './proposals/ProposalDocument'
 
@@ -191,6 +193,7 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
   const toast = useToast()
   const [detail, setDetail] = useState<ProposalDetail | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [catalogSection, setCatalogSection] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [mode, setMode] = useState<'edit' | 'preview'>('edit')
   const [saving, setSaving] = useState(false)
@@ -526,6 +529,7 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
               </EditorSection>
 
               <EditorSection title="Client" description="Shown in the CLIENTE block of the document.">
+                <ClientPicker entity="proposal" recordId={p.id} className="mb-3" />
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <TextField label="Company" value={draft.clientCompany} maxLength={160} onChange={e => set('clientCompany', e.target.value)} />
                   <TextField label="Contact name" value={draft.clientName} maxLength={120} onChange={e => set('clientName', e.target.value)} />
@@ -596,8 +600,20 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                             )
                           })}
                           {editable && sectionItems.length < 60 && (
-                            <div className="px-3 py-2">
+                            <div className="flex flex-wrap items-center gap-1 px-3 py-2">
                               <Button size="sm" variant="ghost" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => set('items', [...draft.items, { key: newKey(), sectionKey: section.key, description: '', details: '', quantity: '1', unit: 'fixed', unitPrice: '', optional: false }])}>Add line</Button>
+                              <Button size="sm" variant="ghost" icon={<BookMarked className="h-3.5 w-3.5" />} onClick={() => setCatalogSection(section.key)}>From catalog</Button>
+                              <ServicePicker
+                                open={catalogSection === section.key}
+                                currency={draft.currency}
+                                onClose={() => setCatalogSection(null)}
+                                onPick={service => {
+                                  // Copy into a new editable line; existing lines and their client-specific values stay untouched.
+                                  const priced = service.unitPrice !== null && service.currency === draft.currency
+                                  set('items', [...draft.items, { key: newKey(), sectionKey: section.key, description: service.title, details: service.description, quantity: service.unit === 'fixed' ? '1' : String(service.quantity), unit: service.unit, unitPrice: priced ? String((service.unitPrice ?? 0) / 100) : '', optional: false }])
+                                  if (service.unitPrice !== null && !priced) toast.info('Price not copied', `The service is priced in ${service.currency}; this document is in ${draft.currency}.`)
+                                }}
+                              />
                             </div>
                           )}
                         </div>

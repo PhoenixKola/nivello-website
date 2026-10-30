@@ -24,7 +24,7 @@ export default defineConfig({
     {
       // Shares one data store: runs serially.
       name: 'admin-api',
-      testMatch: ['admin/api.spec.ts', 'admin/ops.spec.ts', 'admin/overview-calendar.spec.ts', 'admin/php-unit.spec.ts', 'admin/team-finance.spec.ts'],
+      testMatch: ['admin/api.spec.ts', 'admin/ops.spec.ts', 'admin/overview-calendar.spec.ts', 'admin/php-unit.spec.ts', 'admin/team-finance.spec.ts', 'admin/zz-notifications.spec.ts', 'admin/zz-clients-search.spec.ts', 'admin/zz-templates.spec.ts', 'admin/zz-reconciliation.spec.ts'],
       fullyParallel: false,
       use: { baseURL: `http://127.0.0.1:${adminPort}` }
     },

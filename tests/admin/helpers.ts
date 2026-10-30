@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, request, type APIRequestContext } from '@playwright/test'
 
-export const ADMIN_BASE = 'http://127.0.0.1:4174'
+export const ADMIN_BASE = process.env.NIVELLO_TEST_BASE ?? 'http://127.0.0.1:4174'
 
 type StackEnv = { secret: string; token: string; dataDir: string; ports: { php: number; scraper: number; github: number }; accessCode: string }
 
 export function stackEnv(): StackEnv {
-  return JSON.parse(readFileSync(resolve('.admin-test', 'env.json'), 'utf8'))
+  return JSON.parse(readFileSync(process.env.NIVELLO_TEST_ENV ?? resolve('.admin-test', 'env.json'), 'utf8'))
 }
 
 /** The test stack generates a random access code per run (scripts/serve-admin-test.mjs). */

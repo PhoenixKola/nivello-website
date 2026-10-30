@@ -16,9 +16,19 @@ import { Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
 import PageHeader from '../../ui/PageHeader'
 import { cx, divide, focusRing } from '../../ui/styles'
+import { PaymentStatusBadge } from '../finance/Reconciliation'
 import DocumentTabs from './DocumentTabs'
 import InvoiceEditor from './InvoiceEditor'
 import { INVOICE_STATUS_META, SDI_STATUS_META } from './meta'
+
+type PaymentFilter = 'all' | 'unpaid' | 'partial' | 'paid' | 'overdue'
+const PAYMENT_FILTERS: { value: PaymentFilter; label: string }[] = [
+  { value: 'all', label: 'Any payment' },
+  { value: 'unpaid', label: 'Unpaid' },
+  { value: 'partial', label: 'Partially paid' },
+  { value: 'paid', label: 'Paid' },
+  { value: 'overdue', label: 'Overdue' }
+]
 
 type Filter = InvoiceStatus | 'all' | 'overdue'
 const FILTERS: { value: Filter; label: string }[] = [
@@ -112,9 +122,13 @@ function NewInvoice({ proposalId, projectId }: { proposalId: string | null; proj
 export default function Invoices() {
   const { route, navigate } = useAdmin()
   const [filter, setFilter] = useState<Filter>('all')
+  const [payment, setPayment] = useState<PaymentFilter>(() => {
+    const fromLink = route.params.get('payment')
+    return PAYMENT_FILTERS.some(f => f.value === fromLink) ? (fromLink as PaymentFilter) : 'all'
+  })
   const [q, setQ] = useState('')
   const debouncedQ = useDebounced(q)
-  const [data, setData] = useState<{ invoices: InvoiceSummary[]; counts: Record<Filter, number>; billingReady: boolean } | null>(null)
+  const [data, setData] = useState<{ invoices: InvoiceSummary[]; counts: Record<Filter, number>; paymentCounts: Record<Exclude<PaymentFilter, 'all'>, number>; billingReady: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
   const selected = route.params.get('invoice')
@@ -125,7 +139,7 @@ export default function Invoices() {
     if (selected || creating) return
     let cancelled = false
     api
-      .invoices(filter, debouncedQ)
+      .invoices(filter, debouncedQ, payment)
       .then(result => {
         if (cancelled) return
         setData({ ...result, counts: { ...result.counts, all: Object.entries(result.counts).filter(([k]) => k !== 'overdue').reduce((sum, [, n]) => sum + n, 0) } })
@@ -135,7 +149,7 @@ export default function Invoices() {
     return () => {
       cancelled = true
     }
-  }, [filter, debouncedQ, version, selected, creating])
+  }, [filter, debouncedQ, payment, version, selected, creating])
 
   if (selected && /^inv_[a-f0-9]{16}$/.test(selected)) {
     return <InvoiceEditor key={selected} id={selected} onChanged={() => setVersion(v => v + 1)} />
@@ -171,13 +185,16 @@ export default function Invoices() {
         <Tabs label="Fattura filter" value={filter} onChange={setFilter} tabs={FILTERS.map(f => ({ ...f, count: data?.counts[f.value] }))} />
         <SearchInput value={q} onChange={setQ} placeholder="Search number or client…" label="Search Fatture" className="w-full min-w-0 sm:w-72" />
       </div>
+      <div className="mb-3">
+        <Tabs label="Payment filter" value={payment} onChange={setPayment} tabs={PAYMENT_FILTERS.map(f => ({ ...f, count: f.value === 'all' ? undefined : data?.paymentCounts?.[f.value] }))} />
+      </div>
       <Card>
         {error && !data ? (
           <EmptyState icon={<AlertCircle className="h-5 w-5" />} title="Fatture unavailable" description={error} action={<Button onClick={() => setVersion(v => v + 1)}>Try again</Button>} />
         ) : !data ? (
           <Skeleton className="m-5 h-32" />
         ) : !data.invoices.length ? (
-          <EmptyState icon={<Receipt className="h-5 w-5" />} title={q || filter !== 'all' ? 'No Fatture match' : 'No Fatture yet'} description={filter === 'all' && !q ? 'Create one from an accepted Preventivo, a project, or from scratch.' : undefined} />
+          <EmptyState icon={<Receipt className="h-5 w-5" />} title={q || filter !== 'all' || payment !== 'all' ? 'No Fatture match' : 'No Fatture yet'} description={filter === 'all' && payment === 'all' && !q ? 'Create one from an accepted Preventivo, a project, or from scratch.' : undefined} />
         ) : (
           <>
             <div aria-hidden="true" className="hidden grid-cols-[7.5rem_minmax(0,1fr)_13rem_7.5rem] gap-x-4 border-b border-slate-100 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400 md:grid dark:border-white/[0.06] dark:text-slate-500">
@@ -204,10 +221,16 @@ export default function Invoices() {
                     </span>
                     <span className="col-start-2 row-start-1 flex flex-wrap items-center justify-end gap-1.5 md:col-start-auto md:row-start-auto md:justify-start">
                       <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
-                      {inv.due === 'overdue' && <Badge tone="red">Overdue</Badge>}
+                      <PaymentStatusBadge status={inv.paymentStatus} overdue={inv.due === 'overdue'} paidWithoutRecord={inv.paidWithoutRecord} />
                     </span>
-                    <span className="hidden text-right text-sm font-medium tabular-nums text-slate-800 md:block dark:text-slate-100">{formatMoney(inv.total, inv.currency)}</span>
-                    <span className="col-span-2 text-sm font-medium tabular-nums text-slate-800 md:hidden dark:text-slate-100">{formatMoney(inv.total, inv.currency)}</span>
+                    <span className="hidden text-right text-sm font-medium tabular-nums text-slate-800 md:block dark:text-slate-100">
+                      {formatMoney(inv.total, inv.currency)}
+                      {inv.paymentStatus === 'partial' && inv.remaining !== null && <span className="block text-[11px] font-normal text-slate-500">{formatMoney(inv.remaining, inv.currency)} left</span>}
+                    </span>
+                    <span className="col-span-2 text-sm font-medium tabular-nums text-slate-800 md:hidden dark:text-slate-100">
+                      {formatMoney(inv.total, inv.currency)}
+                      {inv.paymentStatus === 'partial' && inv.remaining !== null && <span className="ml-2 text-[11px] font-normal text-slate-500">{formatMoney(inv.remaining, inv.currency)} left</span>}
+                    </span>
                   </button>
                 </li>
               ))}
