@@ -12,6 +12,7 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { EmptyState, Pagination, Skeleton } from '../ui/Controls'
 import { Select } from '../ui/Listbox'
+import PageHeader from '../ui/PageHeader'
 import { useToast } from '../ui/Toast'
 import BulkBar from './BulkBar'
 import CsvImportModal from './CsvImportModal'
@@ -158,15 +159,34 @@ export default function LeadsPage() {
   const filtered = countActiveFilters(filters) > 0 || filters.q !== ''
 
   return (
-    <div className="space-y-4">
-      <LeadViews views={views} onViewsChange={setViews} activeView={activeView} currentFilters={filters} onApply={(id, viewFilters) => setFilters({ ...EMPTY_FILTERS, ...viewFilters }, id)} />
+    <div>
+      <PageHeader
+        title="Leads"
+        description="Every business Lead Forge has found, imported or added. Filter, follow up and move leads toward a proposal."
+        actions={
+          <>
+            <Button variant="secondary" icon={<Upload className="h-4 w-4" />} onClick={() => setImportOpen(true)}>
+              Import
+            </Button>
+            <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={exportFiltered} disabled={!data?.total}>
+              Export
+            </Button>
+            <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setNewOpen(true)}>
+              New lead
+            </Button>
+          </>
+        }
+      />
 
-      <Card className="p-3 sm:p-4">
-        <LeadFiltersBar filters={filters} onChange={next => setFilters(next)} facets={data?.facets ?? null} tags={tags} batchLabel={batchLabel} />
-      </Card>
+      <div className="mb-3">
+        <LeadViews views={views} onViewsChange={setViews} activeView={activeView} currentFilters={filters} onApply={(id, viewFilters) => setFilters({ ...EMPTY_FILTERS, ...viewFilters }, id)} />
+      </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]">
+        <div className="border-b border-slate-100 px-3 py-3 sm:px-4 dark:border-white/[0.06]">
+          <LeadFiltersBar filters={filters} onChange={next => setFilters(next)} facets={data?.facets ?? null} tags={tags} batchLabel={batchLabel} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-2 dark:border-white/[0.06]">
           <p className="text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
             {data ? (
               <>
@@ -177,19 +197,8 @@ export default function LeadsPage() {
               'Loading leads…'
             )}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="w-44">
-              <Select size="sm" label="Sort" value={sort} onChange={setSort} options={SORTS.map(s => ({ ...s, icon: <ArrowDownUp className="h-3.5 w-3.5 text-slate-400" /> }))} />
-            </div>
-            <Button size="sm" variant="secondary" icon={<Download className="h-3.5 w-3.5" />} onClick={exportFiltered} disabled={!data?.total}>
-              Export
-            </Button>
-            <Button size="sm" variant="secondary" icon={<Upload className="h-3.5 w-3.5" />} onClick={() => setImportOpen(true)}>
-              Import
-            </Button>
-            <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setNewOpen(true)}>
-              New lead
-            </Button>
+          <div className="w-44">
+            <Select size="sm" label="Sort" value={sort} onChange={setSort} options={SORTS.map(s => ({ ...s, icon: <ArrowDownUp className="h-3.5 w-3.5 text-slate-400" /> }))} />
           </div>
         </div>
 

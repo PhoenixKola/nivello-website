@@ -18,7 +18,7 @@ export const viewport: Viewport = siteViewport
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} bg-stone-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-50`}>
+      <body suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} bg-[#f7f6f2] text-slate-900 antialiased dark:bg-[#05070b] dark:text-slate-50`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

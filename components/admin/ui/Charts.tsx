@@ -18,7 +18,7 @@ export function BarList({ items, empty, format = formatNumber }: { items: { labe
             <span className="tabular-nums text-slate-500">{format(item.count)}</span>
           </div>
           <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06]">
-            <div className="h-full rounded-full bg-[var(--brand-blue)]/80 dark:bg-[var(--brand-gold)]/80" style={{ width: `${(item.count / max) * 100}%` }} />
+            <div className="h-full rounded-full bg-[var(--brand-blue)]/70 dark:bg-[var(--brand-gold)]/70" style={{ width: `${(item.count / max) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -28,7 +28,9 @@ export function BarList({ items, empty, format = formatNumber }: { items: { labe
 
 export type SeriesPoint = { label: string; values: number[] }
 
-const LINE_COLORS = ['var(--brand-blue)', 'var(--brand-purple)']
+// Series 1 carries the accent (blue in light, gold in dark); series 2 stays neutral and dashed.
+const LINE_STROKE = ['stroke-[color:var(--brand-blue)] dark:stroke-[color:var(--brand-gold)]', 'stroke-slate-400 dark:stroke-slate-500']
+const DOT_BG = ['bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]', 'bg-slate-400 dark:bg-slate-500']
 
 /**
  * Lightweight SVG line/area chart. The first series is filled; a second (optional) is dashed.
@@ -60,11 +62,11 @@ export function TrendChart({ points, series, height = 180, formatLabel = (l: str
           setHover(Math.min(points.length - 1, Math.max(0, Math.round(rel * (points.length - 1)))))
         }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-label={`Trend of ${series.join(' and ')}, maximum ${formatNumber(max)}`}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" role="img" aria-label={`Trend of ${series.join(' and ')}, maximum ${formatNumber(max)}`}>
           <defs>
             <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--brand-blue)" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="var(--brand-blue)" stopOpacity="0" />
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75].map(f => (
@@ -73,7 +75,7 @@ export function TrendChart({ points, series, height = 180, formatLabel = (l: str
           <line x1={0} x2={W} y1={H} y2={H} className="stroke-slate-200 dark:stroke-white/10" vectorEffect="non-scaling-stroke" />
           {points.length > 0 && <path d={area} fill={`url(#${id}-fill)`} />}
           {series.map((_, s) => (
-            <path key={s} d={path(s)} fill="none" stroke={LINE_COLORS[s % LINE_COLORS.length]} strokeWidth={s ? 1.5 : 2} strokeDasharray={s ? '4 3' : undefined} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path key={s} d={path(s)} fill="none" className={LINE_STROKE[s % LINE_STROKE.length]} strokeWidth={s ? 1.5 : 2} strokeDasharray={s ? '4 3' : undefined} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           ))}
         </svg>
         {active && hover !== null && (
@@ -83,13 +85,13 @@ export function TrendChart({ points, series, height = 180, formatLabel = (l: str
               <span
                 key={s}
                 aria-hidden="true"
-                className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white dark:ring-slate-900"
-                style={{ left: `${xPct(hover)}%`, top: `${yPct(active.values[s] ?? 0)}%`, background: LINE_COLORS[s % LINE_COLORS.length] }}
+                className={cx('pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white dark:ring-[#0b0e15]', DOT_BG[s % DOT_BG.length])}
+                style={{ left: `${xPct(hover)}%`, top: `${yPct(active.values[s] ?? 0)}%` }}
               />
             ))}
             <div
               className={cx(
-                'pointer-events-none absolute top-0 z-10 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] text-white shadow-lg dark:bg-slate-700',
+                'pointer-events-none absolute top-0 z-10 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] text-white shadow-lg dark:bg-[#1b2230]',
                 xPct(hover) > 70 ? '-translate-x-[calc(100%+8px)]' : 'translate-x-2'
               )}
               style={{ left: `${xPct(hover)}%` }}
@@ -164,10 +166,10 @@ export function Sparkline({ values, className, tone = 'brand', label }: { values
     const py = h - 2 - ((v - min) / span) * (h - 4)
     d += `${d ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)} `
   })
-  const stroke = tone === 'green' ? '#10b981' : tone === 'red' ? '#ef4444' : 'var(--brand-blue)'
+  const stroke = tone === 'green' ? 'stroke-emerald-500' : tone === 'red' ? 'stroke-red-500' : 'stroke-[color:var(--brand-blue)] dark:stroke-[color:var(--brand-gold)]'
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className={cx('h-7 w-28', className)} role="img" aria-label={label}>
-      <path d={d} fill="none" stroke={stroke} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" className={stroke} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

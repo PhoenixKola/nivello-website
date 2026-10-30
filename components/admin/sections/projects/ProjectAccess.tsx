@@ -6,13 +6,13 @@ import { api } from '@/lib/admin/api'
 import { formatDateTime } from '@/lib/admin/format'
 import type { CredentialInput, CredentialType, ProjectCredential } from '@/lib/admin/types'
 import { Button } from '../../ui/Button'
-import { Card, CardHeader } from '../../ui/Card'
 import { EmptyState, Skeleton, Switch } from '../../ui/Controls'
 import { TextArea, TextField } from '../../ui/Inputs'
+import { Block } from '../../ui/Layout'
 import { Select } from '../../ui/Listbox'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
-import { cx, focusRing } from '../../ui/styles'
+import { cx, divide, focusRing } from '../../ui/styles'
 
 export const CREDENTIAL_TYPES: { value: CredentialType; label: string }[] = [
   { value: 'hosting', label: 'Hosting' },
@@ -118,23 +118,22 @@ export default function ProjectAccess({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-5">
       {problem && (
-        <div role="alert" className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+        <div role="alert" className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
           <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             <strong className="font-semibold">Credential storage is locked.</strong> {problem} Nothing is ever stored unencrypted.
           </p>
         </div>
       )}
-      <Card>
-        <CardHeader
-          title="Access & credentials"
-          description="Encrypted at rest. Secrets are masked until you reveal them, and every reveal is logged."
-          actions={
-            <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open()} disabled={!!problem}>
-              Add credential
-            </Button>
-          }
-        />
+      <Block
+        title="Access & credentials"
+        description="Encrypted at rest. Secrets stay masked and are only fetched when you press Reveal or Copy; each one is logged."
+        actions={
+          <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open()} disabled={!!problem}>
+            Add credential
+          </Button>
+        }
+      >
         {error && !items ? (
           <EmptyState title="Credentials unavailable" description={error} />
         ) : !items ? (
@@ -142,40 +141,30 @@ export default function ProjectAccess({ projectId }: { projectId: string }) {
         ) : !items.length ? (
           <EmptyState icon={<KeyRound className="h-5 w-5" />} title="No credentials yet" description="Hosting, SFTP, DNS, CMS and API access for this project, stored encrypted." />
         ) : (
-          <div className="space-y-5 px-5 pb-5 pt-3">
+          <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
             {groups.map(group => (
-              <section key={group.value} aria-label={group.label}>
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">{group.label}</h3>
-                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <section key={group.value} aria-label={group.label} className="px-2 py-3 first:pt-3">
+                <h3 className="px-3 pb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {group.label} <span className="font-normal tabular-nums text-slate-400">· {group.items.length}</span>
+                </h3>
+                <ul className={divide}>
                   {group.items.map(item => {
                     const shown = revealed[item.id]
                     return (
-                      <li key={item.id} className="min-w-0 rounded-xl border border-slate-200/80 p-4 dark:border-white/[0.08]">
-                        <div className="flex items-start gap-2">
-                          <div className="min-w-0 flex-1">
+                      <li key={item.id} className="min-w-0 rounded-lg px-3 py-3">
+                        <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+                          <div className="min-w-0 flex-1 basis-52">
                             <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.label}</p>
                             {item.urlOrHost && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{item.urlOrHost}</p>}
+                            {item.username && <p className="mt-1 break-all font-mono text-xs text-slate-600 dark:text-slate-300">{item.username}</p>}
                           </div>
-                          <button type="button" aria-label={`Edit ${item.label}`} onClick={() => open(item)} className={cx('flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.07]', focusRing)}>
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button type="button" aria-label={`Delete ${item.label}`} onClick={() => setDeleting(item)} className={cx('flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                        <dl className="mt-3 space-y-1.5 text-sm">
-                          {item.username && (
-                            <div className="flex gap-2">
-                              <dt className="w-20 shrink-0 text-xs text-slate-400">User</dt>
-                              <dd className="min-w-0 break-all font-mono text-xs text-slate-700 dark:text-slate-200">{item.username}</dd>
-                            </div>
-                          )}
-                          <div className="flex items-center gap-2">
-                            <dt className="w-20 shrink-0 text-xs text-slate-400">Secret</dt>
-                            <dd className="min-w-0 flex-1 break-all font-mono text-xs text-slate-700 dark:text-slate-200">{item.hasSecret ? shown ? shown.secret : <span aria-label="Hidden secret">••••••••••••</span> : <span className="font-sans text-slate-400">None</span>}</dd>
+                          <div className="flex min-w-0 flex-1 basis-64 items-center gap-2">
+                            <span className="min-w-0 flex-1 break-all rounded-md bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-700 dark:bg-white/[0.04] dark:text-slate-200">
+                              {item.hasSecret ? shown ? shown.secret : <span aria-label="Hidden secret">••••••••••••</span> : <span className="font-sans text-slate-400">No secret stored</span>}
+                            </span>
                             {item.hasSecret && (
                               <span className="flex shrink-0 gap-1">
-                                <Button size="sm" variant="ghost" icon={shown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} onClick={() => reveal(item)} disabled={!!problem && !shown}>
+                                <Button size="sm" variant="secondary" icon={shown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} onClick={() => reveal(item)} disabled={!!problem && !shown}>
                                   {shown ? 'Hide' : 'Reveal'}
                                 </Button>
                                 <Button size="sm" variant="ghost" icon={<Copy className="h-3.5 w-3.5" />} onClick={() => copy(item)} disabled={!!problem && !shown} aria-label={`Copy secret for ${item.label}`}>
@@ -184,14 +173,17 @@ export default function ProjectAccess({ projectId }: { projectId: string }) {
                               </span>
                             )}
                           </div>
-                          {item.hasNotes && (
-                            <div className="flex gap-2">
-                              <dt className="w-20 shrink-0 text-xs text-slate-400">Notes</dt>
-                              <dd className="min-w-0 whitespace-pre-line text-xs text-slate-600 dark:text-slate-300">{shown ? shown.notes : 'Encrypted — reveal to read'}</dd>
-                            </div>
-                          )}
-                        </dl>
-                        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
+                          <span className="flex shrink-0">
+                            <button type="button" aria-label={`Edit ${item.label}`} onClick={() => open(item)} className={cx('flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.07]', focusRing)}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button type="button" aria-label={`Delete ${item.label}`} onClick={() => setDeleting(item)} className={cx('flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </span>
+                        </div>
+                        {item.hasNotes && <p className="mt-2 whitespace-pre-line text-xs text-slate-600 dark:text-slate-300">{shown ? shown.notes : 'Notes are encrypted — reveal to read.'}</p>}
+                        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
                           <Lock aria-hidden="true" className="h-3 w-3" />
                           Updated {formatDateTime(item.updatedAt)}
                           {item.updatedBy ? ` by ${item.updatedBy.displayName}` : ''}
@@ -204,7 +196,7 @@ export default function ProjectAccess({ projectId }: { projectId: string }) {
             ))}
           </div>
         )}
-      </Card>
+      </Block>
 
       <Modal
         open={editing !== null}

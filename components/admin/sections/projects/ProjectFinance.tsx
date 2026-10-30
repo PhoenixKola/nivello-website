@@ -7,35 +7,38 @@ import { formatDay, formatMoney } from '@/lib/admin/format'
 import type { PaymentMethod, ProjectDetail, ProjectFinance as Finance, ProjectPayment } from '@/lib/admin/types'
 import { useAdmin } from '../../AdminContext'
 import { Button } from '../../ui/Button'
-import { Card, CardHeader } from '../../ui/Card'
 import { EmptyState, Progress } from '../../ui/Controls'
 import { TextField } from '../../ui/Inputs'
+import { Block } from '../../ui/Layout'
 import { Select } from '../../ui/Listbox'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
-import { cx, focusRing } from '../../ui/styles'
-import { PAYMENT_METHOD_LABEL } from '../invoices/meta'
+import { cx, divide, focusRing } from '../../ui/styles'
+import { Badge } from '../../ui/Badge'
+import { INVOICE_STATUS_META, PAYMENT_METHOD_LABEL } from '../invoices/meta'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const newRequestId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`)
 
 /** Contracted / invoiced / paid / outstanding, with payment progress based on money actually received. */
-export function FinanceSummary({ finance }: { finance: Finance }) {
+export function FinanceSummary({ finance, compact }: { finance: Finance; compact?: boolean }) {
   const money = (cents: number | null) => (cents === null ? '—' : formatMoney(cents, finance.currency))
-  const items: { label: string; value: string; hint?: string; tone?: string }[] = [
+  const all: { label: string; value: string; hint?: string; tone?: string }[] = [
     { label: 'Contracted', value: money(finance.contracted), hint: finance.contractedSource === 'proposal' ? `From accepted ${finance.acceptedProposal?.number}` : finance.contractedSource === 'project' ? 'Project value' : 'Set a project value' },
-    { label: 'Invoiced', value: money(finance.invoiced), hint: `${finance.invoiceCount} Fattur${finance.invoiceCount === 1 ? 'a' : 'e'}` },
+    { label: 'Invoiced', value: money(finance.invoiced), hint: `${finance.invoiceCount} Fattur${finance.invoiceCount === 1 ? 'a' : 'e'} · not a payment` },
     { label: 'Paid', value: money(finance.paid), hint: 'Payments received', tone: 'text-emerald-700 dark:text-emerald-300' },
     { label: 'Outstanding', value: money(finance.outstanding), hint: finance.overpaid ? 'Paid more than contracted' : 'Contracted − paid', tone: finance.overpaid ? 'text-amber-600 dark:text-amber-300' : undefined }
   ]
+  // The project header already shows contracted, paid and outstanding; the overview adds only what it lacks.
+  const items = compact ? all.filter(item => item.label === 'Invoiced') : all
   return (
     <div className="space-y-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className={cx('grid gap-px overflow-hidden rounded-lg border border-slate-200/70 bg-slate-200/70 dark:border-white/[0.07] dark:bg-white/[0.07]', compact ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-4')}>
         {items.map(item => (
-          <div key={item.label} className="rounded-xl bg-slate-50 px-3 py-2.5 dark:bg-white/[0.04]">
-            <dt className="text-[11px] uppercase tracking-wide text-slate-500">{item.label}</dt>
-            <dd className={cx('mt-1 truncate font-semibold tabular-nums text-slate-900 dark:text-white', item.tone)}>{item.value}</dd>
-            {item.hint && <dd className="truncate text-[11px] text-slate-400">{item.hint}</dd>}
+          <div key={item.label} className="min-w-0 bg-white px-4 py-3 dark:bg-[#0b0e15]">
+            <dt className="text-xs text-slate-500 dark:text-slate-400">{item.label}</dt>
+            <dd className={cx('mt-1 truncate text-lg font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white', item.tone)}>{item.value}</dd>
+            {item.hint && <dd className="mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500">{item.hint}</dd>}
           </div>
         ))}
       </dl>
@@ -54,7 +57,7 @@ type Draft = { amount: string; date: string; method: PaymentMethod; reference: s
 const blankDraft = (): Draft => ({ amount: '', date: today(), method: 'bank_transfer', reference: '', note: '', linkedInvoiceId: '' })
 
 export default function ProjectFinance({ detail, onChange }: { detail: ProjectDetail; onChange: (detail: ProjectDetail) => void }) {
-  const { people } = useAdmin()
+  const { people, navigate } = useAdmin()
   const toast = useToast()
   const p = detail.project
   const [editing, setEditing] = useState<ProjectPayment | 'new' | null>(null)
@@ -94,55 +97,55 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
   const amountValid = Number(draft.amount.replace(',', '.')) > 0
   const recorder = (id: string | null) => people.find(u => u.id === id)?.displayName
 
+  const iconBtn = 'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.07]'
+
   return (
-    <div className="space-y-5">
-      <Card>
-        <CardHeader title="Financial overview" description="Quoted, invoiced and paid are different numbers. Progress follows money actually received." />
-        <div className="px-5 pb-5 pt-3">
+    <div className="space-y-6">
+      <Block title="Financial overview" description="Quoted, invoiced and paid are different numbers. Progress follows money actually received.">
+        <div className="p-4">
           <FinanceSummary finance={p.finance} />
         </div>
-      </Card>
+      </Block>
 
-      <Card>
-        <CardHeader
-          title="Payments received"
-          description="Record each payment from the client as it arrives."
-          actions={
-            <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open()}>
-              Record payment
-            </Button>
-          }
-        />
+      <Block
+        title="Payments received"
+        description="Record each payment from the client as it arrives."
+        actions={
+          <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open()}>
+            Record payment
+          </Button>
+        }
+      >
         {!p.payments.length ? (
           <EmptyState icon={<Wallet className="h-5 w-5" />} title="No payments yet" description="Record a payment when money is received. Creating a Fattura does not count as payment." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[34rem] text-sm">
               <thead>
-                <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                  <th scope="col" className="px-5 py-2">Date</th>
-                  <th scope="col" className="px-3 py-2">Method / reference</th>
-                  <th scope="col" className="px-3 py-2">Recorded by</th>
-                  <th scope="col" className="px-3 py-2 text-right">Amount</th>
-                  <th scope="col" className="px-5 py-2"><span className="sr-only">Actions</span></th>
+                <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 dark:border-white/[0.06] dark:text-slate-500">
+                  <th scope="col" className="px-5 py-2.5">Date</th>
+                  <th scope="col" className="px-3 py-2.5">Method / reference</th>
+                  <th scope="col" className="px-3 py-2.5">Recorded by</th>
+                  <th scope="col" className="px-3 py-2.5 text-right">Amount</th>
+                  <th scope="col" className="px-5 py-2.5"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+              <tbody className={divide}>
                 {p.payments.map(payment => (
-                  <tr key={payment.id}>
-                    <td className="whitespace-nowrap px-5 py-2.5 text-slate-700 dark:text-slate-200">{formatDay(payment.date)}</td>
-                    <td className="px-3 py-2.5">
+                  <tr key={payment.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                    <td className="whitespace-nowrap px-5 py-3 tabular-nums text-slate-700 dark:text-slate-200">{formatDay(payment.date)}</td>
+                    <td className="px-3 py-3">
                       <span className="block text-slate-800 dark:text-slate-100">{PAYMENT_METHOD_LABEL[payment.method]}</span>
                       {(payment.reference || payment.note) && <span className="block text-xs text-slate-500">{[payment.reference, payment.note].filter(Boolean).join(' · ')}</span>}
                       {payment.linkedInvoiceId && <span className="block text-xs text-slate-500">Fattura {detail.invoices.find(i => i.id === payment.linkedInvoiceId)?.number ?? ''}</span>}
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-slate-500">{recorder(payment.recordedByUserId) ?? '—'}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{formatMoney(payment.amount, payment.currency)}</td>
-                    <td className="whitespace-nowrap px-5 py-2.5 text-right">
-                      <button type="button" aria-label={`Edit payment of ${formatMoney(payment.amount, payment.currency)}`} onClick={() => open(payment)} className={cx('inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.07]', focusRing)}>
+                    <td className="px-3 py-3 text-xs text-slate-500">{recorder(payment.recordedByUserId) ?? '—'}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{formatMoney(payment.amount, payment.currency)}</td>
+                    <td className="whitespace-nowrap px-5 py-3 text-right">
+                      <button type="button" aria-label={`Edit payment of ${formatMoney(payment.amount, payment.currency)}`} onClick={() => open(payment)} className={cx(iconBtn, focusRing)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
-                      <button type="button" aria-label={`Delete payment of ${formatMoney(payment.amount, payment.currency)}`} onClick={() => setDeleting(payment)} className={cx('inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
+                      <button type="button" aria-label={`Delete payment of ${formatMoney(payment.amount, payment.currency)}`} onClick={() => setDeleting(payment)} className={cx(iconBtn, 'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </td>
@@ -151,15 +154,31 @@ export default function ProjectFinance({ detail, onChange }: { detail: ProjectDe
               </tbody>
               <tfoot>
                 <tr className="border-t border-slate-200 dark:border-white/[0.1]">
-                  <td colSpan={3} className="px-5 py-2.5 text-xs font-medium uppercase tracking-wide text-slate-500">Total paid</td>
-                  <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{formatMoney(p.finance.paid, p.currency)}</td>
+                  <td colSpan={3} className="px-5 py-3 text-xs font-medium uppercase tracking-wide text-slate-500">Total paid</td>
+                  <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-900 dark:text-white">{formatMoney(p.finance.paid, p.currency)}</td>
                   <td />
                 </tr>
               </tfoot>
             </table>
           </div>
         )}
-      </Card>
+      </Block>
+
+      {detail.invoices.length > 0 && (
+        <Block title="Invoiced (Fatture)" description="Invoices raise a request for payment; they only count as paid once a payment is recorded above.">
+          <ul className={divide}>
+            {detail.invoices.map(inv => (
+              <li key={inv.id}>
+                <button type="button" onClick={() => navigate('proposals', { doc: 'invoices', invoice: inv.id })} className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}>
+                  <span className="min-w-0 flex-1 text-sm font-medium text-slate-900 dark:text-white">{inv.number ? `Fattura ${inv.number}` : 'Fattura draft'}</span>
+                  <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
+                  <span className="w-28 text-right text-sm tabular-nums text-slate-700 dark:text-slate-200">{formatMoney(inv.total, inv.currency)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
 
       <Modal
         open={editing !== null}

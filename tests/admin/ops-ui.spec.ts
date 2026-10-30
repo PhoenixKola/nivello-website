@@ -42,7 +42,7 @@ test('inbox: a captured inquiry can be opened, noted and converted to a lead', a
   // Wait for the Inbox view: the Overview's "New inquiries" list has a button with the same name.
   await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible()
   await page.locator('#admin-main').getByRole('button', { name: /Paolo Bianchi/ }).first().click()
-  const drawer = page.getByRole('dialog', { name: 'Inquiry from Paolo Bianchi' })
+  const drawer = page.getByRole('region', { name: 'Inquiry from Paolo Bianchi' })
   await expect(drawer.getByText('The email delivery (Formspree) failed')).toBeVisible()
   await drawer.getByLabel('Add a note').fill('Wants to launch in May')
   await drawer.getByRole('button', { name: 'Save note' }).click()
@@ -66,7 +66,7 @@ test('inbox renders submitted HTML as plain text', async ({ page }) => {
   await page.goto('/admin/#/inbox')
   await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible()
   await page.locator('#admin-main').getByRole('button', { name: /<i>Mallory<\/i>/ }).first().click()
-  const drawer = page.getByRole('dialog', { name: 'Inquiry from <i>Mallory</i>' })
+  const drawer = page.getByRole('region', { name: 'Inquiry from <i>Mallory</i>' })
   await expect(drawer.getByText(payload)).toBeVisible()
   await expect(drawer.locator('img[src="x"], b')).toHaveCount(0)
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined()
@@ -311,7 +311,7 @@ test('realistic Preventivo output and responsive preview retain the template str
 
 test('overview command center: attention with deep links, upcoming, pipeline and quick actions', async ({ page }) => {
   await login(page)
-  for (const heading of ['Today', 'Needs attention', 'Upcoming', 'Pipeline', 'Recent activity']) {
+  for (const heading of ['Needs attention', 'Upcoming', 'Pipeline', 'Recent activity']) {
     await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible()
   }
   await expect(page.getByRole('region', { name: 'Business snapshot' }).getByText('Overdue tasks')).toBeVisible()

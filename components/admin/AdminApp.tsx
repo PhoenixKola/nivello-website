@@ -66,13 +66,13 @@ export default function AdminApp() {
   return (
     <ToastProvider>
       {session.status === 'loading' && (
-        <div className="flex min-h-screen items-center justify-center bg-stone-50 dark:bg-slate-950" role="status" aria-label="Loading">
+        <div className="flex min-h-screen items-center justify-center bg-[#f7f6f2] dark:bg-[#05070b]" role="status" aria-label="Loading">
           <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
         </div>
       )}
       {session.status === 'error' && (
-        <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4 dark:bg-slate-950">
-          <div role="alert" className="max-w-md rounded-2xl border border-red-200 bg-white p-6 text-sm dark:border-red-400/20 dark:bg-slate-900">
+        <div className="flex min-h-screen items-center justify-center bg-[#f7f6f2] px-4 dark:bg-[#05070b]">
+          <div role="alert" className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-sm dark:border-red-400/20 dark:bg-[#0b0e15]">
             <p className="font-semibold text-slate-900 dark:text-white">The admin API is not available</p>
             <p className="mt-1 text-slate-500 dark:text-slate-400">{session.message}</p>
             <p className="mt-3 text-xs text-slate-400">The admin needs PHP to run /admin-api. Locally, use npm run serve:php after a build.</p>

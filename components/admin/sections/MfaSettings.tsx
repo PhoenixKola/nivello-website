@@ -6,7 +6,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { api, ApiError, type MfaStatus } from '@/lib/admin/api'
 import { formatDateTime } from '@/lib/admin/format'
 import { Button } from '../ui/Button'
-import { Card, CardHeader } from '../ui/Card'
+import { Card } from '../ui/Card'
 import { TextField } from '../ui/Inputs'
 import { Modal } from '../ui/Overlay'
 
@@ -123,47 +123,42 @@ export default function MfaSettings() {
 
   return (
     <>
-      <Card>
-        <CardHeader
-          title="Two-factor authentication"
-          description="Require a rotating code from an authenticator app after the access code."
-          actions={
-            status?.enabled ? (
+      <Card className="p-4 sm:p-5">
+        {loadError ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-300">Could not load security settings: {loadError}</p>
+        ) : !status ? (
+          <p className="text-sm text-slate-400">Loading security settings…</p>
+        ) : (
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+            <span className={status.enabled ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300' : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300'}>
+              {status.enabled ? <ShieldCheck aria-hidden="true" className="h-5 w-5" /> : <KeyRound aria-hidden="true" className="h-5 w-5" />}
+            </span>
+            <div className="min-w-0 flex-1 basis-56">
+              {status.enabled ? (
+                <>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Authenticator verification is enabled</p>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    {status.enabledAt ? `Enabled ${formatDateTime(status.enabledAt)}. ` : ''}{status.recoveryCodesRemaining} recovery codes remain.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Only the access code is required</p>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-500 dark:text-slate-400">Setup works with Google Authenticator, Microsoft Authenticator, 1Password, Authy, and other TOTP apps.</p>
+                </>
+              )}
+            </div>
+            {status.enabled ? (
               <Button size="sm" variant="secondary" icon={<ShieldOff className="h-3.5 w-3.5" />} onClick={() => { setError(null); setDisableOpen(true) }}>
                 Disable
               </Button>
             ) : (
-              <Button size="sm" variant="primary" icon={<ShieldCheck className="h-3.5 w-3.5" />} onClick={openSetup} disabled={!status}>
+              <Button size="sm" variant="primary" icon={<ShieldCheck className="h-3.5 w-3.5" />} onClick={openSetup}>
                 Set up
               </Button>
-            )
-          }
-        />
-        <div className="px-5 pb-5 pt-3">
-          {loadError ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-300">Could not load security settings: {loadError}</p>
-          ) : !status ? (
-            <p className="text-sm text-slate-400">Loading security settings…</p>
-          ) : status.enabled ? (
-            <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3.5 dark:bg-emerald-400/10">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
-              <div>
-                <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">Authenticator verification is enabled</p>
-                <p className="mt-1 text-xs leading-5 text-emerald-800/80 dark:text-emerald-100/70">
-                  {status.enabledAt ? `Enabled ${formatDateTime(status.enabledAt)}. ` : ''}{status.recoveryCodesRemaining} recovery codes remain.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-3.5 dark:bg-amber-400/10">
-              <KeyRound aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
-              <div>
-                <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">Only the access code is required</p>
-                <p className="mt-1 text-xs leading-5 text-amber-800/80 dark:text-amber-100/70">Setup works with Google Authenticator, Microsoft Authenticator, 1Password, Authy, and other TOTP apps.</p>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </Card>
 
       <Modal
@@ -194,7 +189,7 @@ export default function MfaSettings() {
 
         {setupStep === 'scan' && enrollment && (
           <form onSubmit={confirmEnrollment} className="space-y-5">
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
               <div className="rounded-xl bg-white p-3 shadow-sm">
                 <QRCodeSVG value={enrollment.provisioningUri} size={180} level="M" aria-label="Authenticator setup QR code" role="img" />
               </div>

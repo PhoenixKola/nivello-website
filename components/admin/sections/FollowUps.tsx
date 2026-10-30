@@ -10,6 +10,7 @@ import { useAdmin } from '../AdminContext'
 import { StatusBadge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
+import PageHeader from '../ui/PageHeader'
 import { EmptyState, Pagination, Skeleton, Tabs } from '../ui/Controls'
 import { cx, focusRing } from '../ui/styles'
 import CompleteFollowUpDialog from './CompleteFollowUpDialog'
@@ -50,7 +51,9 @@ export default function FollowUps() {
 
   const counts = data?.counts
   return (
-    <div className="space-y-4">
+    <div>
+      <PageHeader title="Follow-ups" description="Leads you promised to come back to, most urgent first. Mark one done to log the outcome and schedule the next step." />
+      <div className="mb-3">
       <Tabs<Bucket>
         label="Follow-up views"
         value={bucket}
@@ -65,6 +68,7 @@ export default function FollowUps() {
           { value: 'done', label: 'Completed / closed', count: counts?.done }
         ]}
       />
+      </div>
 
       <Card className="overflow-hidden">
         {error && !data ? (

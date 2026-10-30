@@ -8,13 +8,14 @@ import type { AdminUser } from '@/lib/admin/types'
 import { useAdmin } from '../../AdminContext'
 import { Badge } from '../../ui/Badge'
 import { Button } from '../../ui/Button'
-import { Card, CardHeader } from '../../ui/Card'
+import { Card } from '../../ui/Card'
 import { EmptyState, Skeleton } from '../../ui/Controls'
 import { TextField } from '../../ui/Inputs'
+import { FormSection } from '../../ui/Layout'
 import { Menu } from '../../ui/Listbox'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
-import { cx, focusRing } from '../../ui/styles'
+import { cx, divide, focusRing } from '../../ui/styles'
 import UserAvatar from '../../ui/UserAvatar'
 
 type Draft = { displayName: string; title: string; email: string; login: string }
@@ -118,72 +119,73 @@ export default function TeamSettings() {
   }
 
   return (
-    <Card>
-      <CardHeader
-        title="Team"
-        description="Every admin has their own sign-in, access code and authenticator. Nothing is shared between accounts."
-        actions={
-          <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open('new')}>
-            Add admin
-          </Button>
-        }
-      />
-      {error && !users ? (
-        <EmptyState title="Team unavailable" description={error} />
-      ) : !users ? (
-        <Skeleton className="m-5 h-32" />
-      ) : (
-        <ul className="divide-y divide-slate-100 pb-2 pt-2 dark:divide-white/[0.06]">
-          {users.map(user => (
-            <li key={user.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
-              <UserAvatar user={user} />
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                  {user.displayName}
-                  {user.id === me.id && <span className="text-xs font-normal text-slate-400">(you)</span>}
-                </p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                  {[user.title, user.login && `@${user.login}`, user.email].filter(Boolean).join(' · ') || '—'}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={STATUS[user.status].tone}>{STATUS[user.status].label}</Badge>
-                <span className={cx('inline-flex items-center gap-1 text-xs', user.mfaEnabled ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400')}>
-                  {user.mfaEnabled ? <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" /> : <ShieldOff aria-hidden="true" className="h-3.5 w-3.5" />}
-                  {user.mfaEnabled ? 'Authenticator on' : 'No authenticator'}
-                </span>
-                <span className="text-xs text-slate-400">{user.lastLoginAt ? `Last sign-in ${formatDateTime(user.lastLoginAt)}` : 'Never signed in'}</span>
-              </div>
-              <Menu
-                label={`Manage ${user.displayName}`}
-                items={[
-                  { label: 'Edit details', icon: <Pencil className="h-4 w-4" />, onSelect: () => open(user) },
-                  ...(user.status !== 'disabled'
-                    ? [{ label: user.status === 'invited' ? 'New setup link' : 'Reset sign-in (new setup link)', icon: <Link2 className="h-4 w-4" />, onSelect: () => (user.status === 'invited' ? setupLink(user) : setConfirm({ user, action: 'reset' })) }]
-                    : []),
-                  user.status === 'disabled'
-                    ? { label: 'Enable', icon: <UserCheck className="h-4 w-4" />, onSelect: () => setStatus(user, 'active') }
-                    : { label: 'Disable', icon: <UserX className="h-4 w-4" />, danger: true, onSelect: () => setConfirm({ user, action: 'disable' }) }
-                ]}
-                trigger={({ ref, open: isOpen, toggle, onKeyDown, menuId }) => (
-                  <button
-                    ref={ref}
-                    type="button"
-                    aria-haspopup="menu"
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? menuId : undefined}
-                    onClick={toggle}
-                    onKeyDown={onKeyDown}
-                    className={cx('h-8 cursor-pointer rounded-lg px-2.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/[0.05]', focusRing)}
-                  >
-                    Manage
-                  </button>
-                )}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+    <FormSection
+      title="Admin accounts"
+      description="Every admin has their own sign-in, access code and authenticator. Nothing is shared between accounts."
+      actions={
+        <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => open('new')}>
+          Add admin
+        </Button>
+      }
+    >
+      <Card>
+        {error && !users ? (
+          <EmptyState title="Team unavailable" description={error} />
+        ) : !users ? (
+          <Skeleton className="m-5 h-32" />
+        ) : (
+          <ul className={divide}>
+            {users.map(user => (
+              <li key={user.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
+                <UserAvatar user={user} />
+                <div className="min-w-0 flex-1 basis-52">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    {user.displayName}
+                    {user.id === me.id && <span className="text-xs font-normal text-slate-400">(you)</span>}
+                  </p>
+                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                    {[user.title, user.login && `@${user.login}`, user.email].filter(Boolean).join(' · ') || '—'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">{user.lastLoginAt ? `Last sign-in ${formatDateTime(user.lastLoginAt)}` : 'Never signed in'}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Badge tone={STATUS[user.status].tone}>{STATUS[user.status].label}</Badge>
+                  <span className={cx('inline-flex items-center gap-1 text-xs', user.mfaEnabled ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400')}>
+                    {user.mfaEnabled ? <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" /> : <ShieldOff aria-hidden="true" className="h-3.5 w-3.5" />}
+                    {user.mfaEnabled ? 'Authenticator on' : 'No authenticator'}
+                  </span>
+                </div>
+                <Menu
+                  label={`Manage ${user.displayName}`}
+                  items={[
+                    { label: 'Edit details', icon: <Pencil className="h-4 w-4" />, onSelect: () => open(user) },
+                    ...(user.status !== 'disabled'
+                      ? [{ label: user.status === 'invited' ? 'New setup link' : 'Reset sign-in (new setup link)', icon: <Link2 className="h-4 w-4" />, onSelect: () => (user.status === 'invited' ? setupLink(user) : setConfirm({ user, action: 'reset' })) }]
+                      : []),
+                    user.status === 'disabled'
+                      ? { label: 'Enable', icon: <UserCheck className="h-4 w-4" />, onSelect: () => setStatus(user, 'active') }
+                      : { label: 'Disable', icon: <UserX className="h-4 w-4" />, danger: true, onSelect: () => setConfirm({ user, action: 'disable' }) }
+                  ]}
+                  trigger={({ ref, open: isOpen, toggle, onKeyDown, menuId }) => (
+                    <button
+                      ref={ref}
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={isOpen}
+                      aria-controls={isOpen ? menuId : undefined}
+                      onClick={toggle}
+                      onKeyDown={onKeyDown}
+                      className={cx('h-8 cursor-pointer rounded-lg px-3 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/[0.05]', focusRing)}
+                    >
+                      Manage
+                    </button>
+                  )}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Modal
         open={editing !== null}
@@ -223,7 +225,7 @@ export default function TeamSettings() {
         }
       >
         <div className="flex gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-lg bg-slate-100 px-3 py-2 text-xs dark:bg-white/[0.06]">{link?.url}</code>
+          <code className="min-w-0 flex-1 break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-xs dark:bg-white/[0.06]">{link?.url}</code>
           <Button
             variant="secondary"
             icon={<Copy className="h-4 w-4" />}
@@ -258,6 +260,6 @@ export default function TeamSettings() {
           if (ok) setConfirm(null)
         }}
       />
-    </Card>
+    </FormSection>
   )
 }

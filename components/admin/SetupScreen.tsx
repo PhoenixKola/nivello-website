@@ -9,6 +9,7 @@ import AdminThemeToggle from './AdminThemeToggle'
 import { saveRecoveryCodes } from './sections/MfaSettings'
 import { Button } from './ui/Button'
 import { TextField } from './ui/Inputs'
+import { canvas, cx, surface } from './ui/styles'
 
 type Step = 'loading' | 'invalid' | 'code' | 'scan' | 'recovery'
 
@@ -76,13 +77,12 @@ export default function SetupScreen({ token, onDone }: { token: string; onDone: 
   }
 
   return (
-    <main id="main-content" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-stone-50 px-4 py-10 dark:bg-slate-950">
-      <div aria-hidden="true" className="admin-grid-bg pointer-events-none absolute inset-0" />
+    <main id="main-content" className={cx('relative flex min-h-screen items-center justify-center px-4 py-10', canvas)}>
       <div className="absolute right-4 top-4">
         <AdminThemeToggle />
       </div>
       <div className="admin-pop-in relative w-full max-w-md">
-        <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.45)] backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/80 sm:p-8">
+        <div className={cx(surface, '!rounded-2xl p-7 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.35)] dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8')}>
           <Image src="/nivello-logo-text-light.svg" alt="Nivello" width={160} height={46} priority className="h-auto w-[132px] dark:hidden" />
           <Image src="/nivello-logo-text.svg" alt="Nivello" width={160} height={46} priority className="hidden h-auto w-[132px] dark:block" />
 
@@ -90,7 +90,7 @@ export default function SetupScreen({ token, onDone }: { token: string; onDone: 
 
           {step === 'invalid' && (
             <>
-              <h1 className="mt-7 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Link not valid</h1>
+              <h1 className="mt-7 text-[22px] font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl dark:text-white">Link not valid</h1>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">This setup link is invalid, already used or expired. Ask an admin to create a new one in Settings → Team.</p>
             </>
           )}
@@ -98,10 +98,10 @@ export default function SetupScreen({ token, onDone }: { token: string; onDone: 
           {step === 'code' && info && (
             <form onSubmit={start} className="mt-7 space-y-4" noValidate>
               <div>
-                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   <KeyRound aria-hidden="true" className="h-3.5 w-3.5" /> Step 1 of 2
                 </p>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Welcome, {info.displayName}</h1>
+                <h1 className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl dark:text-white">Welcome, {info.displayName}</h1>
                 <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                   You will sign in as <strong className="font-semibold text-slate-700 dark:text-slate-200">{info.login}</strong>. Choose a personal access code of at least 12 characters.
                 </p>
@@ -118,16 +118,16 @@ export default function SetupScreen({ token, onDone }: { token: string; onDone: 
           {step === 'scan' && enrollment && (
             <form onSubmit={complete} className="mt-7 space-y-4" noValidate>
               <div>
-                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" /> Step 2 of 2
                 </p>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Add your authenticator</h1>
+                <h1 className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl dark:text-white">Add your authenticator</h1>
                 <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Scan the code with your own authenticator app (1Password, Google Authenticator, Authy…), then enter the six-digit code it shows.</p>
               </div>
-              <div className="flex justify-center rounded-2xl bg-white p-4">
+              <div className="flex justify-center rounded-xl border border-slate-200 bg-white p-4 dark:border-transparent">
                 <QRCodeSVG value={enrollment.provisioningUri} size={176} level="M" aria-label="Authenticator setup QR code" role="img" />
               </div>
-              <p className="break-all text-center font-mono text-xs text-slate-500">{enrollment.secret}</p>
+              <p className="break-all text-center font-mono text-xs text-slate-500 dark:text-slate-400">{enrollment.secret}</p>
               <TextField label="Six-digit code" inputMode="numeric" autoComplete="one-time-code" autoFocus value={totp} onChange={e => setTotp(e.target.value)} />
               {error && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{error}</p>}
               <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy} disabled={!/^\s*\d{6}\s*$/.test(totp)}>
@@ -138,9 +138,9 @@ export default function SetupScreen({ token, onDone }: { token: string; onDone: 
 
           {step === 'recovery' && recovery && (
             <div className="mt-7 space-y-4">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Save your recovery codes</h1>
+              <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl dark:text-white">Save your recovery codes</h1>
               <p className="text-sm text-slate-500 dark:text-slate-400">Each code works once if you lose your authenticator. They are shown only now.</p>
-              <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-950 p-4">
+              <div className="grid grid-cols-1 gap-2 rounded-xl bg-slate-950 p-4 sm:grid-cols-2 dark:bg-black/50">
                 {recovery.codes.map(item => (
                   <code key={item} className="text-center text-sm font-semibold tracking-wider text-white">
                     {item}

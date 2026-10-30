@@ -7,7 +7,7 @@ export type LocalNavItem = { id: string; label: string; href: string; active: bo
 /** Secondary navigation inside a product area. Scrolls horizontally on narrow screens. */
 export default function LocalNav({ items, label }: { items: LocalNavItem[]; label: string }) {
   return (
-    <nav aria-label={label} className="relative -mx-1 mb-5 overflow-x-auto px-1 [scrollbar-width:none]">
+    <nav aria-label={label} className="relative -mx-1 mb-6 overflow-x-auto px-1 [scrollbar-width:none]">
       <ul className="flex w-max min-w-full gap-1 border-b border-slate-200 dark:border-white/[0.08]">
         {items.map(item => (
           <li key={item.id}>
@@ -16,7 +16,7 @@ export default function LocalNav({ items, label }: { items: LocalNavItem[]; labe
               onClick={item.onSelect}
               aria-current={item.active ? 'page' : undefined}
               className={cx(
-                'relative -mb-px inline-flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors',
+                'relative -mb-px inline-flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[13px] font-medium transition-colors',
                 item.active
                   ? 'border-[var(--brand-blue)] text-slate-900 dark:border-[var(--brand-gold)] dark:text-white'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',

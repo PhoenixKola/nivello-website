@@ -9,19 +9,22 @@ import type { Tag, TagColor } from '@/lib/admin/types'
 import { useAdmin } from '../AdminContext'
 import { TagSwatch } from '../ui/Badge'
 import { Button, IconButton } from '../ui/Button'
-import { Card, CardHeader } from '../ui/Card'
-import { Skeleton, Tabs } from '../ui/Controls'
+import { Card } from '../ui/Card'
+import { Skeleton } from '../ui/Controls'
 import { TextField } from '../ui/Inputs'
+import { FormSection } from '../ui/Layout'
+import LocalNav from '../ui/LocalNav'
 import { ConfirmDialog, Modal } from '../ui/Overlay'
+import PageHeader from '../ui/PageHeader'
 import { useToast } from '../ui/Toast'
-import { cx, focusRing } from '../ui/styles'
+import { cx, divide, focusRing } from '../ui/styles'
 import AccountSettings from './settings/AccountSettings'
 import BillingSettings from './settings/BillingSettings'
 import TeamSettings from './settings/TeamSettings'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3">
       <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
       <dd className="min-w-0 text-right text-sm text-slate-800 dark:text-slate-100">{children}</dd>
     </div>
@@ -69,32 +72,33 @@ function TagManager() {
   }
 
   return (
-    <Card>
-      <CardHeader
-        title="Tags"
-        description="Rename or recolor anytime. Deleting a tag only removes it from leads."
-        actions={
-          <Button size="sm" variant="secondary" icon={<TagIcon className="h-3.5 w-3.5" />} onClick={() => open('new')}>
-            New tag
-          </Button>
-        }
-      />
-      <ul className="divide-y divide-slate-100 px-5 pb-3 pt-2 dark:divide-white/[0.05]">
-        {tags.map(tag => (
-          <li key={tag.id} className="flex items-center gap-3 py-2">
-            <TagSwatch color={tag.color} />
-            <span className="min-w-0 flex-1 truncate text-sm text-slate-800 dark:text-slate-100">{tag.name}</span>
-            <span className="text-xs tabular-nums text-slate-400">{formatNumber(tag.count)} leads</span>
-            <IconButton size="sm" label={`Edit tag ${tag.name}`} onClick={() => open(tag)}>
-              <Pencil className="h-3.5 w-3.5" />
-            </IconButton>
-            <IconButton size="sm" label={`Delete tag ${tag.name}`} onClick={() => setDeleting(tag)}>
-              <Trash2 className="h-3.5 w-3.5" />
-            </IconButton>
-          </li>
-        ))}
-        {!tags.length && <li className="py-3 text-sm text-slate-400">No tags yet.</li>}
-      </ul>
+    <FormSection
+      title="Tags"
+      description="Rename or recolor anytime. Deleting a tag only removes it from leads."
+      actions={
+        <Button size="sm" variant="secondary" icon={<TagIcon className="h-3.5 w-3.5" />} onClick={() => open('new')}>
+          New tag
+        </Button>
+      }
+    >
+      <Card>
+        <ul className={cx('px-4 py-1', divide)}>
+          {tags.map(tag => (
+            <li key={tag.id} className="flex items-center gap-3 py-2">
+              <TagSwatch color={tag.color} />
+              <span className="min-w-0 flex-1 truncate text-sm text-slate-800 dark:text-slate-100">{tag.name}</span>
+              <span className="text-xs tabular-nums text-slate-400">{formatNumber(tag.count)} leads</span>
+              <IconButton size="sm" label={`Edit tag ${tag.name}`} onClick={() => open(tag)}>
+                <Pencil className="h-3.5 w-3.5" />
+              </IconButton>
+              <IconButton size="sm" label={`Delete tag ${tag.name}`} onClick={() => setDeleting(tag)}>
+                <Trash2 className="h-3.5 w-3.5" />
+              </IconButton>
+            </li>
+          ))}
+          {!tags.length && <li className="py-3 text-sm text-slate-400">No tags yet.</li>}
+        </ul>
+      </Card>
 
       <Modal
         open={editing !== null}
@@ -149,7 +153,7 @@ function TagManager() {
           }
         }}
       />
-    </Card>
+    </FormSection>
   )
 }
 
@@ -171,59 +175,60 @@ function GeneralSettings() {
   const s = health.storage
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
-      <Card>
-        <CardHeader
-          title="Lead discovery (GitHub Actions)"
-          description="Discovery runs on demand in GitHub Actions and reports back to this server."
-          actions={
-            <Button size="sm" variant="ghost" icon={<RefreshCw className={cx('h-3.5 w-3.5', checking && 'animate-spin')} />} onClick={recheck} disabled={checking}>
-              Check now
-            </Button>
-          }
-        />
-        <dl className="divide-y divide-slate-100 px-5 pb-3 pt-2 dark:divide-white/[0.05]">
-          <Row label="Status">
-            <State ok={d.available}>{d.available ? 'Available' : 'Lead discovery unavailable'}</State>
-          </Row>
-          <Row label="Repository">
-            <span className="inline-flex items-center gap-1.5">
-              <GitBranch aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />
-              {d.repo} · {d.ref}
-            </span>
-          </Row>
-          <Row label="Workflow">
-            <State ok={d.workflowFound}>{d.workflow}</State>
-          </Row>
-          <Row label="GitHub token (server-side)">
-            <State ok={d.tokenConfigured}>{d.tokenConfigured ? 'Configured' : 'Missing'}</State>
-          </Row>
-          <Row label="Callback secret (server-side)">
-            <State ok={d.callbackSecretConfigured}>{d.callbackSecretConfigured ? 'Configured' : 'Missing'}</State>
-          </Row>
-          <Row label="GitHub API">
-            <State ok={d.apiReachable}>{d.apiReachable === null ? 'Not checked' : d.apiReachable ? 'Reachable' : 'Unreachable'}</State>
-          </Row>
-          <Row label="Callback URL">
-            <span className="break-all font-mono text-xs">{d.callbackUrl || '—'}</span>
-          </Row>
-          <Row label="Latest workflow run">
-            {d.latestRun ? (
-              d.latestRun.htmlUrl ? (
-                <a href={d.latestRun.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]">
-                  {d.latestRun.status}
-                  {d.latestRun.conclusion ? ` · ${d.latestRun.conclusion}` : ''} <ExternalLink aria-hidden="true" className="h-3 w-3" />
-                </a>
+    <div>
+      <FormSection
+        title="Lead discovery"
+        description="Discovery runs on demand in GitHub Actions and reports back to this server."
+        actions={
+          <Button size="sm" variant="secondary" icon={<RefreshCw className={cx('h-3.5 w-3.5', checking && 'animate-spin')} />} onClick={recheck} disabled={checking}>
+            Check now
+          </Button>
+        }
+      >
+        <Card>
+          <dl className={divide}>
+            <Row label="Status">
+              <State ok={d.available}>{d.available ? 'Available' : 'Lead discovery unavailable'}</State>
+            </Row>
+            <Row label="Repository">
+              <span className="inline-flex items-center gap-1.5">
+                <GitBranch aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />
+                {d.repo} · {d.ref}
+              </span>
+            </Row>
+            <Row label="Workflow">
+              <State ok={d.workflowFound}>{d.workflow}</State>
+            </Row>
+            <Row label="GitHub token (server-side)">
+              <State ok={d.tokenConfigured}>{d.tokenConfigured ? 'Configured' : 'Missing'}</State>
+            </Row>
+            <Row label="Callback secret (server-side)">
+              <State ok={d.callbackSecretConfigured}>{d.callbackSecretConfigured ? 'Configured' : 'Missing'}</State>
+            </Row>
+            <Row label="GitHub API">
+              <State ok={d.apiReachable}>{d.apiReachable === null ? 'Not checked' : d.apiReachable ? 'Reachable' : 'Unreachable'}</State>
+            </Row>
+            <Row label="Callback URL">
+              <span className="break-all font-mono text-xs">{d.callbackUrl || '—'}</span>
+            </Row>
+            <Row label="Latest workflow run">
+              {d.latestRun ? (
+                d.latestRun.htmlUrl ? (
+                  <a href={d.latestRun.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]">
+                    {d.latestRun.status}
+                    {d.latestRun.conclusion ? ` · ${d.latestRun.conclusion}` : ''} <ExternalLink aria-hidden="true" className="h-3 w-3" />
+                  </a>
+                ) : (
+                  `${d.latestRun.status}${d.latestRun.conclusion ? ` · ${d.latestRun.conclusion}` : ''}`
+                )
               ) : (
-                `${d.latestRun.status}${d.latestRun.conclusion ? ` · ${d.latestRun.conclusion}` : ''}`
-              )
-            ) : (
-              <span className="text-slate-400">None yet</span>
-            )}
-          </Row>
-        </dl>
+                <span className="text-slate-400">None yet</span>
+              )}
+            </Row>
+          </dl>
+        </Card>
         {!d.available && (
-          <div role="status" className="mx-5 mb-5 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">
+          <div role="status" className="mt-3 rounded-lg bg-amber-50 p-3.5 text-xs text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">
             <p className="font-semibold">CRM and lead management are still available.</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-4">
               {d.issues.map(issue => (
@@ -233,12 +238,11 @@ function GeneralSettings() {
             <p className="mt-1.5">Setup steps are in docs/NIVELLO-ADMIN-DEPLOYMENT.md.</p>
           </div>
         )}
-      </Card>
+      </FormSection>
 
-      <div className="space-y-5">
+      <FormSection title="Storage & data" description="Where the CRM data lives, and how it is backed up.">
         <Card>
-          <CardHeader title="Storage & data" />
-          <dl className="divide-y divide-slate-100 px-5 pb-3 pt-2 dark:divide-white/[0.05]">
+          <dl className={divide}>
             <Row label="PHP API">
               <State ok={health.api.ok}>{health.api.ok ? 'Online' : 'Offline'}</State>
             </Row>
@@ -257,7 +261,7 @@ function GeneralSettings() {
               </Row>
             )}
           </dl>
-          <div className="flex flex-wrap gap-2 border-t border-slate-100 px-5 py-4 dark:border-white/[0.06]">
+          <div className="flex flex-wrap gap-2 border-t border-slate-100 px-4 py-3 dark:border-white/[0.06]">
             <Button
               variant="secondary"
               icon={<HardDriveDownload className="h-4 w-4" />}
@@ -298,10 +302,9 @@ function GeneralSettings() {
             </Button>
           </div>
         </Card>
+      </FormSection>
 
-        <TagManager />
-
-      </div>
+      <TagManager />
     </div>
   )
 }
@@ -309,22 +312,35 @@ function GeneralSettings() {
 type SettingsTab = 'general' | 'account' | 'team' | 'billing'
 const SETTINGS_TABS: SettingsTab[] = ['general', 'account', 'team', 'billing']
 
+const TAB_DESCRIPTION: Record<SettingsTab, string> = {
+  general: 'Lead discovery, storage and backups, and the tags used across the CRM.',
+  account: 'Your sign-in, personal access code and two-factor authentication.',
+  team: 'Who can sign in to the admin, and each person’s own access.',
+  billing: 'Nivello’s fiscal identity, copied into every Fattura when it is finalized.'
+}
+
 export default function SettingsPage() {
   const { route, navigate } = useAdmin()
   const requested = route.params.get('tab') as SettingsTab | null
   const tab: SettingsTab = requested && SETTINGS_TABS.includes(requested) ? requested : 'general'
+  const items: { id: SettingsTab; label: string }[] = [
+    { id: 'general', label: 'General' },
+    { id: 'account', label: 'Account & security' },
+    { id: 'team', label: 'Team' },
+    { id: 'billing', label: 'Billing' }
+  ]
   return (
-    <div className="space-y-5">
-      <Tabs<SettingsTab>
+    <div>
+      <PageHeader title="Settings" description={TAB_DESCRIPTION[tab]} className="!mb-4" />
+      <LocalNav
         label="Settings sections"
-        value={tab}
-        onChange={value => navigate('settings', value === 'general' ? {} : { tab: value })}
-        tabs={[
-          { value: 'general', label: 'General' },
-          { value: 'account', label: 'Account & security' },
-          { value: 'team', label: 'Team' },
-          { value: 'billing', label: 'Billing' }
-        ]}
+        items={items.map(item => ({
+          id: item.id,
+          label: item.label,
+          href: item.id === 'general' ? '#/settings' : `#/settings?tab=${item.id}`,
+          active: tab === item.id,
+          onSelect: () => navigate('settings', item.id === 'general' ? {} : { tab: item.id })
+        }))}
       />
       {tab === 'general' && <GeneralSettings />}
       {tab === 'account' && <AccountSettings />}

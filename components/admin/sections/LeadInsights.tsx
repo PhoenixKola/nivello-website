@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertCircle } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import { BATCH_STATUS_LABEL, HIGH_SCORE, LEAD_STATUSES } from '@/lib/admin/constants'
@@ -9,29 +9,13 @@ import type { LeadForgeStats } from '@/lib/admin/types'
 import { useAdmin } from '../AdminContext'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
+import { StatStrip } from '../ui/Layout'
+import PageHeader from '../ui/PageHeader'
 import { EmptyState, Skeleton } from '../ui/Controls'
 import { cx, focusRing } from '../ui/styles'
 
 const SOURCE_LABEL: Record<string, string> = { discovery: 'Discovery', csv: 'CSV import', manual: 'Manual', inbox: 'Website inquiry' }
 const pct = (value: number | null) => (value === null ? '—' : `${value}%`)
-
-function Stat({ label, value, hint, onClick }: { label: string; value: ReactNode; hint?: ReactNode; onClick?: () => void }) {
-  const body = (
-    <>
-      <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{label}</span>
-      <span className="mt-1 block truncate text-xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">{value}</span>
-      {hint && <span className="block truncate text-[11px] text-slate-400">{hint}</span>}
-    </>
-  )
-  const cls = 'min-w-0 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-left dark:border-white/[0.08] dark:bg-slate-900/60'
-  return onClick ? (
-    <button type="button" onClick={onClick} className={cx(cls, 'cursor-pointer hover:border-slate-300 dark:hover:border-white/20', focusRing)}>
-      {body}
-    </button>
-  ) : (
-    <div className={cls}>{body}</div>
-  )
-}
 
 export default function LeadInsights() {
   const { navigate, dataVersion } = useAdmin()
@@ -54,21 +38,26 @@ export default function LeadInsights() {
     }
   }, [dataVersion])
 
-  if (error && !data) return <Card><EmptyState icon={<AlertCircle className="h-5 w-5" />} title="Insights unavailable" description={error} /></Card>
-  if (!data) return <Skeleton className="h-80" />
-  if (!data.total) return <Card><EmptyState title="No leads yet" description="Insights appear once leads are discovered, imported or added." action={<Button variant="primary" onClick={() => navigate('find')}>Find leads</Button>} /></Card>
+  const header = <PageHeader title="Lead insights" description="How leads move from discovery to proposal, project and win. Only what is recorded, no forecasts." />
+  if (error && !data) return <>{header}<Card><EmptyState icon={<AlertCircle className="h-5 w-5" />} title="Insights unavailable" description={error} /></Card></>
+  if (!data) return <>{header}<Skeleton className="h-80" /></>
+  if (!data.total) return <>{header}<Card><EmptyState title="No leads yet" description="Insights appear once leads are discovered, imported or added." action={<Button variant="primary" onClick={() => navigate('find')}>Find leads</Button>} /></Card></>
 
   const max = Math.max(1, ...Object.values(data.byStatus))
   return (
-    <div className="space-y-4">
-      <section aria-label="Lead Forge metrics" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Active leads" value={formatNumber(data.active)} hint={`${formatNumber(data.total)} in total`} onClick={() => navigate('leads')} />
-        <Stat label="Follow-ups overdue" value={data.followUps.overdue} hint={`${data.followUps.today} today · ${data.followUps.upcoming} upcoming`} onClick={() => navigate('leads', { view: 'overdue' })} />
-        <Stat label="High opportunity" value={formatNumber(data.scoreBands.high)} hint={`Score ${HIGH_SCORE}+`} onClick={() => navigate('leads', { view: 'high-score' })} />
-        <Stat label="Lead → proposal" value={pct(data.rates.toProposal)} hint={`${data.converted.proposal} leads with a proposal`} />
-        <Stat label="Lead → project" value={pct(data.rates.toProject)} hint={`${data.converted.project} leads with a project`} />
-        <Stat label="Win rate" value={pct(data.rates.winRate)} hint={`${data.byStatus.won} won · ${data.byStatus.lost} lost`} />
-      </section>
+    <div className="space-y-5">
+      {header}
+      <StatStrip
+        label="Lead Forge metrics"
+        stats={[
+          { label: 'Active leads', value: formatNumber(data.active), hint: `${formatNumber(data.total)} in total`, onClick: () => navigate('leads') },
+          { label: 'Follow-ups overdue', value: data.followUps.overdue, alert: data.followUps.overdue > 0, hint: `${data.followUps.today} today · ${data.followUps.upcoming} upcoming`, onClick: () => navigate('leads', { view: 'overdue' }) },
+          { label: 'High opportunity', value: formatNumber(data.scoreBands.high), hint: `Score ${HIGH_SCORE}+`, onClick: () => navigate('leads', { view: 'high-score' }) },
+          { label: 'Lead → proposal', value: pct(data.rates.toProposal), hint: `${data.converted.proposal} leads with a proposal` },
+          { label: 'Lead → project', value: pct(data.rates.toProject), hint: `${data.converted.project} leads with a project` },
+          { label: 'Win rate', value: pct(data.rates.winRate), hint: `${data.byStatus.won} won · ${data.byStatus.lost} lost` }
+        ]}
+      />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Card>
@@ -93,7 +82,7 @@ export default function LeadInsights() {
           <div className="overflow-x-auto px-5 pb-5 pt-3">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-slate-400">
+                <tr className="text-left text-[11px] font-medium text-slate-400">
                   <th className="py-1.5 font-semibold">Source</th>
                   <th className="py-1.5 text-right font-semibold">Leads</th>
                   <th className="py-1.5 text-right font-semibold">Proposals</th>

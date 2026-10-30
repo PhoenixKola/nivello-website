@@ -77,10 +77,11 @@ export function EntityPicker({ kind, open, onClose, onPick }: { kind: PickerKind
 export function ActivityTimeline({ activities, empty = 'No activity yet.' }: { activities: OpsActivity[]; empty?: string }) {
   if (!activities.length) return <p className="px-5 pb-5 pt-2 text-sm text-slate-400">{empty}</p>
   return (
-    <ol className="space-y-3 px-5 pb-5 pt-2">
-      {activities.map(a => (
-        <li key={a.id} className="flex gap-3">
-          <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300 dark:bg-white/25" />
+    <ol className="px-5 pb-5 pt-2">
+      {activities.map((a, index) => (
+        <li key={a.id} className="relative flex gap-3 pb-3.5 last:pb-0">
+          {index < activities.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[3px] top-3.5 w-px bg-slate-200 dark:bg-white/10" />}
+          <span aria-hidden="true" className="relative mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full bg-slate-300 ring-2 ring-white dark:bg-white/30 dark:ring-[#0b0e15]" />
           <div className="min-w-0">
             <p className="text-sm text-slate-700 dark:text-slate-200">{a.message}</p>
             <p className="text-xs text-slate-400">
@@ -97,7 +98,7 @@ export function ActivityTimeline({ activities, empty = 'No activity yet.' }: { a
 /** A compact link-style button to another record (lead, project, proposal, inquiry). */
 export function RecordLink({ onClick, children, hint }: { onClick: () => void; children: ReactNode; hint?: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cx('group inline-flex max-w-full cursor-pointer items-center gap-1 text-left text-sm font-medium text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]', focusRing)}>
+    <button type="button" onClick={onClick} className={cx('group inline-flex max-w-full cursor-pointer items-center gap-1 text-left text-sm font-medium text-[#0b6fc0] underline-offset-2 hover:underline dark:text-[var(--brand-gold)]', focusRing)}>
       <span className="truncate">{children}</span>
       {hint && <span className="shrink-0 text-xs font-normal text-slate-500 no-underline dark:text-slate-400">{hint}</span>}
       <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-100" />
@@ -116,15 +117,15 @@ export function DetailRow({ label, children }: { label: string; children: ReactN
 
 export function DrawerHeader({ title, badge, subtitle, onClose, closeIcon }: { title: ReactNode; badge?: ReactNode; subtitle?: ReactNode; onClose: () => void; closeIcon: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-white/[0.08]">
+    <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 px-5 py-4 dark:border-white/[0.07]">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="min-w-0 break-words text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
+          <h2 className="min-w-0 break-words text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{title}</h2>
           {badge}
         </div>
         {subtitle && <div className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</div>}
       </div>
-      <button type="button" aria-label="Close" onClick={onClose} className={cx('flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.07]', focusRing)}>
+      <button type="button" aria-label="Close" onClick={onClose} className={cx('flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]', focusRing)}>
         {closeIcon}
       </button>
     </div>

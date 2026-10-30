@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type DragEvent, type FormEvent } from 'react'
-import { AlertCircle, CalendarClock, FolderKanban, GripVertical, MoveRight, Plus } from 'lucide-react'
+import { AlertCircle, CalendarClock, FolderKanban, MoveRight, Plus } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import { PRIORITY_LABEL, PROJECT_STAGES, STAGE_LABEL, WORKFLOW_GROUPS } from '@/lib/admin/constants'
 import { formatDay, formatMoney } from '@/lib/admin/format'
@@ -13,10 +13,12 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { EmptyState, Skeleton, Tabs, useShowMore } from '../ui/Controls'
 import { SearchInput } from '../ui/Inputs'
+import { StatStrip } from '../ui/Layout'
 import { Menu } from '../ui/Listbox'
 import { Modal } from '../ui/Overlay'
+import PageHeader from '../ui/PageHeader'
 import { useToast } from '../ui/Toast'
-import { cx, focusRing } from '../ui/styles'
+import { cx, divide, focusRing, surface } from '../ui/styles'
 import { fromForm, ProjectFields, toForm, type FormState } from './projects/ProjectForm'
 import ProjectWorkspace from './projects/ProjectWorkspace'
 
@@ -59,14 +61,10 @@ function ProjectCard({ project, onOpen, onMove, draggable }: { project: Project;
         event.dataTransfer.setData('text/nivello-project', project.id)
         event.dataTransfer.effectAllowed = 'move'
       }}
-      className={cx(
-        'group rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md dark:border-white/[0.08] dark:bg-slate-900',
-        draggable && 'cursor-grab active:cursor-grabbing'
-      )}
+      className={cx(surface, 'group p-3.5 transition-colors hover:border-slate-300 dark:hover:border-white/[0.16]', draggable && 'cursor-grab active:cursor-grabbing')}
     >
-      <div className="flex items-start gap-2">
-        {draggable && <GripVertical aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600" />}
-        <button type="button" onClick={onOpen} className={cx('min-w-0 flex-1 cursor-pointer text-left', focusRing)}>
+      <div className="flex items-start gap-1.5">
+        <button type="button" onClick={onOpen} className={cx('min-w-0 flex-1 cursor-pointer rounded text-left', focusRing)}>
           <span className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900 dark:text-white">{project.name}</span>
           {project.clientName && <span className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">{project.clientName}</span>}
         </button>
@@ -87,7 +85,7 @@ function ProjectCard({ project, onOpen, onMove, draggable }: { project: Project;
               onClick={toggle}
               onKeyDown={onKeyDown}
               className={cx(
-                'flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/[0.07] dark:hover:text-white',
+                '-mr-1 -mt-0.5 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 opacity-60 hover:bg-slate-100 hover:text-slate-700 hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/[0.07] dark:hover:text-white',
                 focusRing
               )}
             >
@@ -96,13 +94,18 @@ function ProjectCard({ project, onOpen, onMove, draggable }: { project: Project;
           )}
         />
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <StageChip stage={project.stage} />
-        <PriorityLabel priority={project.priority} />
+        {(project.priority === 'urgent' || project.priority === 'high') && <PriorityLabel priority={project.priority} />}
       </div>
-      {project.nextAction && <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Next: {project.nextAction}</p>}
+      {project.nextAction && (
+        <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <span className="text-slate-400 dark:text-slate-500">Next · </span>
+          {project.nextAction}
+        </p>
+      )}
       {(project.value !== null || project.targetDate) && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-white/[0.06]">
           <span className="text-xs font-semibold tabular-nums text-slate-800 dark:text-slate-100">{project.value !== null ? formatMoney(project.value, project.currency) : ''}</span>
           <DueBadge project={project} />
         </div>
@@ -125,7 +128,7 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
     else setPending({ groupId: group.id, projectId: id })
   }
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" role="region" aria-label="Project pipeline board">
+    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-4" role="region" aria-label="Project pipeline board">
       {WORKFLOW_GROUPS.map(group => {
         const items = projects.filter(p => group.stages.includes(p.stage))
         const isCollapsed = collapsed[group.id] ?? false
@@ -143,8 +146,8 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
             onDragLeave={() => setOver(o => (o === group.id ? null : o))}
             onDrop={event => drop(event, group)}
             className={cx(
-              'flex min-w-0 flex-col rounded-2xl border bg-slate-100/60 p-3 transition-colors dark:bg-white/[0.03]',
-              over === group.id ? 'border-[var(--brand-blue)] bg-sky-50 dark:border-[var(--brand-gold)] dark:bg-white/[0.06]' : 'border-transparent'
+              'flex min-w-0 flex-col rounded-xl border p-2 transition-colors',
+              over === group.id ? 'border-[var(--brand-blue)] bg-sky-50 dark:border-[var(--brand-gold)] dark:bg-white/[0.06]' : 'border-transparent bg-slate-900/[0.035] dark:bg-white/[0.03]'
             )}
           >
             <h3>
@@ -152,18 +155,19 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
                 type="button"
                 aria-expanded={!isCollapsed}
                 onClick={() => setCollapsed(c => ({ ...c, [group.id]: !isCollapsed }))}
-                className={cx('block w-full cursor-pointer rounded-lg px-1 pb-2.5 pt-0.5 text-left', focusRing)}
+                className={cx('block w-full cursor-pointer rounded-lg px-1.5 pb-2.5 pt-1 text-left', focusRing)}
               >
-                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-2 text-[13px] font-semibold text-slate-800 dark:text-slate-100">
                   <span>{group.label}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums text-slate-700 dark:text-slate-200">{items.length}</span>
+                  <span aria-hidden="true" className="rounded-full bg-slate-900/[0.07] px-1.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                    {items.length}
+                  </span>
                 </span>
                 <span className="mt-0.5 block text-[11px] text-slate-400">{group.stages.map(stage => STAGE_LABEL[stage]).join(' · ')}</span>
               </button>
             </h3>
             {choosing && (
-              <div role="group" aria-label={`Choose a stage for ${choosing.name}`} className="mb-3 rounded-xl border border-[var(--brand-blue)]/40 bg-white p-3 dark:border-[var(--brand-gold)]/40 dark:bg-slate-900">
+              <div role="group" aria-label={`Choose a stage for ${choosing.name}`} className="mb-2 rounded-lg border border-[var(--brand-blue)]/40 bg-white p-3 dark:border-[var(--brand-gold)]/40 dark:bg-[#0b0e15]">
                 <p className="text-xs text-slate-600 dark:text-slate-300">
                   Move <span className="font-semibold text-slate-900 dark:text-white">{choosing.name}</span> to:
                 </p>
@@ -189,12 +193,12 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
               </div>
             )}
             {!isCollapsed && (
-              <div className="flex min-h-24 flex-col gap-3">
+              <div className="flex min-h-24 flex-col gap-2">
                 {items.map(project => (
                   <ProjectCard key={project.id} project={project} draggable={draggable} onOpen={() => onOpen(project.id)} onMove={s => onMove(project.id, s)} />
                 ))}
                 {!items.length && (
-                  <p className="rounded-xl border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400 dark:border-white/10">
+                  <p className="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-400 dark:border-white/10">
                     {draggable ? 'Drop a project here' : 'No projects'}
                   </p>
                 )}
@@ -261,21 +265,31 @@ function ProjectTable({ projects, onOpen, empty }: { projects: Project[]; onOpen
   if (!projects.length) return <EmptyState icon={<FolderKanban className="h-5 w-5" />} title={empty} />
   return (
     <>
-      <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+      <div aria-hidden="true" className="hidden items-center gap-4 border-b border-slate-100 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 md:flex dark:border-white/[0.06] dark:text-slate-500">
+        <span className="flex-1">Project</span>
+        <span className="w-28">Stage</span>
+        <span className="w-32">Target</span>
+        <span className="w-28 text-right">Value</span>
+      </div>
+      <ul className={divide}>
         {visible.map(p => (
           <li key={p.id}>
             <button
               type="button"
               onClick={() => onOpen(p.id)}
-              className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}
+              className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}
             >
               <span className="min-w-0 flex-1 basis-48">
                 <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">{p.name}</span>
                 <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{[p.clientName, p.nextAction && `Next: ${p.nextAction}`].filter(Boolean).join(' · ')}</span>
               </span>
-              <Badge>{STAGE_LABEL[p.stage]}</Badge>
-              <DueBadge project={p} />
-              <span className="w-24 text-right text-sm tabular-nums text-slate-700 dark:text-slate-200">{formatMoney(p.value, p.currency)}</span>
+              <span className="md:w-28">
+                <StageChip stage={p.stage} />
+              </span>
+              <span className="md:w-32">
+                <DueBadge project={p} />
+              </span>
+              <span className="text-sm tabular-nums text-slate-700 md:w-28 md:text-right dark:text-slate-200">{formatMoney(p.value, p.currency)}</span>
             </button>
           </li>
         ))}
@@ -353,61 +367,44 @@ export default function Projects() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <PageHeader
+        title="Projects"
+        description="From signed deal to aftercare: one workspace per client, grouped by where the work stands."
+        actions={
+          <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
+            New project
+          </Button>
+        }
+      />
+
+      {stats && (
+        <StatStrip
+          label="Project snapshot"
+          className="mb-6"
+          stats={[
+            { label: 'Active projects', value: stats.active },
+            { label: 'Due in 14 days', value: stats.dueSoon },
+            { label: 'Overdue', value: stats.overdue, alert: stats.overdue > 0 },
+            { label: 'Open pipeline value', value: pipelineValue || '—' }
+          ]}
+        />
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs
           label="Project views"
           value={view}
           onChange={setView}
           tabs={[
             { value: 'pipeline', label: 'Pipeline' },
-            {
-              value: 'all',
-              label: 'All projects',
-              count: data ? active.length : undefined
-            },
-            {
-              value: 'due',
-              label: 'Due soon',
-              count: data ? due.length : undefined
-            },
-            {
-              value: 'archived',
-              label: 'Archived',
-              count: data ? archived.length : undefined
-            }
+            { value: 'all', label: 'All projects', count: data ? active.length : undefined },
+            { value: 'due', label: 'Due soon', count: data ? due.length : undefined },
+            { value: 'archived', label: 'Archived', count: data ? archived.length : undefined }
           ]}
         />
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <SearchInput value={q} onChange={setQ} placeholder="Search projects…" label="Search projects" className="min-w-0 flex-1 sm:w-60" />
-          <Button variant="primary" size="sm" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setCreating(true)}>
-            New project
-          </Button>
-        </div>
+        <SearchInput value={q} onChange={setQ} placeholder="Search projects…" label="Search projects" className="w-full min-w-0 sm:w-64" />
       </div>
-
-      {stats && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            ['Active projects', String(stats.active)],
-            ['Due in 14 days', String(stats.dueSoon)],
-            ['Overdue', String(stats.overdue)],
-            ['Open pipeline value', pipelineValue || '—']
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
-              <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
-              <p
-                className={cx(
-                  'mt-1 truncate text-xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white',
-                  label === 'Overdue' && stats.overdue > 0 && 'text-red-600 dark:text-red-400'
-                )}
-              >
-                {value}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
 
       {error && !data ? (
         <Card>

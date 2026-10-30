@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cx(
-          'admin-pop-in relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-2xl dark:border-white/10 dark:bg-slate-900',
+          'admin-pop-in relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl outline-none sm:rounded-xl dark:border-white/10 dark:bg-[#0d1119]',
           { sm: 'sm:max-w-md', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' }[size]
         )}
       >
@@ -168,7 +168,7 @@ export function Drawer({ open, onClose, label, children }: { open: boolean; onCl
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="admin-slide-in absolute inset-y-0 right-0 flex w-full max-w-[min(100vw,54rem)] flex-col border-l border-slate-200 bg-stone-50 shadow-2xl outline-none dark:border-white/10 dark:bg-slate-950"
+        className="admin-slide-in absolute inset-y-0 right-0 flex w-full max-w-[min(100vw,54rem)] flex-col border-l border-slate-200 bg-[#f7f6f2] shadow-2xl outline-none dark:border-white/10 dark:bg-[#07090e]"
       >
         {children}
       </div>

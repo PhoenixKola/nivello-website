@@ -10,6 +10,7 @@ import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { EmptyState, Pagination, Skeleton } from '../ui/Controls'
+import PageHeader from '../ui/PageHeader'
 import { useToast } from '../ui/Toast'
 import { cx } from '../ui/styles'
 
@@ -88,7 +89,7 @@ function DuplicateCard({ item, onResolved }: { item: DuplicateItem; onResolved: 
       </div>
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+          <thead className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             <tr>
               <th scope="col" className="w-12 px-4 py-2">
                 <span className="sr-only">Merge</span>
@@ -162,15 +163,21 @@ export default function DuplicateReview() {
     }
   }, [page, reload])
 
-  if (!data) return <Skeleton className="h-64" />
+  if (!data)
+    return (
+      <>
+        <PageHeader title="Duplicate review" />
+        <Skeleton className="h-64" />
+      </>
+    )
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {data.total} possible duplicate{data.total === 1 ? '' : 's'} to review. Green rows are values the candidate could fill in.
-        </p>
-        {data.pages > 1 && <Pagination page={page} pages={data.pages} onPage={setPage} label="Duplicate pages" />}
-      </div>
+      <PageHeader
+        className="!mb-2"
+        title="Duplicate review"
+        description={`${data.total} possible duplicate${data.total === 1 ? '' : 's'} to review. Green rows are values the candidate could fill in.`}
+        actions={data.pages > 1 ? <Pagination page={page} pages={data.pages} onPage={setPage} label="Duplicate pages" /> : undefined}
+      />
       {data.items.length === 0 ? (
         <Card>
           <EmptyState icon={<Copy className="h-5 w-5" />} title="Nothing to review" description="When discovery or CSV import finds a business you already have, it appears here if it could add information." />

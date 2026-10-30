@@ -12,6 +12,7 @@ import { Button, IconButton } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { EmptyState, Skeleton, Switch, Tabs } from '../ui/Controls'
 import { TextArea, TextField } from '../ui/Inputs'
+import PageHeader from '../ui/PageHeader'
 import { Select } from '../ui/Listbox'
 import { ConfirmDialog, Modal } from '../ui/Overlay'
 import { useToast } from '../ui/Toast'
@@ -28,10 +29,12 @@ const shortTitle = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'sh
 function storedView(): View {
   try {
     const value = localStorage.getItem(VIEW_KEY)
-    return value === 'week' || value === 'agenda' ? value : 'month'
+    if (value === 'month' || value === 'week' || value === 'agenda') return value
   } catch {
-    return 'month'
+    // Fall through to the default.
   }
+  // Phones open on the agenda: a 7-column month grid is too small to read there.
+  return window.matchMedia('(min-width: 640px)').matches ? 'month' : 'agenda'
 }
 
 function rangeFor(view: View, anchor: string): [string, string] {
@@ -52,24 +55,28 @@ function isPast(item: AgendaItem, today: string) {
 
 // ── Event pills and lists ───────────────────────────────────────────────────
 
-function ItemPill({ item, onOpen }: { item: AgendaItem; onOpen: (item: AgendaItem) => void }) {
+function ItemPill({ item, onOpen, overdue }: { item: AgendaItem; onOpen: (item: AgendaItem) => void; overdue?: boolean }) {
   const style = SOURCE_STYLE[item.source]
   const time = itemTime(item)
   return (
     <button
       type="button"
       onClick={() => onOpen(item)}
-      title={`${style.label}: ${item.title}${item.context ? ` · ${item.context}` : ''}`}
-      className={cx('flex w-full min-w-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-left text-[11px] leading-4', style.chip, item.done && 'line-through opacity-60', focusRing)}
+      title={`${style.label}: ${item.title}${item.context ? ` · ${item.context}` : ''}${overdue ? ' (overdue)' : ''}`}
+      className={cx(
+        'flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-left text-[11px] leading-4 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.07]',
+        item.done && 'text-slate-400 line-through dark:text-slate-500',
+        focusRing
+      )}
     >
-      <style.icon aria-hidden="true" className="h-3 w-3 shrink-0" />
-      {time && <span className="shrink-0 tabular-nums">{time}</span>}
+      <span aria-hidden="true" className={cx('h-3 w-0.5 shrink-0 rounded-full', overdue ? 'bg-red-500' : style.bar, item.done && 'opacity-40')} />
+      {time && <span className="shrink-0 tabular-nums text-slate-500 dark:text-slate-400">{time}</span>}
       <span className="truncate">{item.title}</span>
     </button>
   )
 }
 
-function ItemRow({ item, onOpen }: { item: AgendaItem; onOpen: (item: AgendaItem) => void }) {
+function ItemRow({ item, onOpen, overdue }: { item: AgendaItem; onOpen: (item: AgendaItem) => void; overdue?: boolean }) {
   const time = itemTime(item)
   return (
     <li>
@@ -80,6 +87,7 @@ function ItemRow({ item, onOpen }: { item: AgendaItem; onOpen: (item: AgendaItem
           <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5">
             <SourceTag source={item.source} />
             {item.done && <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Done</span>}
+            {overdue && <span className="text-[11px] font-medium text-red-600 dark:text-red-400">Overdue</span>}
             {item.context && <span className="min-w-0 truncate text-xs text-slate-500 dark:text-slate-400">{item.context}</span>}
           </span>
         </span>
@@ -95,10 +103,10 @@ function DayList({ days, byDay, today, onOpen, empty }: { days: string[]; byDay:
     <div className="space-y-3 px-2 py-3">
       {withItems.map(day => (
         <section key={day} aria-label={relativeDayLabel(day, today, true)}>
-          <h3 className={cx('px-3 text-[11px] font-semibold uppercase tracking-[0.14em]', day === today ? 'text-[#0b6fc0] dark:text-[var(--brand-gold)]' : 'text-slate-400 dark:text-slate-500')}>{relativeDayLabel(day, today, true)}</h3>
+          <h3 className={cx('px-3 text-xs font-semibold', day === today ? 'text-[#0b6fc0] dark:text-[var(--brand-gold)]' : 'text-slate-500 dark:text-slate-400')}>{relativeDayLabel(day, today, true)}</h3>
           <ul className="mt-1">
             {byDay.get(day)!.map(item => (
-              <ItemRow key={`${day}-${item.id}`} item={item} onOpen={onOpen} />
+              <ItemRow key={`${day}-${item.id}`} item={item} onOpen={onOpen} overdue={!item.done && isPast(item, today)} />
             ))}
           </ul>
         </section>
@@ -132,7 +140,7 @@ function MonthView({ anchor, today, byDay, selected, onSelect, onOpen, compact }
               key={day}
               role="gridcell"
               aria-selected={isSelected}
-              className={cx('min-w-0 border-b border-r border-slate-100 dark:border-white/[0.06] [&:nth-child(7n)]:border-r-0', compact ? 'h-14' : 'min-h-[6.75rem] p-1', !inMonth && 'bg-slate-50/70 dark:bg-white/[0.015]', isSelected && 'bg-sky-50/70 dark:bg-white/[0.05]')}
+              className={cx('min-w-0 border-b border-r border-slate-100 dark:border-white/[0.06] [&:nth-child(7n)]:border-r-0', compact ? 'h-14' : 'min-h-[6.75rem] p-1', !inMonth && 'bg-slate-50/70 dark:bg-white/[0.015]', isSelected && 'bg-slate-50 dark:bg-white/[0.05]')}
             >
               <button
                 type="button"
@@ -153,7 +161,7 @@ function MonthView({ anchor, today, byDay, selected, onSelect, onOpen, compact }
               ) : (
                 <div className="mt-1 space-y-0.5">
                   {items.slice(0, limit).map(item => (
-                    <ItemPill key={item.id} item={item} onOpen={onOpen} />
+                    <ItemPill key={item.id} item={item} onOpen={onOpen} overdue={!item.done && isPast(item, today)} />
                   ))}
                   {items.length > limit && (
                     <button type="button" onClick={() => onSelect(day)} className={cx('w-full cursor-pointer rounded px-1.5 text-left text-[11px] font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white', focusRing)}>
@@ -185,7 +193,7 @@ function WeekView({ anchor, today, byDay, onOpen }: { anchor: string; today: str
             {items.length ? (
               <div className="space-y-1">
                 {items.map(item => (
-                  <ItemPill key={item.id} item={item} onOpen={onOpen} />
+                  <ItemPill key={item.id} item={item} onOpen={onOpen} overdue={!item.done && isPast(item, today)} />
                 ))}
               </div>
             ) : (
@@ -417,41 +425,52 @@ export default function Calendar() {
     })
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <IconButton label="Previous" onClick={() => step(-1)}>
+    <div>
+      <PageHeader
+        title="Calendar"
+        description="Follow-ups, tasks, milestones, deadlines and manual events in one place."
+        actions={
+          <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setEditor({ event: null, day: selected ?? (anchor.startsWith(today.slice(0, 7)) ? today : anchor) })}>
+            New event
+          </Button>
+        }
+      />
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <IconButton label="Previous" variant="secondary" onClick={() => step(-1)}>
             <ChevronLeft className="h-4 w-4" />
           </IconButton>
-          <Button size="sm" variant="secondary" onClick={() => { setAnchor(today); setSelected(null) }}>
-            Today
-          </Button>
-          <IconButton label="Next" onClick={() => step(1)}>
+          <IconButton label="Next" variant="secondary" onClick={() => step(1)}>
             <ChevronRight className="h-4 w-4" />
           </IconButton>
-          <h2 className="ml-1 truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white" aria-live="polite">
+          <Button
+            size="md"
+            variant="secondary"
+            onClick={() => {
+              setAnchor(today)
+              setSelected(null)
+            }}
+          >
+            Today
+          </Button>
+          <h2 className="ml-2 truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white" aria-live="polite">
             {title}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          <Tabs<View>
-            label="Calendar views"
-            value={view}
-            onChange={setView}
-            tabs={[
-              { value: 'month', label: 'Month' },
-              { value: 'week', label: 'Week' },
-              { value: 'agenda', label: 'Agenda' }
-            ]}
-          />
-          <Button size="sm" variant="primary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setEditor({ event: null, day: selected ?? (anchor.startsWith(today.slice(0, 7)) ? today : anchor) })}>
-            <span className="hidden sm:inline">New event</span>
-            <span className="sm:hidden">Event</span>
-          </Button>
-        </div>
+        <Tabs<View>
+          label="Calendar views"
+          value={view}
+          onChange={setView}
+          tabs={[
+            { value: 'month', label: 'Month' },
+            { value: 'week', label: 'Week' },
+            { value: 'agenda', label: 'Agenda' }
+          ]}
+        />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show sources">
           {AGENDA_SOURCES.map(source => {
             const on = sources.has(source.value)
@@ -464,7 +483,7 @@ export default function Calendar() {
                 onClick={() => toggleSource(source.value)}
                 className={cx(
                   'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ring-1 ring-inset transition-colors',
-                  on ? 'bg-white text-slate-800 ring-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:ring-white/20' : 'text-slate-400 ring-slate-200 dark:ring-white/10',
+                  on ? 'bg-white text-slate-800 ring-slate-300 dark:bg-white/[0.08] dark:text-slate-100 dark:ring-white/20' : 'text-slate-400 ring-slate-200 line-through decoration-slate-300 dark:ring-white/10 dark:decoration-slate-600',
                   focusRing
                 )}
               >
@@ -474,17 +493,17 @@ export default function Calendar() {
             )
           })}
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="w-40">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="w-44 whitespace-nowrap">
             <Switch checked={showCompleted} onChange={setShowCompleted} label="Show completed" />
           </div>
-          <div className="w-32">
+          <div className="w-36 whitespace-nowrap">
             <Switch checked={hidePast} onChange={setHidePast} label="Hide past" />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-4">
           <Card className="overflow-hidden">
             {error && !items ? (
@@ -524,7 +543,7 @@ export default function Calendar() {
         </div>
 
         <Card>
-          <CardHeader title="Upcoming" description="Today and the next 13 days" />
+          <CardHeader title="Next up" description="Today and the next 13 days" />
           {!upcoming ? (
             <Skeleton className="m-4 h-40" />
           ) : (

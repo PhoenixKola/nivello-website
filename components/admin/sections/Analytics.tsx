@@ -9,6 +9,8 @@ import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { BarList, TrendChart } from '../ui/Charts'
 import { EmptyState, Skeleton, Tabs } from '../ui/Controls'
+import { StatStrip, type Stat } from '../ui/Layout'
+import PageHeader from '../ui/PageHeader'
 import { cx, fieldBase } from '../ui/styles'
 
 type Preset = 'today' | '7' | '30' | '90' | 'custom'
@@ -61,18 +63,18 @@ function Delta({ current, previous }: { current: number; previous: number }) {
   )
 }
 
-function Stat({ label, value, hint, delta }: { label: string; value: string; hint?: ReactNode; delta?: ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
-      <p className="truncate text-xs text-slate-500 dark:text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">{value}</p>
-      <div className="mt-1 flex min-h-4 items-center gap-2 text-[11px] text-slate-400">
+/** Shapes a metric for the shared stat strip: the delta and the hint share the single hint line. */
+const metric = (label: string, value: string, delta?: ReactNode, hint?: ReactNode): Stat => ({
+  label,
+  value,
+  hint:
+    delta || hint ? (
+      <span className="flex items-center gap-2">
         {delta}
         {hint}
-      </div>
-    </div>
-  )
-}
+      </span>
+    ) : undefined
+})
 
 function Funnel({ steps }: { steps: { label: string; value: number }[] }) {
   // Scale to the largest step: older data may hold repeated start events, and a bar must never leave its track.
@@ -91,9 +93,9 @@ function Funnel({ steps }: { steps: { label: string; value: number }[] }) {
                 {rate !== null && <span className="ml-1.5 text-slate-400">({rate}% of previous)</span>}
               </span>
             </div>
-            <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/[0.06]">
+            <div className="h-2 rounded-full bg-slate-100 dark:bg-white/[0.06]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[var(--brand-blue)] to-[var(--brand-purple)]"
+                className="h-full rounded-full bg-[var(--brand-blue)]/80 dark:bg-[var(--brand-gold)]/80"
                 style={{ width: `${Math.min(100, Math.max(step.value ? 2 : 0, (step.value / top) * 100))}%` }}
               />
             </div>
@@ -145,26 +147,9 @@ export default function Analytics() {
   const hasData = !!t && (t.pageViews > 0 || t.sessions > 0)
   const rate = (value: number | null) => (value === null ? '—' : `${value}%`)
 
-  const controls = (
-    <div className="flex flex-wrap items-end gap-3">
-      <Tabs label="Date range" tabs={PRESETS} value={preset} onChange={setPreset} />
-      {preset === 'custom' && (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs text-slate-500 dark:text-slate-400">
-            <span className="mb-1 block">From</span>
-            <input type="date" value={custom.from} max={custom.to || undefined} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} className={cx(fieldBase, 'h-9 w-40')} aria-label="From date" />
-          </label>
-          <label className="text-xs text-slate-500 dark:text-slate-400">
-            <span className="mb-1 block">To</span>
-            <input type="date" value={custom.to} min={custom.from || undefined} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} className={cx(fieldBase, 'h-9 w-40')} aria-label="To date" />
-          </label>
-        </div>
-      )}
-      <Button variant="ghost" size="sm" icon={<RefreshCw className={cx('h-3.5 w-3.5', loading && 'animate-spin motion-reduce:animate-none')} />} onClick={() => setReload(n => n + 1)} disabled={loading}>
-        Refresh
-      </Button>
-    </div>
-  )
+  const rangeText = data
+    ? `${data.from === data.to ? longDay.format(new Date(`${data.from}T00:00:00Z`)) : `${longDay.format(new Date(`${data.from}T00:00:00Z`))} – ${longDay.format(new Date(`${data.to}T00:00:00Z`))}`} · UTC`
+    : 'Cookie-free, first-party traffic for the public site.'
 
   let body: ReactNode
   if (preset === 'custom' && !rangeFor(preset, custom)) {
@@ -185,11 +170,9 @@ export default function Analytics() {
     )
   } else if (!data || !t) {
     body = (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[92px]" />
-        ))}
-        <Skeleton className="col-span-2 h-64 lg:col-span-4" />
+      <div className="space-y-4">
+        <Skeleton className="h-[86px]" />
+        <Skeleton className="h-64" />
       </div>
     )
   } else if (!hasData) {
@@ -206,7 +189,7 @@ export default function Analytics() {
     const points = data.series.map(d => ({ label: d.date, values: [d.pageViews, d.sessions] }))
     const conversionPoints = data.series.map(d => ({ label: d.date, values: [d.contactSubmits, d.launcherCompletes] }))
     body = (
-      <div className={cx('space-y-4 transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
+      <div className={cx('space-y-5 transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
         {data.unreadableDays.length > 0 && (
           <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
             {data.unreadableDays.length} day{data.unreadableDays.length > 1 ? 's' : ''} could not be read and {data.unreadableDays.length > 1 ? 'are' : 'is'} excluded: {data.unreadableDays.join(', ')}.
@@ -215,12 +198,15 @@ export default function Analytics() {
 
         {tab === 'overview' && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Stat label="Page views" value={formatNumber(t.pageViews)} delta={<Delta current={t.pageViews} previous={data.previous.pageViews} />} />
-              <Stat label="Sessions" value={formatNumber(t.sessions)} delta={<Delta current={t.sessions} previous={data.previous.sessions} />} />
-              <Stat label="Contact submissions" value={formatNumber(t.contactSubmits)} delta={<Delta current={t.contactSubmits} previous={data.previous.contactSubmits} />} hint={`${rate(t.contactConversionRate)} of sessions`} />
-              <Stat label="Launcher completions" value={formatNumber(t.launcherCompletes)} delta={<Delta current={t.launcherCompletes} previous={data.previous.launcherCompletes} />} hint={`${rate(t.launcherConversionRate)} of sessions`} />
-            </div>
+            <StatStrip
+              label="Traffic summary"
+              stats={[
+                metric('Page views', formatNumber(t.pageViews), <Delta current={t.pageViews} previous={data.previous.pageViews} />),
+                metric('Sessions', formatNumber(t.sessions), <Delta current={t.sessions} previous={data.previous.sessions} />),
+                metric('Contact submissions', formatNumber(t.contactSubmits), <Delta current={t.contactSubmits} previous={data.previous.contactSubmits} />, `${rate(t.contactConversionRate)} of sessions`),
+                metric('Launcher completions', formatNumber(t.launcherCompletes), <Delta current={t.launcherCompletes} previous={data.previous.launcherCompletes} />, `${rate(t.launcherConversionRate)} of sessions`)
+              ]}
+            />
             <Card>
               <CardHeader title="Traffic" description="Page views (solid) and sessions (dashed) per day, UTC." />
               <div className="px-3 pb-4 pt-2 sm:px-5">
@@ -259,12 +245,15 @@ export default function Analytics() {
 
         {tab === 'conversions' && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Stat label="Contact conversion" value={rate(t.contactConversionRate)} hint={`${formatNumber(t.contactSubmits)} submissions`} />
-              <Stat label="Launcher conversion" value={rate(t.launcherConversionRate)} hint={`${formatNumber(t.launcherCompletes)} completed`} />
-              <Stat label="CTA clicks" value={formatNumber(t.ctaClicks)} />
-              <Stat label="Case study opens" value={formatNumber(t.caseStudyOpens)} />
-            </div>
+            <StatStrip
+              label="Conversion summary"
+              stats={[
+                metric('Contact conversion', rate(t.contactConversionRate), undefined, `${formatNumber(t.contactSubmits)} submissions`),
+                metric('Launcher conversion', rate(t.launcherConversionRate), undefined, `${formatNumber(t.launcherCompletes)} completed`),
+                metric('CTA clicks', formatNumber(t.ctaClicks)),
+                metric('Case study opens', formatNumber(t.caseStudyOpens))
+              ]}
+            />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader title="Project launcher funnel" />
@@ -301,30 +290,46 @@ export default function Analytics() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Tabs
-            label="Analytics views"
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { value: 'overview', label: 'Overview' },
-              { value: 'traffic', label: 'Traffic' },
-              { value: 'conversions', label: 'Conversions' },
-              { value: 'pages', label: 'Top pages' }
-            ]}
-          />
-          {data && (
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              {data.from === data.to ? longDay.format(new Date(`${data.from}T00:00:00Z`)) : `${longDay.format(new Date(`${data.from}T00:00:00Z`))} – ${longDay.format(new Date(`${data.to}T00:00:00Z`))}`} · UTC
-            </p>
+    <div>
+      <PageHeader
+        title="Analytics"
+        description={rangeText}
+        actions={
+          <Button variant="secondary" size="sm" icon={<RefreshCw className={cx('h-3.5 w-3.5', loading && 'animate-spin motion-reduce:animate-none')} />} onClick={() => setReload(n => n + 1)} disabled={loading}>
+            Refresh
+          </Button>
+        }
+      />
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <Tabs
+          label="Analytics views"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'overview', label: 'Overview' },
+            { value: 'traffic', label: 'Traffic' },
+            { value: 'conversions', label: 'Conversions' },
+            { value: 'pages', label: 'Top pages' }
+          ]}
+        />
+        <div className="flex flex-wrap items-end gap-2">
+          {preset === 'custom' && (
+            <>
+              <label className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="mb-1 block">From</span>
+                <input type="date" value={custom.from} max={custom.to || undefined} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} className={cx(fieldBase, 'h-8 w-36 text-xs')} aria-label="From date" />
+              </label>
+              <label className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="mb-1 block">To</span>
+                <input type="date" value={custom.to} min={custom.from || undefined} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} className={cx(fieldBase, 'h-8 w-36 text-xs')} aria-label="To date" />
+              </label>
+            </>
           )}
+          <Tabs label="Date range" tabs={PRESETS} value={preset} onChange={setPreset} />
         </div>
-        {controls}
       </div>
       {body}
-      <p className="flex items-start gap-2 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-6 flex items-start gap-2 text-xs text-slate-400 dark:text-slate-500">
         <ShieldCheck aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         First-party, cookie-free and aggregate only: no IP addresses, user agents or personal data are stored. Countries come from an in-memory IP lookup (country data © NRO, CC BY 4.0). Sessions are per browser tab, not unique people.
       </p>

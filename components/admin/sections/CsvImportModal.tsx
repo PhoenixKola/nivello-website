@@ -191,7 +191,7 @@ export default function CsvImportModal({ open, onClose, onImported }: { open: bo
           )}
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Column mapping</h3>
+            <h3 className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Column mapping</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {preview.headers.map(header => (
                 <div key={header} className="rounded-xl border border-slate-200 p-2.5 dark:border-white/10">
@@ -212,7 +212,7 @@ export default function CsvImportModal({ open, onClose, onImported }: { open: bo
 
           {sample.length > 0 && (
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Preview (first {sample.length} rows)</h3>
+              <h3 className="mb-2 text-xs font-semibold text-slate-500 dark:text-slate-400">Preview (first {sample.length} rows)</h3>
               <div className="relative overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="bg-slate-50 text-slate-500 dark:bg-white/[0.03] dark:text-slate-400">

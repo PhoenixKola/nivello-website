@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileCode2, Info, Plus, Stamp, Trash2, X } from 'lucide-react'
 import { api, ApiError } from '@/lib/admin/api'
 import { CURRENCIES } from '@/lib/admin/constants'
@@ -15,7 +15,8 @@ import { TextArea, TextField } from '../../ui/Inputs'
 import { Select } from '../../ui/Listbox'
 import { ConfirmDialog, Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
-import { cx, fieldBase, focusRing } from '../../ui/styles'
+import PageHeader from '../../ui/PageHeader'
+import { cx, fieldBase, focusRing, surface } from '../../ui/styles'
 import { ActivityTimeline, RecordLink } from '../ops/shared'
 import { INVOICE_STATUS_META, SDI_STATUS_META } from './meta'
 
@@ -107,6 +108,18 @@ const SDI_OPTIONS: { value: Exclude<SdiStatus, 'not_exported' | 'xml_generated'>
   { value: 'undeliverable', label: 'Unable to deliver (mancata consegna)' }
 ]
 
+function FormBlock({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-slate-200/70 px-5 py-6 first:border-t-0 sm:px-6 dark:border-white/[0.07]">
+      <div className="mb-4">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
 export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged: () => void }) {
   const { navigate } = useAdmin()
   const toast = useToast()
@@ -190,116 +203,114 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
   }
 
   return (
-    <div className="space-y-5">
-      <header className="rounded-2xl border border-slate-200/80 bg-white px-4 py-4 sm:px-5 dark:border-white/[0.08] dark:bg-slate-900/60">
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={back} className={cx('inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-white', focusRing)}>
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            Fatture
-          </button>
-          <div className="ml-auto flex flex-wrap gap-2">
-            {editable && (
-              <>
-                <Button size="sm" variant="secondary" loading={busy === 'save'} disabled={!dirty} onClick={save}>
-                  Save draft
-                </Button>
-                <Button size="sm" variant="primary" icon={<Stamp className="h-3.5 w-3.5" />} loading={busy === 'finalize'} onClick={finalize}>
-                  Finalize & number
-                </Button>
-              </>
-            )}
+    <div>
+      <PageHeader
+        back={{ label: 'Fatture', onClick: back }}
+        title={<>Fattura {inv.number ?? <span className="text-slate-400">(draft)</span>}</>}
+        description={
+          <>
+            {inv.client.name || 'Client not set'} · {formatDay(inv.issueDate)}
+            {inv.dueDate ? ` · due ${formatDay(inv.dueDate)}` : ''}
+          </>
+        }
+        meta={
+          <>
+            <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
+            {inv.due === 'overdue' && <Badge tone="red">Overdue</Badge>}
+            <Badge tone={SDI_STATUS_META[inv.sdi.transmissionStatus].tone}>SdI · {SDI_STATUS_META[inv.sdi.transmissionStatus].label}</Badge>
+            <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{money(editable ? est.total : inv.totals.total)}</span>
+          </>
+        }
+      />
+
+      <div className="-mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-y border-slate-200/70 bg-[#f7f6f2]/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-[52px] lg:z-30 lg:-mx-10 lg:px-10 dark:border-white/[0.07] dark:bg-[#05070b]/90">
+        {editable && inv.number === null && (
+          <Button size="sm" variant="ghost" icon={<Trash2 className="h-3.5 w-3.5" />} className="text-red-600 dark:text-red-400" onClick={() => setDeleteOpen(true)}>
+            Delete
+          </Button>
+        )}
+        {(inv.status === 'ready' || inv.status === 'issued') && (
+          <Button size="sm" variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setCancelOpen(true)}>
+            Cancel
+          </Button>
+        )}
+        {inv.status === 'ready' && inv.sdi.transmissionStatus === 'not_exported' && (
+          <Button size="sm" variant="ghost" onClick={() => run('draft', () => api.invoiceStatus(id, 'draft'), 'Back to draft (number kept)')}>
+            Back to draft
+          </Button>
+        )}
+        {inv.status === 'paid' && (
+          <Button size="sm" variant="ghost" onClick={() => run('unpaid', () => api.invoiceStatus(id, 'issued'), 'Marked as not paid')}>
+            Not paid
+          </Button>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Download className="h-3.5 w-3.5" />}
+            loading={busy === 'pdf'}
+            onClick={async () => {
+              setBusy('pdf')
+              try {
+                const { downloadInvoicePdf } = await import('./invoicePdf')
+                await downloadInvoicePdf(inv)
+              } catch (err) {
+                toast.error('PDF could not be created', (err as Error).message)
+              } finally {
+                setBusy(null)
+              }
+            }}
+          >
+            Courtesy PDF
+          </Button>
+          {!editable && inv.status !== 'cancelled' && (
             <Button
               size="sm"
               variant="secondary"
-              icon={<Download className="h-3.5 w-3.5" />}
-              loading={busy === 'pdf'}
+              icon={<FileCode2 className="h-3.5 w-3.5" />}
+              loading={busy === 'xml'}
+              disabled={inv.xmlProblems.length > 0}
               onClick={async () => {
-                setBusy('pdf')
+                setBusy('xml')
                 try {
-                  const { downloadInvoicePdf } = await import('./invoicePdf')
-                  await downloadInvoicePdf(inv)
+                  await api.downloadInvoiceXml(id)
+                  apply(await api.invoice(id))
                 } catch (err) {
-                  toast.error('PDF could not be created', (err as Error).message)
+                  toast.error('XML not generated', err instanceof ApiError ? err.message : 'Please try again.')
                 } finally {
                   setBusy(null)
                 }
               }}
             >
-              Courtesy PDF
+              XML for SdI
             </Button>
-            {!editable && inv.status !== 'cancelled' && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={<FileCode2 className="h-3.5 w-3.5" />}
-                loading={busy === 'xml'}
-                disabled={inv.xmlProblems.length > 0}
-                onClick={async () => {
-                  setBusy('xml')
-                  try {
-                    await api.downloadInvoiceXml(id)
-                    apply(await api.invoice(id))
-                  } catch (err) {
-                    toast.error('XML not generated', err instanceof ApiError ? err.message : 'Please try again.')
-                  } finally {
-                    setBusy(null)
-                  }
-                }}
-              >
-                XML for SdI
-              </Button>
-            )}
-            {inv.status === 'ready' && (
-              <Button size="sm" variant="secondary" onClick={() => run('issued', () => api.invoiceStatus(id, 'issued'), 'Marked as issued externally')}>
-                Mark issued
-              </Button>
-            )}
-            {(inv.status === 'ready' || inv.status === 'issued') && (
-              <Button size="sm" variant="primary" icon={<CheckCircle2 className="h-3.5 w-3.5" />} onClick={() => setPaidOpen(true)}>
-                Mark paid
-              </Button>
-            )}
-            {inv.status === 'paid' && (
-              <Button size="sm" variant="ghost" onClick={() => run('unpaid', () => api.invoiceStatus(id, 'issued'), 'Marked as not paid')}>
-                Not paid
-              </Button>
-            )}
-            {inv.status === 'ready' && inv.sdi.transmissionStatus === 'not_exported' && (
-              <Button size="sm" variant="ghost" onClick={() => run('draft', () => api.invoiceStatus(id, 'draft'), 'Back to draft (number kept)')}>
-                Back to draft
-              </Button>
-            )}
-            {(inv.status === 'ready' || inv.status === 'issued') && (
-              <Button size="sm" variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setCancelOpen(true)}>
-                Cancel
-              </Button>
-            )}
-            {editable && inv.number === null && (
-              <Button size="sm" variant="ghost" icon={<Trash2 className="h-3.5 w-3.5" />} className="text-red-600 dark:text-red-400" onClick={() => setDeleteOpen(true)}>
-                Delete
-              </Button>
-            )}
-          </div>
+          )}
+          {inv.status === 'ready' && (
+            <Button size="sm" variant="secondary" onClick={() => run('issued', () => api.invoiceStatus(id, 'issued'), 'Marked as issued externally')}>
+              Mark issued
+            </Button>
+          )}
+          {editable && (
+            <Button size="sm" variant="secondary" loading={busy === 'save'} disabled={!dirty} onClick={save}>
+              Save draft
+            </Button>
+          )}
+          {editable && (
+            <Button size="sm" variant="primary" icon={<Stamp className="h-3.5 w-3.5" />} loading={busy === 'finalize'} onClick={finalize}>
+              Finalize & number
+            </Button>
+          )}
+          {(inv.status === 'ready' || inv.status === 'issued') && (
+            <Button size="sm" variant="primary" icon={<CheckCircle2 className="h-3.5 w-3.5" />} onClick={() => setPaidOpen(true)}>
+              Mark paid
+            </Button>
+          )}
         </div>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Fattura {inv.number ?? <span className="text-slate-400">(draft)</span>}</h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-              {inv.client.name || 'Client not set'} · {formatDay(inv.issueDate)}
-              {inv.dueDate ? ` · due ${formatDay(inv.dueDate)}` : ''}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
-            {inv.due === 'overdue' && <Badge tone="red">Overdue</Badge>}
-            <Badge tone={SDI_STATUS_META[inv.sdi.transmissionStatus].tone}>SdI · {SDI_STATUS_META[inv.sdi.transmissionStatus].label}</Badge>
-            <span className="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">{money(editable ? est.total : inv.totals.total)}</span>
-          </div>
-        </div>
-      </header>
+      </div>
 
       {!fiscallyIssued && inv.status !== 'cancelled' && (
-        <div role="note" className="flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-100">
+        <div role="note" className="mb-5 flex gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-100">
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             Not fiscally issued yet. An Italian Fattura is issued only when its XML is delivered through the Sistema di Interscambio (SdI); the PDF is a courtesy copy. Download the XML, send it via the Agenzia delle Entrate portal, PEC or your accountant, then record the SdI outcome below.
@@ -307,7 +318,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
         </div>
       )}
       {!editable && inv.xmlProblems.length > 0 && inv.status !== 'cancelled' && (
-        <div role="alert" className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+        <div role="alert" className="mb-5 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
           <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-semibold">XML export is blocked for this Fattura</p>
@@ -320,12 +331,11 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-5">
-          <fieldset disabled={!editable} className="min-w-0 space-y-5">
-            <Card>
-              <CardHeader title="Client billing details" description="The fiscal identity on this Fattura. It is a snapshot: later lead or project edits do not change it." />
-              <div className="grid grid-cols-6 gap-3 px-5 pb-5 pt-3">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <fieldset disabled={!editable} className="min-w-0">
+          <div className={surface}>
+            <FormBlock title="Client billing details" description="The fiscal identity on this Fattura. It is a snapshot: later lead or project edits do not change it.">
+              <div className="grid grid-cols-6 gap-3">
                 <TextField label="Legal name" wrapperClassName="col-span-6" maxLength={80} value={draft.client.name} onChange={e => setClient('name', e.target.value)} />
                 <TextField label="Partita IVA" wrapperClassName="col-span-6 sm:col-span-3" maxLength={11} value={draft.client.vatNumber} onChange={e => setClient('vatNumber', e.target.value.replace(/\s/g, ''))} />
                 <TextField label="Codice fiscale" wrapperClassName="col-span-6 sm:col-span-3" maxLength={16} value={draft.client.taxCode} onChange={e => setClient('taxCode', e.target.value.toUpperCase())} />
@@ -338,59 +348,61 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
                 <TextField label="Codice destinatario" wrapperClassName="col-span-6 sm:col-span-3" maxLength={7} value={draft.client.recipientCode} onChange={e => setClient('recipientCode', e.target.value.toUpperCase())} hint="Leave empty to use PEC or 0000000." />
                 <TextField label="PEC" type="email" wrapperClassName="col-span-6 sm:col-span-3" maxLength={200} value={draft.client.pec} onChange={e => setClient('pec', e.target.value)} />
               </div>
-            </Card>
+            </FormBlock>
 
-            <Card>
-              <CardHeader title="Lines" description="Amounts excluding VAT. A 0% line needs a Natura code and its legal reference." />
-              <div className="space-y-3 px-5 pb-4 pt-3">
-                {draft.lines.map((line, index) => (
-                  <div key={line.key} className="rounded-xl border border-slate-200/80 p-3 dark:border-white/[0.08]">
-                    <div className="flex items-start gap-2">
-                      <span className="mt-2 w-5 shrink-0 text-xs tabular-nums text-slate-400">{index + 1}</span>
-                      <textarea
-                        aria-label={`Line ${index + 1} description`}
-                        value={line.description}
-                        maxLength={1000}
-                        rows={2}
-                        onChange={e => setLine(index, { description: e.target.value })}
-                        className={cx(fieldBase, 'min-h-[3.25rem] resize-y py-2')}
-                      />
-                      {editable && draft.lines.length > 1 && (
-                        <button type="button" aria-label={`Remove line ${index + 1}`} onClick={() => setD('lines', draft.lines.filter((_, i) => i !== index))} className={cx('mt-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
-                          <X className="h-4 w-4" />
-                        </button>
+            <FormBlock title="Lines" description="Amounts excluding VAT. A 0% line needs a Natura code and its legal reference.">
+              <div className="overflow-hidden rounded-lg border border-slate-200/80 dark:border-white/[0.08]">
+                <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                  {draft.lines.map((line, index) => (
+                    <div key={line.key} className="p-3">
+                      <div className="flex items-start gap-2">
+                        <span className="mt-2 w-5 shrink-0 text-center text-xs tabular-nums text-slate-400">{index + 1}</span>
+                        <textarea
+                          aria-label={`Line ${index + 1} description`}
+                          value={line.description}
+                          maxLength={1000}
+                          rows={2}
+                          onChange={e => setLine(index, { description: e.target.value })}
+                          className={cx(fieldBase, 'min-h-[3.25rem] resize-y py-2')}
+                        />
+                        {editable && draft.lines.length > 1 && (
+                          <button type="button" aria-label={`Remove line ${index + 1}`} onClick={() => setD('lines', draft.lines.filter((_, i) => i !== index))} className={cx('mt-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-400/10', focusRing)}>
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-2 grid grid-cols-2 gap-2 pl-7 sm:grid-cols-6">
+                        <TextField label="Qty" inputMode="decimal" value={line.quantity} onChange={e => setLine(index, { quantity: e.target.value })} />
+                        <TextField label="Unit" maxLength={10} value={line.unit} onChange={e => setLine(index, { unit: e.target.value })} placeholder="ore" />
+                        <TextField label="Price" inputMode="decimal" value={line.unitPrice} onChange={e => setLine(index, { unitPrice: e.target.value })} />
+                        <TextField label="Disc. %" inputMode="decimal" value={line.discountPercent} onChange={e => setLine(index, { discountPercent: e.target.value })} />
+                        <TextField label="VAT %" inputMode="decimal" value={line.vatRate} onChange={e => setLine(index, { vatRate: e.target.value })} />
+                        <div className="flex flex-col justify-end pb-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{money(est.lines[index] ?? 0)}</div>
+                      </div>
+                      {num(line.vatRate) === 0 && (
+                        <div className="mt-2 grid grid-cols-1 gap-2 pl-7 sm:grid-cols-2">
+                          <div>
+                            <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">Natura</span>
+                            <Select label={`Line ${index + 1} Natura`} value={line.vatNature} onChange={v => setLine(index, { vatNature: v })} options={[{ value: '', label: 'Choose why there is no VAT' }, ...Object.entries(meta.natures).map(([value, label]) => ({ value, label: `${value} — ${label}` }))]} />
+                          </div>
+                          <TextField label="Legal reference" maxLength={100} value={line.vatReference} onChange={e => setLine(index, { vatReference: e.target.value })} placeholder="e.g. Art. 1, c. 54-89, L. 190/2014" />
+                        </div>
                       )}
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-2 pl-7 sm:grid-cols-6">
-                      <TextField label="Qty" inputMode="decimal" value={line.quantity} onChange={e => setLine(index, { quantity: e.target.value })} />
-                      <TextField label="Unit" maxLength={10} value={line.unit} onChange={e => setLine(index, { unit: e.target.value })} placeholder="ore" />
-                      <TextField label="Price" inputMode="decimal" value={line.unitPrice} onChange={e => setLine(index, { unitPrice: e.target.value })} />
-                      <TextField label="Disc. %" inputMode="decimal" value={line.discountPercent} onChange={e => setLine(index, { discountPercent: e.target.value })} />
-                      <TextField label="VAT %" inputMode="decimal" value={line.vatRate} onChange={e => setLine(index, { vatRate: e.target.value })} />
-                      <div className="flex flex-col justify-end pb-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{money(est.lines[index] ?? 0)}</div>
-                    </div>
-                    {num(line.vatRate) === 0 && (
-                      <div className="mt-2 grid grid-cols-1 gap-2 pl-7 sm:grid-cols-2">
-                        <div>
-                          <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">Natura</span>
-                          <Select label={`Line ${index + 1} Natura`} value={line.vatNature} onChange={v => setLine(index, { vatNature: v })} options={[{ value: '', label: 'Choose why there is no VAT' }, ...Object.entries(meta.natures).map(([value, label]) => ({ value, label: `${value} — ${label}` }))]} />
-                        </div>
-                        <TextField label="Legal reference" maxLength={100} value={line.vatReference} onChange={e => setLine(index, { vatReference: e.target.value })} placeholder="e.g. Art. 1, c. 54-89, L. 190/2014" />
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
                 {editable && (
-                  <Button size="sm" variant="ghost" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setD('lines', [...draft.lines, blankLine()])}>
-                    Add line
-                  </Button>
+                  <div className="border-t border-slate-100 px-3 py-2 dark:border-white/[0.06]">
+                    <Button size="sm" variant="ghost" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setD('lines', [...draft.lines, blankLine()])}>
+                      Add line
+                    </Button>
+                  </div>
                 )}
               </div>
-            </Card>
+            </FormBlock>
 
-            <Card>
-              <CardHeader title="Payment & notes" />
-              <div className="grid grid-cols-1 gap-3 px-5 pb-5 pt-3 sm:grid-cols-2">
+            <FormBlock title="Payment & notes">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <TextField label="Issue date" type="date" value={draft.issueDate} onChange={e => setD('issueDate', e.target.value)} />
                 <TextField label="Due date" type="date" value={draft.dueDate} onChange={e => setD('dueDate', e.target.value)} />
                 <div>
@@ -407,11 +419,11 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
                   <Switch checked={draft.stampDuty} onChange={v => setD('stampDuty', v)} label="Virtual stamp duty (bollo) € 2,00" description="Usually required when the VAT-exempt or out-of-scope amount exceeds € 77,47. Check with your accountant." />
                 </div>
               </div>
-            </Card>
-          </fieldset>
-        </div>
+            </FormBlock>
+          </div>
+        </fieldset>
 
-        <div className="space-y-5">
+        <aside className="space-y-5 xl:sticky xl:top-[124px]">
           <Card>
             <CardHeader title="Totals" description={editable ? 'Estimate — the server recalculates on save.' : 'Calculated by the server.'} />
             <dl className="space-y-1.5 px-5 pb-5 pt-3 text-sm">
@@ -435,7 +447,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
                   <dd className="tabular-nums">{money(editable ? est.stamp : inv.totals.stampDuty)}</dd>
                 </div>
               )}
-              <div className="flex justify-between gap-3 border-t border-slate-200 pt-2 text-base font-semibold dark:border-white/[0.1]">
+              <div className="flex justify-between gap-3 border-t border-slate-200/70 pt-2.5 text-lg font-semibold dark:border-white/[0.1]">
                 <dt>Total</dt>
                 <dd className="tabular-nums">{money(editable ? est.total : inv.totals.total)}</dd>
               </div>
@@ -490,7 +502,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
             <CardHeader title="Activity" />
             <ActivityTimeline activities={detail.activities} />
           </Card>
-        </div>
+        </aside>
       </div>
 
       <Modal

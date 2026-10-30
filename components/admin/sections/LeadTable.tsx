@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { formatDateTime, formatRelative } from '@/lib/admin/format'
 import type { LeadSummary, Tag } from '@/lib/admin/types'
 import { PriorityBadge, StatusBadge, TagChip } from '../ui/Badge'
+import { PRIORITY_LABEL } from '@/lib/admin/constants'
 import { cx, focusRing } from '../ui/styles'
 import ContactActions from './ContactActions'
 
@@ -45,6 +46,11 @@ function TagList({ ids, tags }: { ids: string[]; tags: Tag[] }) {
   )
 }
 
+function Priority({ priority }: { priority: LeadSummary['priority'] }) {
+  if (priority === 'high' || priority === 'urgent') return <PriorityBadge priority={priority} />
+  return <span className="text-xs text-slate-500 dark:text-slate-400">{PRIORITY_LABEL[priority]}</span>
+}
+
 const checkboxCls = 'h-4 w-4 cursor-pointer rounded accent-[var(--brand-blue)] dark:accent-[var(--brand-gold)]'
 
 export default function LeadTable({ items, tags, selected, onToggle, onTogglePage, onOpen, now }: Props) {
@@ -54,10 +60,10 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
     <>
       {/* Desktop: dense table, scrolls horizontally inside its own container if the window is narrow. */}
       <div className="relative hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[1080px] border-separate border-spacing-0 text-sm">
+        <table className="w-full min-w-[960px] border-separate border-spacing-0 text-sm">
           <thead>
-            <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-              <th scope="col" className="w-10 border-b border-slate-200 py-2.5 pl-4 dark:border-white/[0.08]">
+            <tr className="text-left text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <th scope="col" className="w-10 border-b border-slate-100 py-2 pl-4 dark:border-white/[0.06]">
                 <input
                   type="checkbox"
                   className={checkboxCls}
@@ -69,8 +75,8 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
                   aria-label="Select all leads on this page"
                 />
               </th>
-              {['Company', 'City', 'Category', 'Contact', 'Status', 'Priority', 'Tags', 'Next follow-up', 'Score', 'Updated', ''].map((h, i) => (
-                <th key={h || i} scope="col" className="border-b border-slate-200 px-3 py-2.5 font-semibold dark:border-white/[0.08]">
+              {['Company', 'Contact', 'Status', 'Priority', 'Tags', 'Next follow-up', 'Score', 'Updated', ''].map((h, i) => (
+                <th key={h || i} scope="col" className="border-b border-slate-100 px-3 py-2 font-medium dark:border-white/[0.06]">
                   {h || <span className="sr-only">Open</span>}
                 </th>
               ))}
@@ -88,10 +94,8 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
                     <button type="button" onClick={() => onOpen(lead.id)} className={cx('block max-w-full cursor-pointer truncate rounded text-left font-medium text-slate-900 hover:text-[#0b6fc0] dark:text-white dark:hover:text-[var(--brand-gold)]', focusRing)}>
                       {lead.companyName}
                     </button>
-                    {lead.contactPerson && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{lead.contactPerson}</span>}
+                    <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{[lead.category, lead.city].filter(Boolean).join(' · ') || lead.contactPerson || '—'}</span>
                   </td>
-                  <td className="max-w-[9rem] truncate border-b border-slate-100 px-3 py-2 text-slate-600 dark:border-white/[0.05] dark:text-slate-300">{lead.city || '—'}</td>
-                  <td className="max-w-[10rem] truncate border-b border-slate-100 px-3 py-2 text-slate-600 dark:border-white/[0.05] dark:text-slate-300">{lead.category || '—'}</td>
                   <td className="border-b border-slate-100 px-2 py-1 dark:border-white/[0.05]">
                     <ContactActions lead={lead} only={['call', 'whatsapp', 'email', 'instagram']} />
                   </td>
@@ -99,7 +103,7 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
                     <StatusBadge status={lead.status} />
                   </td>
                   <td className="border-b border-slate-100 px-3 py-2 dark:border-white/[0.05]">
-                    <PriorityBadge priority={lead.priority} />
+                    <Priority priority={lead.priority} />
                   </td>
                   <td className="max-w-[12rem] border-b border-slate-100 px-3 py-2 dark:border-white/[0.05]">
                     <TagList ids={lead.tags} tags={tags} />
@@ -140,7 +144,7 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <StatusBadge status={lead.status} />
-                <PriorityBadge priority={lead.priority} />
+                <Priority priority={lead.priority} />
                 <TagList ids={lead.tags} tags={tags} />
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-2">

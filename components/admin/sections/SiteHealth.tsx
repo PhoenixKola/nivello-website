@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Activity, AlertCircle, CheckCircle2, CircleSlash, ExternalLink, Pause, Pencil, Play, Plus, RefreshCw, ShieldAlert, Trash2, X, XCircle } from 'lucide-react'
+import { Activity, AlertCircle, AlertTriangle, CheckCircle2, CircleDashed, Clock, ExternalLink, Pause, Pencil, Play, Plus, RefreshCw, ShieldAlert, Trash2, X, XCircle } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import { formatDateTime, formatRelative, formatShortDate, formatTime, hostname } from '@/lib/admin/format'
 import { useNow } from '@/lib/admin/hooks'
@@ -12,29 +12,37 @@ import { Button, IconButton } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Sparkline, TrendChart } from '../ui/Charts'
 import { EmptyState, Skeleton, Switch, Tabs } from '../ui/Controls'
+import { StatStrip } from '../ui/Layout'
+import PageHeader from '../ui/PageHeader'
 import { TextArea, TextField } from '../ui/Inputs'
 import { ConfirmDialog, Drawer, Modal } from '../ui/Overlay'
 import { useToast } from '../ui/Toast'
-import { cx, focusRing } from '../ui/styles'
+import { cx, divide, focusRing } from '../ui/styles'
 
 type Tab = 'overview' | 'monitors' | 'incidents'
 
-const STATE_META: Record<MonitorState, { label: string; tone: 'green' | 'amber' | 'red' | 'slate' | 'blue' }> = {
-  healthy: { label: 'Healthy', tone: 'green' },
-  warning: { label: 'Warning', tone: 'amber' },
-  down: { label: 'Down', tone: 'red' },
-  paused: { label: 'Paused', tone: 'slate' },
-  pending: { label: 'Not checked yet', tone: 'blue' }
+const STATE_META: Record<MonitorState, { label: string; tone: 'green' | 'amber' | 'red' | 'slate' | 'blue'; icon: typeof CheckCircle2 }> = {
+  healthy: { label: 'Healthy', tone: 'green', icon: CheckCircle2 },
+  warning: { label: 'Warning', tone: 'amber', icon: AlertTriangle },
+  down: { label: 'Down', tone: 'red', icon: XCircle },
+  paused: { label: 'Paused', tone: 'slate', icon: Pause },
+  pending: { label: 'Not checked yet', tone: 'blue', icon: CircleDashed }
 }
 
+/** State is carried by an icon and a label as well as the colour. */
 export function MonitorStateBadge({ state }: { state: MonitorState }) {
   const meta = STATE_META[state]
   return (
-    <Badge tone={meta.tone} dot pulse={state === 'down'}>
-      {meta.label}
+    <Badge tone={meta.tone}>
+      <span className="inline-flex items-center gap-1">
+        <meta.icon aria-hidden="true" className="h-3 w-3 shrink-0" />
+        {meta.label}
+      </span>
     </Badge>
   )
 }
+
+const STALE_MS = 13 * 3600 * 1000
 
 const ms = (value: number | null | undefined) => (value === null || value === undefined ? '—' : value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${value} ms`)
 
@@ -118,7 +126,7 @@ function MonitorForm({ open, monitor, onClose, onSaved }: { open: boolean; monit
 function IncidentList({ incidents, now, showMonitor, onOpen }: { incidents: Incident[]; now: number; showMonitor?: boolean; onOpen?: (monitorId: string) => void }) {
   if (!incidents.length) return <EmptyState icon={<CheckCircle2 className="h-5 w-5" />} title="No incidents" description="Outages appear here when a check fails and close when the site recovers." />
   return (
-    <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+    <ul className={divide}>
       {incidents.map(incident => (
         <li key={incident.id} className="flex flex-wrap items-start gap-3 px-5 py-3">
           <span className={cx('mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', incident.resolvedAt ? 'bg-slate-100 text-slate-500 dark:bg-white/[0.06]' : 'bg-red-50 text-red-600 dark:bg-red-400/10 dark:text-red-300')}>
@@ -201,7 +209,7 @@ function MonitorDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
 
   return (
     <Drawer open onClose={onClose} label={m ? `Monitor ${m.name}` : 'Monitor'}>
-      <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-white/[0.08]">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 px-5 py-4 dark:border-white/[0.07]">
         <div className="min-w-0">
           {m ? (
             <>
@@ -249,19 +257,15 @@ function MonitorDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
               </ul>
             )}
 
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ['Last status', m.last ? (m.last.status ? `HTTP ${m.last.status}` : 'No response') : '—'],
-                ['Response time', ms(m.last?.ms)],
-                ['Uptime (30 days)', m.uptime === null ? '—' : `${m.uptime}%`],
-                ['Last checked', m.last ? formatRelative(m.last.at, now) : 'Never']
-              ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 dark:border-white/[0.08] dark:bg-slate-900/60">
-                  <dt className="text-[11px] text-slate-500 dark:text-slate-400">{label}</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <StatStrip
+              label="Monitor summary"
+              stats={[
+                { label: 'Last status', value: m.last ? (m.last.status ? `HTTP ${m.last.status}` : 'No response') : '—' },
+                { label: 'Response time', value: ms(m.last?.ms) },
+                { label: 'Uptime (30 days)', value: m.uptime === null ? '—' : `${m.uptime}%` },
+                { label: 'Last checked', value: m.last ? formatRelative(m.last.at, now) : 'Never' }
+              ]}
+            />
             <p className="text-xs text-slate-400">
               Uptime is based on the {m.uptimeChecks} check{m.uptimeChecks === 1 ? '' : 's'} collected in the last 30 days (scheduled every 6 hours plus manual checks), not continuous monitoring.
             </p>
@@ -349,7 +353,7 @@ function MonitorDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
                         <th className="px-5 py-2 font-medium">Source</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+                    <tbody className={divide}>
                       {[...checks].reverse().slice(0, 50).map(check => (
                         <tr key={check.at + check.source}>
                           <td className="whitespace-nowrap px-5 py-2 text-slate-700 dark:text-slate-200">{formatDateTime(check.at)}</td>
@@ -406,19 +410,40 @@ function MonitorDetail({ id, onClose, onChanged }: { id: string; onClose: () => 
 }
 
 function MonitorRow({ monitor, now, onOpen }: { monitor: Monitor; now: number; onOpen: () => void }) {
+  const stale = !!monitor.last && monitor.enabled && !!now && now - new Date(monitor.last.at).getTime() > STALE_MS
   return (
     <li>
-      <button type="button" onClick={onOpen} className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cx(
+          'relative flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]',
+          monitor.state === 'down' && 'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-red-500',
+          monitor.state === 'warning' && 'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-orange-400',
+          focusRing
+        )}
+      >
         <span className="min-w-0 flex-1 basis-48">
           <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">{monitor.name}</span>
           <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{hostname(monitor.url)}</span>
         </span>
-        <MonitorStateBadge state={monitor.state} />
-        <span className="hidden w-28 sm:block">
+        <span className="w-36 shrink-0">
+          <MonitorStateBadge state={monitor.state} />
+        </span>
+        <span className="hidden w-28 md:block">
           <Sparkline values={monitor.recent.map(c => (c.ok ? c.ms : null))} label={`Response times for ${monitor.name}`} tone={monitor.state === 'down' ? 'red' : 'brand'} />
         </span>
-        <span className="w-20 text-right text-xs tabular-nums text-slate-600 dark:text-slate-300">{monitor.last?.ok ? ms(monitor.last.ms) : '—'}</span>
-        <span className="w-24 text-right text-xs text-slate-500 dark:text-slate-400">{monitor.last ? formatRelative(monitor.last.at, now) : 'Never'}</span>
+        <span className="w-16 text-right text-xs tabular-nums text-slate-600 dark:text-slate-300" title="Last response time">
+          {monitor.last?.ok ? ms(monitor.last.ms) : '—'}
+        </span>
+        <span className="hidden w-14 text-right text-xs tabular-nums text-slate-600 sm:block dark:text-slate-300" title="Uptime, 30 days">
+          {monitor.uptime === null ? '—' : `${monitor.uptime}%`}
+        </span>
+        <span className={cx('inline-flex w-24 items-center justify-end gap-1 text-right text-xs', stale ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400')}>
+          {stale && <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />}
+          {monitor.last ? formatRelative(monitor.last.at, now) : 'Never'}
+          {stale && <span className="sr-only"> (stale)</span>}
+        </span>
         {monitor.sslDaysLeft !== null && monitor.sslDaysLeft < 14 && (
           <span className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
             <ShieldAlert aria-hidden="true" className="h-3.5 w-3.5" />
@@ -427,6 +452,19 @@ function MonitorRow({ monitor, now, onOpen }: { monitor: Monitor; now: number; o
         )}
       </button>
     </li>
+  )
+}
+
+function ListHead() {
+  return (
+    <div aria-hidden="true" className="hidden items-center gap-x-4 border-b border-slate-100 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400 sm:flex dark:border-white/[0.06] dark:text-slate-500">
+      <span className="flex-1 basis-48">Monitor</span>
+      <span className="w-36">Status</span>
+      <span className="hidden w-28 md:block">Response</span>
+      <span className="w-16 text-right">Latest</span>
+      <span className="w-14 text-right">Uptime</span>
+      <span className="w-24 text-right">Checked</span>
+    </div>
   )
 }
 
@@ -480,10 +518,9 @@ export default function SiteHealth() {
     )
   } else if (!data) {
     body = (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[76px]" />
-        ))}
+      <div className="space-y-4">
+        <Skeleton className="h-[86px]" />
+        <Skeleton className="h-56" />
       </div>
     )
   } else if (!data.monitors.length) {
@@ -503,45 +540,45 @@ export default function SiteHealth() {
     )
   } else {
     const c = data.counts
-    const summary: { key: MonitorState; icon: typeof CheckCircle2; tone: string }[] = [
-      { key: 'healthy', icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300' },
-      { key: 'warning', icon: ShieldAlert, tone: 'bg-orange-50 text-orange-600 dark:bg-orange-400/10 dark:text-orange-300' },
-      { key: 'down', icon: XCircle, tone: 'bg-red-50 text-red-600 dark:bg-red-400/10 dark:text-red-300' },
-      { key: 'paused', icon: CircleSlash, tone: 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400' }
+    const summary: { key: MonitorState; icon: typeof CheckCircle2 }[] = [
+      { key: 'healthy', icon: CheckCircle2 },
+      { key: 'warning', icon: AlertTriangle },
+      { key: 'down', icon: XCircle },
+      { key: 'paused', icon: Pause }
     ]
     const attention = data.monitors.filter(m => m.state === 'down' || m.state === 'warning')
     const list = (monitors: Monitor[]) => (
-      <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-        {monitors.map(monitor => (
-          <MonitorRow key={monitor.id} monitor={monitor} now={now} onOpen={() => open(monitor.id)} />
-        ))}
-      </ul>
+      <>
+        <ListHead />
+        <ul className={divide}>
+          {monitors.map(monitor => (
+            <MonitorRow key={monitor.id} monitor={monitor} now={now} onOpen={() => open(monitor.id)} />
+          ))}
+        </ul>
+      </>
     )
     body = (
-      <div className="space-y-4">
+      <div className="space-y-5">
         {tab === 'overview' && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {summary.map(({ key, icon: Icon, tone }) => (
-                <div key={key} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
-                  <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', tone)}>
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">{c[key]}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">{STATE_META[key].label}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
+            <StatStrip
+              label="Monitor states"
+              stats={summary.map(({ key, icon }) => ({ label: STATE_META[key].label, value: c[key], icon, alert: key === 'down' && c.down > 0, hint: key === 'warning' && c.warning > 0 ? 'Check SSL and slow responses' : undefined }))}
+            />
             {c.pending > 0 && <p className="text-xs text-slate-500 dark:text-slate-400">{c.pending} monitor{c.pending === 1 ? ' has' : 's have'} not been checked yet.</p>}
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+              <Card>
+                <CardHeader title="Needs attention" description={attention.length ? 'Down or warning monitors, most urgent first.' : 'Everything that has been checked is responding normally.'} />
+                {attention.length ? <div className="mt-2">{list(attention)}</div> : <div className="h-3" />}
+              </Card>
+              <Card>
+                <CardHeader title="Open incidents" />
+                <IncidentList incidents={data.openIncidents} now={now} showMonitor onOpen={open} />
+              </Card>
+            </div>
             <Card>
-              <CardHeader title="Needs attention" description={attention.length ? undefined : 'Everything that has been checked is responding normally.'} />
-              {attention.length ? list(attention) : <div className="h-3" />}
-            </Card>
-            <Card>
-              <CardHeader title="Open incidents" />
-              <IncidentList incidents={data.openIncidents} now={now} showMonitor onOpen={open} />
+              <CardHeader title="All monitors" description="Healthy, paused and not yet checked sites included." />
+              <div className="mt-2">{list(data.monitors)}</div>
             </Card>
           </>
         )}
@@ -562,8 +599,22 @@ export default function SiteHealth() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <PageHeader
+        title="Site Health"
+        description="Uptime, response time and SSL expiry for the Nivello site and client sites."
+        actions={
+          <>
+            <Button variant="secondary" size="sm" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={refresh}>
+              Refresh
+            </Button>
+            <Button variant="primary" size="sm" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setCreating(true)}>
+              Add monitor
+            </Button>
+          </>
+        }
+      />
+      <div className="mb-5">
         <Tabs
           label="Site Health views"
           value={tab}
@@ -574,17 +625,9 @@ export default function SiteHealth() {
             { value: 'incidents', label: 'Incidents', count: data?.openIncidents.length || undefined }
           ]}
         />
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" icon={<RefreshCw className="h-3.5 w-3.5" />} onClick={refresh}>
-            Refresh
-          </Button>
-          <Button variant="primary" size="sm" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setCreating(true)}>
-            Add monitor
-          </Button>
-        </div>
       </div>
       {body}
-      <p className="text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-6 text-xs text-slate-400 dark:text-slate-500">
         {data?.lastRun ? `Last scheduled run ${formatRelative(data.lastRun.at, now)} (${data.lastRun.recorded} checks). ` : 'No scheduled run has reported yet. '}
         Scheduled checks run every 6 hours from GitHub Actions; “Check now” checks from this server.
       </p>

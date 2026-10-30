@@ -87,7 +87,7 @@ export default function LeadFiltersBar({ filters, onChange, facets, tags, batchL
 
   return (
     <div className="space-y-2.5">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_auto]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,11rem)_minmax(0,11rem)_auto]">
         <SearchInput value={filters.q} onChange={q => set('q', q)} placeholder="Search company, phone, email, city…" label="Search leads" className="sm:col-span-2 lg:col-span-1" />
         <MultiSelect label="Status" values={filters.status} onChange={v => set('status', v)} options={LEAD_STATUSES} placeholder="Any status" />
         <MultiSelect label="Priority" values={filters.priority} onChange={v => set('priority', v)} options={PRIORITIES} placeholder="Any priority" />
@@ -160,7 +160,7 @@ export default function LeadFiltersBar({ filters, onChange, facets, tags, batchL
       </Popover>
 
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Active filters">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="Active filters">
           {chips.map(chip => (
             <span
               key={chip.key}
@@ -168,7 +168,7 @@ export default function LeadFiltersBar({ filters, onChange, facets, tags, batchL
                 'inline-flex h-7 max-w-full items-center gap-1 rounded-full pl-2.5 pr-1 text-xs font-medium',
                 chip.key === 'batch'
                   ? 'bg-[var(--brand-blue)]/10 text-[#0b6fc0] ring-1 ring-inset ring-[var(--brand-blue)]/25 dark:bg-[var(--brand-gold)]/12 dark:text-[var(--brand-gold)] dark:ring-[var(--brand-gold)]/30'
-                  : 'bg-slate-100 text-slate-700 dark:bg-white/[0.07] dark:text-slate-200'
+                  : 'bg-slate-900/[0.05] text-slate-700 dark:bg-white/[0.07] dark:text-slate-200'
               )}
             >
               <span className="truncate">{chip.label}</span>

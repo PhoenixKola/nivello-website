@@ -8,6 +8,7 @@ import type { Batch, SearchLanguage } from '@/lib/admin/types'
 import { useAdmin } from '../AdminContext'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
+import PageHeader from '../ui/PageHeader'
 import { EmptyState, NumberStepper, Pagination, Skeleton, Switch } from '../ui/Controls'
 import { Field, TextField } from '../ui/Inputs'
 import { MultiSelect } from '../ui/Listbox'
@@ -111,9 +112,11 @@ export default function FindLeads() {
   const broad = !form.category.trim() || /^(business(es)?|compan(y|ies)|shops?|stores?|services?|all|any)$/i.test(form.category.trim())
 
   return (
+    <div>
+    <PageHeader title="Find leads" description="Start a Google Maps discovery for a city and category. It runs on GitHub Actions and imports only businesses that match your filters." />
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <Card className="self-start">
-        <CardHeader title="New discovery" description="Runs on GitHub Actions, finds businesses on Google Maps, and imports only those that match your filters. You can close this tab while it runs." />
+        <CardHeader title="New discovery" description="You can close this tab while it runs." />
         <form onSubmit={submit} noValidate className="space-y-4 p-5">
           {discoveryUnavailable && health && (
             <div role="alert" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-200">
@@ -149,7 +152,7 @@ export default function FindLeads() {
             <MultiSelect id="languages" label="Search languages" values={form.languages} onChange={v => set('languages', v)} options={SEARCH_LANGUAGES.map(l => ({ value: l.value, label: l.label, hint: l.value }))} placeholder="Select languages" />
           </Field>
 
-          <div className="space-y-4 rounded-xl border border-slate-200/80 p-4 dark:border-white/[0.08]">
+          <div className="space-y-4 rounded-lg bg-slate-50 p-4 dark:bg-white/[0.035]">
             <Switch checked={form.noWebsite} onChange={v => set('noWebsite', v)} label="Only businesses without a website" description="Businesses that already list a website are rejected." />
             <Switch checked={form.requirePhone} onChange={v => set('requirePhone', v)} label="Must have phone" />
             <Switch
@@ -180,6 +183,7 @@ export default function FindLeads() {
         </form>
       </Card>
       <RecentActivity />
+    </div>
     </div>
   )
 }

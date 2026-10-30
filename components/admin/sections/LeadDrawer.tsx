@@ -49,8 +49,8 @@ function Section({ title, icon: Icon, children, actions }: { title: string; icon
   return (
     <section className={cx(surface, 'p-4')} aria-label={title}>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-          <Icon className="h-3.5 w-3.5" />
+        <h3 className="flex items-center gap-2 text-[13px] font-semibold text-slate-900 dark:text-white">
+          <Icon className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
           {title}
         </h3>
         {actions}
@@ -250,7 +250,7 @@ function LeadDetailView({ id, onClose }: { id: string; onClose: () => void }) {
 
   return (
     <>
-      <header className="border-b border-slate-200 bg-white px-5 py-4 dark:border-white/[0.08] dark:bg-slate-900/70 sm:px-6">
+      <header className="border-b border-slate-200/70 bg-white px-5 py-4 dark:border-white/[0.07] dark:bg-[#0b0e15] sm:px-6">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{lead.companyName}</h2>
@@ -284,8 +284,13 @@ function LeadDetailView({ id, onClose }: { id: string; onClose: () => void }) {
             <X className="h-4 w-4" />
           </IconButton>
         </div>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <ContactActions lead={lead} variant="buttons" />
+          <p className="min-w-0 text-xs text-slate-500 dark:text-slate-400">
+            <span className="font-medium text-slate-700 dark:text-slate-200">Next step: </span>
+            {lead.nextAction || 'none set'}
+            {followUpOpen && lead.followUpAt && <span className="whitespace-nowrap"> · follow-up {formatDateTime(lead.followUpAt)}</span>}
+          </p>
         </div>
       </header>
 

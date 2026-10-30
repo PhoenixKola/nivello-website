@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react'
 import { api, ApiError } from '@/lib/admin/api'
 import { Button } from './ui/Button'
-import { cx, fieldBase, focusRing } from './ui/styles'
+import { canvas, cx, fieldBase, focusRing, surface } from './ui/styles'
 import AdminThemeToggle from './AdminThemeToggle'
 
 export default function LoginScreen({
@@ -51,28 +51,27 @@ export default function LoginScreen({
   }
 
   return (
-    <main id="main-content" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-stone-50 px-4 py-10 dark:bg-slate-950">
-      <div aria-hidden="true" className="admin-grid-bg pointer-events-none absolute inset-0" />
+    <main id="main-content" className={cx('relative flex min-h-screen items-center justify-center px-4 py-10', canvas)}>
       <div className="absolute right-4 top-4">
         <AdminThemeToggle />
       </div>
       <div className="admin-pop-in relative w-full max-w-sm">
-        <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-7 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.45)] backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-8">
+        <div className={cx(surface, '!rounded-2xl p-7 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.35)] dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)] sm:p-8')}>
           <Image src="/nivello-logo-text-light.svg" alt="Nivello" width={160} height={46} priority className="h-auto w-[132px] dark:hidden" />
           <Image src="/nivello-logo-text.svg" alt="Nivello" width={160} height={46} priority className="hidden h-auto w-[132px] dark:block" />
           <div className="mt-7 flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] dark:bg-[var(--brand-gold)]/15 dark:text-[var(--brand-gold)]">
               {step === 'access' ? <Lock aria-hidden="true" className="h-3.5 w-3.5" /> : <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />}
             </span>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{step === 'access' ? 'Internal workspace' : 'Security check'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{step === 'access' ? 'Internal workspace' : 'Security check'}</p>
           </div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">{step === 'access' ? 'Sign in to Nivello Admin' : 'Verify it’s you'}</h1>
+          <h1 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-slate-900 sm:text-2xl dark:text-white">{step === 'access' ? 'Sign in to Nivello Admin' : 'Verify it’s you'}</h1>
           <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
             {step === 'access' ? 'Sign in with your own account.' : 'Enter the current code from your authenticator app, or use a recovery code.'}
           </p>
 
           {notice && step === 'access' && (
-            <p role="status" className="mt-5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
+            <p role="status" className="mt-5 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
               {notice}
             </p>
           )}

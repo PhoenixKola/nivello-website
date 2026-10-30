@@ -14,7 +14,8 @@ import { EmptyState, Skeleton, Tabs, useShowMore } from '../../ui/Controls'
 import { SearchInput, TextField } from '../../ui/Inputs'
 import { Modal } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
-import { cx, focusRing } from '../../ui/styles'
+import PageHeader from '../../ui/PageHeader'
+import { cx, divide, focusRing } from '../../ui/styles'
 import DocumentTabs from './DocumentTabs'
 import InvoiceEditor from './InvoiceEditor'
 import { INVOICE_STATUS_META, SDI_STATUS_META } from './meta'
@@ -144,10 +145,21 @@ export default function Invoices() {
   }
 
   return (
-    <div className="space-y-5">
-      <DocumentTabs value="invoices" />
+    <div>
+      <PageHeader
+        title="Proposals"
+        description="Preventivi sent to clients, and the Fatture that follow once they are accepted."
+        actions={
+          <Button variant="primary" size="sm" icon={<Receipt className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { doc: 'invoices', new: '1' })}>
+            New Fattura
+          </Button>
+        }
+      />
+      <div className="mb-4">
+        <DocumentTabs value="invoices" />
+      </div>
       {data && !data.billingReady && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+        <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
           <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="flex-1">Complete Nivello’s billing profile before finalizing Fatture.</span>
           <Button size="sm" variant="secondary" onClick={() => navigate('settings', { tab: 'billing' })}>
@@ -155,14 +167,9 @@ export default function Invoices() {
           </Button>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Fattura filter" value={filter} onChange={setFilter} tabs={FILTERS.map(f => ({ ...f, count: data?.counts[f.value] }))} />
-        <div className="flex w-full items-center gap-2 sm:w-auto">
-          <SearchInput value={q} onChange={setQ} placeholder="Search number or client…" label="Search Fatture" className="min-w-0 flex-1 sm:w-64" />
-          <Button variant="primary" size="sm" icon={<Receipt className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { doc: 'invoices', new: '1' })}>
-            New Fattura
-          </Button>
-        </div>
+        <SearchInput value={q} onChange={setQ} placeholder="Search number or client…" label="Search Fatture" className="w-full min-w-0 sm:w-72" />
       </div>
       <Card>
         {error && !data ? (
@@ -173,25 +180,34 @@ export default function Invoices() {
           <EmptyState icon={<Receipt className="h-5 w-5" />} title={q || filter !== 'all' ? 'No Fatture match' : 'No Fatture yet'} description={filter === 'all' && !q ? 'Create one from an accepted Preventivo, a project, or from scratch.' : undefined} />
         ) : (
           <>
-            <ul className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <div aria-hidden="true" className="hidden grid-cols-[7.5rem_minmax(0,1fr)_13rem_7.5rem] gap-x-4 border-b border-slate-100 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400 md:grid dark:border-white/[0.06] dark:text-slate-500">
+              <span>Number</span>
+              <span>Client</span>
+              <span>Status</span>
+              <span className="text-right">Total</span>
+            </div>
+            <ul className={divide}>
               {visible.map(inv => (
                 <li key={inv.id}>
                   <button
                     type="button"
                     onClick={() => navigate('proposals', { doc: 'invoices', invoice: inv.id })}
-                    className={cx('flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03]', focusRing)}
+                    className={cx('grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-3 text-left transition-colors hover:bg-slate-50 md:grid-cols-[7.5rem_minmax(0,1fr)_13rem_7.5rem] dark:hover:bg-white/[0.03]', focusRing)}
                   >
-                    <span className="w-24 shrink-0 font-mono text-xs text-slate-500 dark:text-slate-400">{inv.number ?? 'Draft'}</span>
-                    <span className="min-w-0 flex-1 basis-48">
+                    <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{inv.number ?? 'Draft'}</span>
+                    <span className="order-last col-span-2 min-w-0 md:order-none md:col-span-1">
                       <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">{inv.clientName || 'Client not set'}</span>
                       <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
                         {formatDay(inv.issueDate)}
                         {inv.dueDate ? ` · due ${formatDay(inv.dueDate)}` : ''} · SdI: {SDI_STATUS_META[inv.sdiStatus].label}
                       </span>
                     </span>
-                    {inv.due === 'overdue' && <Badge tone="red">Overdue</Badge>}
-                    <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
-                    <span className="w-28 text-right text-sm font-medium tabular-nums text-slate-800 dark:text-slate-100">{formatMoney(inv.total, inv.currency)}</span>
+                    <span className="col-start-2 row-start-1 flex flex-wrap items-center justify-end gap-1.5 md:col-start-auto md:row-start-auto md:justify-start">
+                      <Badge tone={INVOICE_STATUS_META[inv.status].tone}>{INVOICE_STATUS_META[inv.status].label}</Badge>
+                      {inv.due === 'overdue' && <Badge tone="red">Overdue</Badge>}
+                    </span>
+                    <span className="hidden text-right text-sm font-medium tabular-nums text-slate-800 md:block dark:text-slate-100">{formatMoney(inv.total, inv.currency)}</span>
+                    <span className="col-span-2 text-sm font-medium tabular-nums text-slate-800 md:hidden dark:text-slate-100">{formatMoney(inv.total, inv.currency)}</span>
                   </button>
                 </li>
               ))}
@@ -200,7 +216,7 @@ export default function Invoices() {
           </>
         )}
       </Card>
-      <p className="text-xs text-slate-400">The fiscal Fattura is the XML delivered through the Sistema di Interscambio (SdI). Nivello prepares the XML and a courtesy PDF; send the XML via the Agenzia delle Entrate portal, PEC or your accountant, then record the outcome here.</p>
+      <p className="mt-4 text-xs leading-relaxed text-slate-400">The fiscal Fattura is the XML delivered through the Sistema di Interscambio (SdI). Nivello prepares the XML and a courtesy PDF; send the XML via the Agenzia delle Entrate portal, PEC or your accountant, then record the outcome here.</p>
     </div>
   )
 }

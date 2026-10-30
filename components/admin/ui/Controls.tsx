@@ -167,7 +167,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
             onKeyDown={event => onKeyDown(event, index)}
             className={cx(
               'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors',
-              active ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+              active ? 'bg-white text-slate-900 shadow-sm dark:bg-[#1b2230] dark:text-white' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
               focusRing
             )}
           >

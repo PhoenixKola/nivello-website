@@ -5,9 +5,10 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import type { BillingMeta, BillingProfile } from '@/lib/admin/types'
 import { Button } from '../../ui/Button'
-import { Card, CardHeader } from '../../ui/Card'
+import { Card } from '../../ui/Card'
 import { Skeleton, Switch } from '../../ui/Controls'
 import { TextField } from '../../ui/Inputs'
+import { FormSection } from '../../ui/Layout'
 import { Select } from '../../ui/Listbox'
 import { useToast } from '../../ui/Toast'
 
@@ -34,7 +35,7 @@ export default function BillingSettings() {
     }
   }, [])
 
-  if (error && !meta) return <Card><p className="p-5 text-sm text-red-600">{error}</p></Card>
+  if (error && !meta) return <Card><p role="alert" className="p-5 text-sm text-red-600 dark:text-red-300">{error}</p></Card>
   if (!meta || !form) return <Skeleton className="h-96" />
 
   const set = <K extends keyof BillingProfile>(key: K, value: BillingProfile[K]) => setForm(f => (f ? { ...f, [key]: value } : f))
@@ -53,23 +54,24 @@ export default function BillingSettings() {
     }
   }
 
+  const ready = meta.missing.length === 0
   return (
-    <form onSubmit={save} className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2" noValidate>
-      <Card className="xl:col-span-2">
-        <div className="flex items-start gap-3 px-5 py-4">
-          {meta.missing.length ? <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" /> : <CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />}
-          <div className="text-sm">
-            <p className="font-semibold text-slate-900 dark:text-white">{meta.missing.length ? 'Fatture cannot be finalized yet' : 'Ready to finalize Fatture'}</p>
-            <p className="mt-0.5 text-slate-500 dark:text-slate-400">
-              {meta.missing.length ? `Missing: ${meta.missing.join(', ')}.` : 'These details are copied into each Fattura when it is finalized, so later edits never change issued documents.'} Use the details registered with the Agenzia delle Entrate; this information is stored privately on the server.
-            </p>
-          </div>
+    <form onSubmit={save} noValidate>
+      <div
+        role="status"
+        className={ready ? 'mb-8 flex items-start gap-3 rounded-xl bg-emerald-50 p-4 dark:bg-emerald-400/10' : 'mb-8 flex items-start gap-3 rounded-xl bg-amber-50 p-4 dark:bg-amber-400/10'}
+      >
+        {ready ? <CheckCircle2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" /> : <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />}
+        <div className="text-sm">
+          <p className="font-semibold text-slate-900 dark:text-white">{ready ? 'Ready to finalize Fatture' : 'Fatture cannot be finalized yet'}</p>
+          <p className="mt-0.5 text-slate-600 dark:text-slate-300">
+            {ready ? 'These details are copied into each Fattura when it is finalized, so later edits never change issued documents.' : `Missing: ${meta.missing.join(', ')}.`} Use the details registered with the Agenzia delle Entrate; this information is stored privately on the server.
+          </p>
         </div>
-      </Card>
+      </div>
 
-      <Card>
-        <CardHeader title="Fiscal identity" description="Cedente / prestatore" />
-        <div className="grid grid-cols-1 gap-3 px-5 pb-5 pt-3 sm:grid-cols-2">
+      <FormSection title="Fiscal identity" description="Cedente / prestatore: who issues the Fatture.">
+        <Card className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <TextField label="Legal name (denominazione)" wrapperClassName="sm:col-span-2" maxLength={80} value={form.name} onChange={e => set('name', e.target.value)} />
           <TextField label="Partita IVA" inputMode="numeric" maxLength={11} value={form.vatNumber} onChange={e => set('vatNumber', e.target.value.replace(/\s/g, ''))} />
           <TextField label="Codice fiscale (if different)" maxLength={16} value={form.taxCode} onChange={e => set('taxCode', e.target.value.toUpperCase())} />
@@ -84,12 +86,11 @@ export default function BillingSettings() {
           </div>
           <TextField label="PEC" type="email" maxLength={200} value={form.pec} onChange={e => set('pec', e.target.value)} />
           <TextField label="Transmitter tax ID (optional)" maxLength={28} hint="Leave empty to use the Partita IVA in the SdI file name." value={form.transmitterId} onChange={e => set('transmitterId', e.target.value.toUpperCase())} />
-        </div>
-      </Card>
+        </Card>
+      </FormSection>
 
-      <Card>
-        <CardHeader title="Registered address" />
-        <div className="grid grid-cols-6 gap-3 px-5 pb-5 pt-3">
+      <FormSection title="Registered address" description="Sede legale, and the contact details printed on invoices.">
+        <Card className="grid grid-cols-6 gap-4 p-5">
           <TextField label="Address" wrapperClassName="col-span-6 sm:col-span-4" maxLength={60} value={form.address} onChange={e => set('address', e.target.value)} />
           <TextField label="Number" wrapperClassName="col-span-2 sm:col-span-2" maxLength={8} value={form.streetNumber} onChange={e => set('streetNumber', e.target.value)} />
           <TextField label="CAP" wrapperClassName="col-span-4 sm:col-span-2" inputMode="numeric" maxLength={5} value={form.postalCode} onChange={e => set('postalCode', e.target.value)} />
@@ -98,25 +99,25 @@ export default function BillingSettings() {
           <TextField label="Country" wrapperClassName="col-span-3 sm:col-span-1" maxLength={2} value={form.country} onChange={e => set('country', e.target.value.toUpperCase())} />
           <TextField label="Email (shown on invoices)" wrapperClassName="col-span-6 sm:col-span-3" type="email" maxLength={200} value={form.email} onChange={e => set('email', e.target.value)} />
           <TextField label="Phone" wrapperClassName="col-span-6 sm:col-span-3" maxLength={20} value={form.phone} onChange={e => set('phone', e.target.value)} />
-        </div>
-      </Card>
+        </Card>
+      </FormSection>
 
-      <Card className="xl:col-span-2">
-        <CardHeader title="Payment details" description="Optional. Bank details are included in the XML and the courtesy PDF only when you choose so." />
-        <div className="grid grid-cols-1 gap-3 px-5 pb-5 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+      <FormSection title="Payment details" description="Optional. Bank details are included in the XML and the courtesy PDF only when you choose so.">
+        <Card className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <TextField label="IBAN" maxLength={34} value={form.iban} onChange={e => set('iban', e.target.value.toUpperCase().replace(/\s/g, ''))} />
           <TextField label="Bank" maxLength={80} value={form.bankName} onChange={e => set('bankName', e.target.value)} />
-          <TextField label="Default payment terms" maxLength={200} value={form.defaultPaymentTerms} onChange={e => set('defaultPaymentTerms', e.target.value)} placeholder="e.g. Bonifico a 30 giorni data fattura" />
-          <div className="sm:col-span-2 lg:col-span-3">
+          <TextField label="Default payment terms" wrapperClassName="sm:col-span-2" maxLength={200} value={form.defaultPaymentTerms} onChange={e => set('defaultPaymentTerms', e.target.value)} placeholder="e.g. Bonifico a 30 giorni data fattura" />
+          <div className="border-t border-slate-100 pt-4 sm:col-span-2 dark:border-white/[0.06]">
             <Switch checked={form.showBankDetails} onChange={v => set('showBankDetails', v)} label="Show bank details on the courtesy PDF" />
           </div>
-        </div>
-        <div className="flex justify-end border-t border-slate-100 px-5 py-3 dark:border-white/[0.06]">
-          <Button type="submit" variant="primary" loading={busy}>
-            Save billing profile
-          </Button>
-        </div>
-      </Card>
+        </Card>
+      </FormSection>
+
+      <div className="sticky bottom-0 z-10 flex justify-end border-t border-slate-200/70 bg-[#f7f6f2]/90 py-3 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#05070b]/90">
+        <Button type="submit" variant="primary" loading={busy}>
+          Save billing profile
+        </Button>
+      </div>
     </form>
   )
 }

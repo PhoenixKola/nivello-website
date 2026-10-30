@@ -8,6 +8,7 @@ import { useAdmin } from '../AdminContext'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { EmptyState, Pagination, Skeleton } from '../ui/Controls'
+import PageHeader from '../ui/PageHeader'
 import DiscoveryCard from './DiscoveryCard'
 
 export default function DiscoveryHistory() {
@@ -30,16 +31,22 @@ export default function DiscoveryHistory() {
   }, [page, reload, dataVersion, openKey])
 
   const live = new Map(openBatches.map(b => [b.id, b]))
-  if (!data) return <Skeleton className="h-64" />
+  if (!data)
+    return (
+      <>
+        <PageHeader title="Discovery history" />
+        <Skeleton className="h-64" />
+      </>
+    )
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {data.total} discover{data.total === 1 ? 'y' : 'ies'}. Deleting a discovery keeps its leads unless you choose otherwise.
-        </p>
-        {data.pages > 1 && <Pagination page={page} pages={data.pages} onPage={setPage} label="Discovery history pages" />}
-      </div>
+      <PageHeader
+        className="!mb-2"
+        title="Discovery history"
+        description={`${data.total} discover${data.total === 1 ? 'y' : 'ies'}. Deleting a discovery keeps its leads unless you choose otherwise.`}
+        actions={data.pages > 1 ? <Pagination page={page} pages={data.pages} onPage={setPage} label="Discovery history pages" /> : undefined}
+      />
       {data.items.length === 0 ? (
         <Card>
           <EmptyState

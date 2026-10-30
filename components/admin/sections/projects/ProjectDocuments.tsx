@@ -8,10 +8,10 @@ import type { ProjectDetail } from '@/lib/admin/types'
 import { useAdmin } from '../../AdminContext'
 import { Badge } from '../../ui/Badge'
 import { Button } from '../../ui/Button'
-import { Card, CardHeader } from '../../ui/Card'
 import { EmptyState } from '../../ui/Controls'
+import { Block } from '../../ui/Layout'
 import { useToast } from '../../ui/Toast'
-import { cx, focusRing } from '../../ui/styles'
+import { cx, divide, focusRing } from '../../ui/styles'
 import { INVOICE_STATUS_META, SDI_STATUS_META } from '../invoices/meta'
 
 type Row = { key: string; kind: 'preventivo' | 'fattura'; number: string; status: { label: string; tone: 'slate' | 'blue' | 'green' | 'red' | 'amber' | 'indigo' | 'teal' }; sub?: string; date: string; amount: string; open: () => void; xml?: () => void }
@@ -55,38 +55,37 @@ export default function ProjectDocuments({ detail }: { detail: ProjectDetail }) 
   ].sort((a, b) => b.date.localeCompare(a.date))
 
   return (
-    <Card>
-      <CardHeader
-        title="Documents"
-        description="Preventivi and Fatture linked to this project. Files are generated and downloaded from each document."
-        actions={
-          <div className="flex gap-2">
-            <Button size="sm" variant="secondary" icon={<FilePlus2 className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { new: '1', project: p.id })}>
-              New Preventivo
-            </Button>
-            <Button size="sm" variant="secondary" icon={<Receipt className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { doc: 'invoices', new: '1', project: p.id })}>
-              New Fattura
-            </Button>
-          </div>
-        }
-      />
+    <Block
+      title="Documents"
+      description="Preventivi and Fatture linked to this project, newest first. Files are generated and downloaded from each document."
+      actions={
+        <>
+          <Button size="sm" variant="secondary" icon={<FilePlus2 className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { new: '1', project: p.id })}>
+            New Preventivo
+          </Button>
+          <Button size="sm" variant="secondary" icon={<Receipt className="h-3.5 w-3.5" />} onClick={() => navigate('proposals', { doc: 'invoices', new: '1', project: p.id })}>
+            New Fattura
+          </Button>
+        </>
+      }
+    >
       {!rows.length ? (
         <EmptyState icon={<FileText className="h-5 w-5" />} title="No documents yet" description="Create a Preventivo, or a Fattura once work is agreed." />
       ) : (
-        <ul className="divide-y divide-slate-100 pb-2 pt-2 dark:divide-white/[0.06]">
+        <ul className={divide}>
           {rows.map(row => (
-            <li key={row.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+            <li key={row.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
               <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', row.kind === 'fattura' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' : 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300')}>
                 {row.kind === 'fattura' ? <Receipt aria-hidden="true" className="h-4 w-4" /> : <FileText aria-hidden="true" className="h-4 w-4" />}
               </span>
-              <button type="button" onClick={row.open} className={cx('min-w-0 flex-1 basis-48 cursor-pointer text-left', focusRing)}>
+              <button type="button" onClick={row.open} className={cx('min-w-0 flex-1 basis-48 cursor-pointer rounded text-left', focusRing)}>
                 <span className="block text-sm font-semibold text-slate-900 dark:text-white">
                   {row.kind === 'fattura' ? 'Fattura' : 'Preventivo'} {row.number}
                 </span>
                 {row.sub && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{row.sub}</span>}
               </button>
               <Badge tone={row.status.tone}>{row.status.label}</Badge>
-              <span className="w-24 text-xs text-slate-500 dark:text-slate-400">{formatDay(row.date)}</span>
+              <span className="w-24 text-xs tabular-nums text-slate-500 dark:text-slate-400">{formatDay(row.date)}</span>
               <span className="w-28 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{row.amount}</span>
               <span className="flex gap-1">
                 <Button size="sm" variant="ghost" onClick={row.open}>
@@ -102,6 +101,6 @@ export default function ProjectDocuments({ detail }: { detail: ProjectDetail }) 
           ))}
         </ul>
       )}
-    </Card>
+    </Block>
   )
 }

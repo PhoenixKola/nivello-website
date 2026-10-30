@@ -22,10 +22,10 @@ type Props = {
 
 const pill = (active: boolean) =>
   cx(
-    'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors',
+    'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors',
     active
-      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-      : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:text-slate-900 dark:bg-white/[0.04] dark:text-slate-300 dark:ring-white/10 dark:hover:text-white',
+      ? 'bg-slate-900/[0.08] text-slate-900 dark:bg-white/[0.1] dark:text-white'
+      : 'text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-white',
     focusRing
   )
 
@@ -95,7 +95,7 @@ export default function LeadViews({ views, onViewsChange, activeView, onApply, c
         ))}
         {views.map(view => (
           <span key={view.id} className="inline-flex shrink-0 items-center">
-            <button type="button" aria-pressed={activeView === view.id} onClick={() => onApply(view.id, view.filters)} className={cx(pill(activeView === view.id), 'rounded-r-none pr-2')}>
+            <button type="button" aria-pressed={activeView === view.id} onClick={() => onApply(view.id, view.filters)} className={cx(pill(activeView === view.id), 'rounded-r-none pr-1.5')}>
               {view.isDefault ? <Star aria-hidden="true" className="h-3 w-3 fill-current" /> : <Bookmark aria-hidden="true" className="h-3 w-3" />}
               {view.name}
               {view.isDefault && <span className="sr-only"> (default)</span>}
@@ -125,7 +125,7 @@ export default function LeadViews({ views, onViewsChange, activeView, onApply, c
                   aria-controls={open ? menuId : undefined}
                   onClick={toggle}
                   onKeyDown={onKeyDown}
-                  className={cx(pill(activeView === view.id), 'rounded-l-none border-l border-white/20 px-1.5 dark:border-slate-900/10')}
+                  className={cx(pill(activeView === view.id), 'rounded-l-none px-1.5')}
                 >
                   <MoreHorizontal className="h-3.5 w-3.5" />
                 </button>
