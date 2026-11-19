@@ -107,6 +107,36 @@ test.describe('auth', () => {
     expect((await directLogin.json()).data).toMatchObject({ authenticated: true, mfaRequired: false })
     await direct.dispose()
   })
+
+  test('enabling the authenticator does not sign out the enrolling session while the UI polls', async () => {
+    const session = await request.newContext({ baseURL: ADMIN_BASE })
+    expect((await session.post('/admin-api/auth.php?action=login', { data: { identifier: OWNER_LOGIN, code: accessCode() } })).status()).toBe(200)
+    const csrf = (await (await session.get('/admin-api/auth.php?action=session')).json()).data.csrfToken as string
+    const post = (action: string, data: unknown) => session.post(`/admin-api/auth.php?action=${action}`, { data, headers: { 'X-CSRF-Token': csrf } })
+
+    const start = await (await post('mfa-enroll-start', { accessCode: accessCode() })).json()
+    let confirming = true
+    const polled: number[] = []
+    // The admin UI polls notifications in the background; a poll landing while the enrollment is
+    // committed must never see the new authenticator generation before the session carries it.
+    const poller = (async () => {
+      while (confirming) {
+        polled.push((await session.get('/admin-api/notifications.php?action=list&tzOffset=0')).status())
+      }
+    })()
+    const confirm = await post('mfa-enroll-confirm', { token: totp(start.data.secret) })
+    confirming = false
+    await poller
+    expect(confirm.status()).toBe(200)
+    expect(polled.length).toBeGreaterThan(0)
+    expect(polled.filter(status => status === 401)).toEqual([])
+    expect((await (await session.get('/admin-api/auth.php?action=session')).json()).data.authenticated).toBe(true)
+
+    const recoveryCodes = (await confirm.json()).data.recoveryCodes as string[]
+    const disable = await post('mfa-disable', { accessCode: accessCode(), token: recoveryCodes[0] })
+    expect(disable.status()).toBe(200)
+    await session.dispose()
+  })
 })
 
 // ── Discovery availability ──────────────────────────────────────────────────

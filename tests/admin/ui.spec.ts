@@ -11,22 +11,6 @@ async function login(page: Page) {
   await expect(page.locator('header h1')).toBeVisible()
 }
 
-// TEMP-DIAG
-const diagLogs: string[] = []
-test.beforeEach(({ page }) => {
-  diagLogs.length = 0
-  page.on('console', m => m.type() === 'error' && diagLogs.push('console: ' + m.text().slice(0, 160)))
-  page.on('pageerror', e => diagLogs.push('pageerror: ' + e.message.slice(0, 200)))
-  page.on('requestfailed', r => diagLogs.push('reqfailed: ' + r.url().slice(-70) + ' ' + r.failure()?.errorText))
-  page.on('response', r => { if (r.status() >= 400) diagLogs.push('http ' + r.status() + ' ' + r.url().slice(-70)) })
-})
-test.afterEach(async ({ page }, info) => {
-  if (info.status === info.expectedStatus) return
-  const text = (await page.locator('body').innerText().catch(() => 'n/a')).replace(/\s+/g, ' ').slice(0, 500)
-  throw new Error('DIAG url=' + page.url() + ' | logs=' + JSON.stringify(diagLogs.slice(-12)) + ' | body=' + text)
-})
-// END-TEMP-DIAG
-
 test.beforeAll(async () => {
   await resetMocks()
 })

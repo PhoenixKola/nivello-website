@@ -43,7 +43,9 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': type })
     res.end(body)
   } catch {
+    // Mirrors public/it/.htaccess: missing /it/* URLs get the Italian 404 page, still with status 404.
+    const errorPage = pathname === '/it' || pathname.startsWith('/it/') ? join(root, 'it', '404', 'index.html') : join(root, '404.html')
     res.writeHead(404, { 'Content-Type': types['.html'] })
-    res.end(await readFile(join(root, '404.html')).catch(() => 'Not found'))
+    res.end(await readFile(errorPage).catch(() => 'Not found'))
   }
 }).listen(port, () => console.log(`Serving ${root} on http://localhost:${port}`))

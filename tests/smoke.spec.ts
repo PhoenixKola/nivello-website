@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 test('EN homepage renders', async ({ page }) => {
   await page.goto('/en/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page).toHaveTitle('Nivello')
+  await expect(page).toHaveTitle('Websites & Custom Web Applications | Nivello')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Websites & Custom Web Applications | Nivello')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Modern web development')
   await expect(page.locator('main')).toHaveCount(1)
 })
@@ -11,6 +12,7 @@ test('EN homepage renders', async ({ page }) => {
 test('IT homepage renders', async ({ page }) => {
   await page.goto('/it/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+  await expect(page).toHaveTitle('Siti web e applicazioni web su misura | Nivello')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sviluppo web moderno')
 })
 
@@ -96,6 +98,17 @@ test('language switch links point to the matching page in the other language', a
   await expect(page.locator('header a[href="/it/chi-siamo/"]').first()).toBeAttached()
 })
 
+test('missing Italian URLs get the Italian 404: real 404 status, noindex, nested paths included', async ({ page }) => {
+  for (const path of ['/it/pagina-inesistente/', '/it/servizi/inesistente/profondo/']) {
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(404)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('La pagina richiesta non è disponibile.')
+    expect(new URL(page.url()).pathname).toBe(path)
+  }
+})
+
 test('the 404 page offers the other language home, not a missing page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist/')
   expect(response?.status()).toBe(404)
@@ -124,6 +137,7 @@ test('classic homepage does not mount the dormant 3D experience', async ({ page 
 test('Italian is the default homepage and English remains accessible', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
+  await expect(page).toHaveTitle('Siti web e applicazioni web su misura | Nivello')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sviluppo web moderno')
   await page.locator('header a[aria-label="English"]').first().click()
   await expect(page).toHaveURL(/\/en\/$/)

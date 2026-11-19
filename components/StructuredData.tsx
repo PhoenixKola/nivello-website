@@ -1,3 +1,7 @@
+import { services } from '@/lib/services'
+
+const serviceDesc = (slug: string) => services.find(service => service.slug === slug)!.locales.en.desc
+
 export default function StructuredData() {
   const structuredData = {
     '@context': 'https://schema.org',
@@ -9,6 +13,7 @@ export default function StructuredData() {
         url: 'https://www.nivello.it',
         logo: 'https://www.nivello.it/nivello-icon.png',
         email: 'office@nivello.it',
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'office@nivello.it', availableLanguage: ['en', 'it'] },
         areaServed: [
           { '@type': 'Country', name: 'Italy' },
           { '@type': 'Place', name: 'Europe' }
@@ -28,10 +33,10 @@ export default function StructuredData() {
         '@id': 'https://www.nivello.it/#services',
         name: 'Nivello services',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, item: { '@type': 'Service', name: 'React and Next.js web development', provider: { '@id': 'https://www.nivello.it/#organization' } } },
-          { '@type': 'ListItem', position: 2, item: { '@type': 'Service', name: 'Website strategy', provider: { '@id': 'https://www.nivello.it/#organization' } } },
-          { '@type': 'ListItem', position: 3, item: { '@type': 'Service', name: 'Marketing pages and messaging', provider: { '@id': 'https://www.nivello.it/#organization' } } },
-          { '@type': 'ListItem', position: 4, item: { '@type': 'Service', name: 'Brand and product design', provider: { '@id': 'https://www.nivello.it/#organization' } } }
+          { '@type': 'ListItem', position: 1, item: { '@type': 'Service', name: 'React and Next.js web development', description: serviceDesc('development'), provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 2, item: { '@type': 'Service', name: 'Website strategy', description: serviceDesc('strategy'), provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 3, item: { '@type': 'Service', name: 'Marketing pages and messaging', description: serviceDesc('marketing'), provider: { '@id': 'https://www.nivello.it/#organization' } } },
+          { '@type': 'ListItem', position: 4, item: { '@type': 'Service', name: 'Brand and product design', description: serviceDesc('design'), provider: { '@id': 'https://www.nivello.it/#organization' } } }
         ]
       }
     ]

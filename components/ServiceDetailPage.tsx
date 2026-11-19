@@ -94,7 +94,7 @@ export default function ServiceDetailPage({ slug, locale = 'en' }: { slug: Servi
           <motion.div initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} transition={reducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.1, ease: 'easeOut' }} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-40px_rgba(15,23,42,0.5)] dark:border-white/10 dark:bg-white/[0.035] dark:shadow-[0_30px_80px_-34px_rgba(0,0,0,0.75)]">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/[0.08]">
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">{t.blueprint}</p>
-              <span className="font-display text-xl font-semibold text-slate-200 dark:text-slate-700">0{serviceIndex + 1}</span>
+              <span aria-hidden="true" className="font-display text-xl font-semibold text-slate-200 dark:text-slate-400">0{serviceIndex + 1}</span>
             </div>
             <div className="p-5 sm:p-6">
               {service.process.map((step, index) => (

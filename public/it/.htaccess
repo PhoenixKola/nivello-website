@@ -1,0 +1,2 @@
+# Missing Italian URLs get the Italian 404 page, still with a real 404 status (the page itself is noindex).
+ErrorDocument 404 /it/404/

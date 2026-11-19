@@ -307,8 +307,11 @@ function admin_confirm_mfa_enrollment(string $token): array
         throw new ApiError('INVALID_MFA_CODE', 'That authenticator code is not correct.', 422);
     }
     throttle_clear($throttles);
-    $enabled = user_mfa_enable($user['id'], $secret, $step);
+    // Hold the session lock until the session carries the new generation: otherwise a concurrent request
+    // from this session (the UI's background polling) sees the enabled authenticator without it and signs the
+    // user out. Lock order (session, then store) matches every other request.
     admin_session_start();
+    $enabled = user_mfa_enable($user['id'], $secret, $step);
     $_SESSION['mfaGeneration'] = $enabled['generation'];
     unset($_SESSION['mfaEnrollment']);
     session_write_close();

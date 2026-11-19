@@ -51,10 +51,11 @@ export function makeMetadata({
 }: PageSeo): Metadata {
   const canonical = getRoutePath(route, locale)
   const localeCode = locale === 'it' ? 'it_IT' : 'en_US'
-  const fullTitle = route === 'home' ? 'Nivello' : `${title} | Nivello`
+  const fullTitle = `${title} | Nivello`
 
   return {
-    title: route === 'home' ? { absolute: 'Nivello' } : title,
+    // The root layout's title template does not reach a page in the same segment (the Italian home), so home uses an absolute title.
+    title: route === 'home' ? { absolute: fullTitle } : title,
     description,
     alternates: localeAlternates({ en: getRoutePath(route, 'en'), it: getRoutePath(route, 'it') }, locale),
     openGraph: {
@@ -77,13 +78,13 @@ export function makeMetadata({
 
 export const pageSeo = {
   home: makeMetadata({
-    title: 'Nivello',
+    title: 'Websites & Custom Web Applications',
     description: 'Modern React and Next.js development for fast, maintainable websites and web apps, supported by strategy, design, and marketing.',
     route: 'home',
     ogSlug: 'home'
   }),
   homeIt: makeMetadata({
-    title: 'Nivello',
+    title: 'Siti web e applicazioni web su misura',
     description: 'Sviluppo React e Next.js per siti e applicazioni web veloci e facili da mantenere, supportato da strategia, design e marketing.',
     route: 'home',
     ogSlug: 'home-it',

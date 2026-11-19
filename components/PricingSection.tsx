@@ -45,7 +45,7 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
                   {featured ? (
                     <span className="rounded-full border border-[var(--brand-blue)]/25 bg-[var(--brand-blue)]/[0.08] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-blue)] dark:border-[var(--brand-blue)]/30 dark:bg-[var(--brand-blue)]/[0.1] dark:text-sky-400">{t.recommended}</span>
                   ) : (
-                    <span className="font-display text-3xl font-semibold text-slate-100 dark:text-white/[0.06]">0{index + 1}</span>
+                    <span aria-hidden="true" className="font-display text-3xl font-semibold text-slate-100 dark:text-white/[0.06]">0{index + 1}</span>
                   )}
                 </div>
 

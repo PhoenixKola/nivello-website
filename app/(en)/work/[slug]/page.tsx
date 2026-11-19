@@ -17,14 +17,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   return {
     title,
-    description: project.desc,
+    description: project.metaDesc ?? project.desc,
     alternates: localeAlternates(
       { en: getProjectPath(project.slug, 'en'), it: getProjectPath(project.slug, 'it') },
       'en'
     ),
     openGraph: {
       title: `${title} | Nivello`,
-      description: project.desc,
+      description: project.metaDesc ?? project.desc,
       url: absoluteUrl(getProjectPath(project.slug, 'en')),
       siteName: 'Nivello',
       type: 'article',
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: 'summary_large_image',
       title: `${title} | Nivello`,
-      description: project.desc,
+      description: project.metaDesc ?? project.desc,
       images: [project.shot]
     }
   }

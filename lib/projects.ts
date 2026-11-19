@@ -19,6 +19,7 @@ type LocalizedProject = {
   category: string
   body: string
   desc: string
+  metaDesc?: string
   websiteSummary?: string
   website?: WebsiteHighlight
   app?: AppHighlight
@@ -214,6 +215,7 @@ const projects = [
         category: 'Construction',
         body: 'Landing page for a Genova construction firm, plus a private site-management app.',
         desc: 'Landing page for a construction, renovation, and energy-efficiency company in Genova, built to turn interest into site-visit requests, alongside a private app for managing their sites.',
+        metaDesc: 'Landing page for a Genova construction firm that turns enquiries into site-visit requests, plus a private site-management app.',
         websiteSummary: 'A focused landing page that turns construction, renovation, and energy-efficiency enquiries into site-visit requests.',
         website: {
           description: 'A responsive public presence that explains ProGreen’s construction, renovation, and energy-efficiency services and guides enquiries toward a site visit.',
@@ -236,6 +238,7 @@ const projects = [
         category: 'Edilizia',
         body: 'Landing page per un’impresa edile di Genova, più un gestionale privato per i cantieri.',
         desc: 'Landing page per un’impresa di costruzioni, ristrutturazioni ed efficientamento energetico a Genova, pensata per trasformare l’interesse in richieste di sopralluogo, affiancata da un gestionale privato per i cantieri.',
+        metaDesc: 'Landing page per un’impresa edile di Genova che trasforma le richieste in sopralluoghi, più un gestionale privato per i cantieri.',
         websiteSummary: 'Una landing page focalizzata che trasforma richieste su costruzioni, ristrutturazioni ed efficientamento in sopralluoghi.',
         website: {
           description: 'Una presenza pubblica responsive che presenta i servizi di costruzione, ristrutturazione ed efficientamento di ProGreen e guida le richieste verso il sopralluogo.',
