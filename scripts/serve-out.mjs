@@ -38,7 +38,9 @@ createServer(async (req, res) => {
   try {
     if (!file) throw new Error('not found')
     const body = await readFile(file)
-    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' })
+    // Mirrors public/.htaccess: the extensionless /og/<slug> cards are PNG files.
+    const type = /^\/og\/[^/.]+\/?$/.test(pathname) ? 'image/png' : types[extname(file)] || 'application/octet-stream'
+    res.writeHead(200, { 'Content-Type': type })
     res.end(body)
   } catch {
     res.writeHead(404, { 'Content-Type': types['.html'] })

@@ -30,6 +30,13 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=2592000"
   </If>
 
+  # Generated Open Graph cards are extensionless PNG files (/og/<slug>); without this Apache sends no
+  # Content-Type, which strict link-preview crawlers reject.
+  <If "%{REQUEST_URI} =~ m#^/og/[^/.]+/?$#">
+    ForceType image/png
+    Header set Cache-Control "public, max-age=2592000"
+  </If>
+
   # The service-worker kill-switch must always be revalidated.
   <Files "sw.js">
     Header set Cache-Control "no-cache, no-store, must-revalidate"

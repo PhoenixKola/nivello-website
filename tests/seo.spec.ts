@@ -59,3 +59,18 @@ test('the 404 page is noindex and returns a 404 status', async ({ page }) => {
   expect(response?.status()).toBe(404)
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
 })
+
+test('Open Graph images resolve with an image content type', async ({ page, request }) => {
+  const urls = new Set<string>()
+  for (const path of ['/en/', '/', '/contact/', '/it/work/progreen/', '/services/development/']) {
+    await page.goto(path)
+    const content = await page.locator('meta[property="og:image"]').getAttribute('content')
+    expect(content?.startsWith(`${SITE}/`), path).toBe(true)
+    urls.add(content!.replace(SITE, ''))
+  }
+  for (const url of urls) {
+    const res = await request.get(url)
+    expect(res.status(), url).toBe(200)
+    expect(res.headers()['content-type'], url).toMatch(/^image\//)
+  }
+})
