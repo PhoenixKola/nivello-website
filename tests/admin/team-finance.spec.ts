@@ -187,7 +187,7 @@ test.describe('project workspace data', () => {
       { description: 'Spese anticipate', quantity: 1, unitPrice: '40', vatRate: 0, vatNature: 'N1', vatReference: 'Art. 15 DPR 633/72' }
     ]
     const client = { name: 'Rossi Srl', vatNumber: '01234567897', taxCode: '', address: 'Via Po', streetNumber: '2', postalCode: '10123', city: 'Torino', province: 'TO', country: 'IT', pec: '', recipientCode: 'XYZ1234' }
-    const saved = await api.post('invoices.php?action=update', { id, invoice: { lines, client, dueDate: '2026-11-30', stampDuty: true } })
+    const saved = await api.post('invoices.php?action=update', { id, invoice: { lines, client, dueDate: '2099-12-31', stampDuty: true } })
     expect(saved.body.data.invoice.totals).toEqual({ taxable: 304000, vat: 66000, stampDuty: 200, total: 370200 })
     // The browser cannot override server totals.
     const forged = await api.post('invoices.php?action=update', { id, invoice: { totals: { total: 1 } } })
