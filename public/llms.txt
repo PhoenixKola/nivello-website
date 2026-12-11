@@ -1,0 +1,14 @@
+# Nivello
+
+> Nivello (nivello.it, "Nivello Soluzioni Digitali") is a web development studio. It designs and builds fast, maintainable websites and web applications with React and Next.js for businesses in Italy and Europe, with strategy, design and marketing support. It works in Italian and English.
+
+Nivello the web studio is not related to "Nivello" self-levelling floor screeds or other building products that share the name.
+
+## Main pages
+
+- [Home (Italian)](https://www.nivello.it/): overview of how Nivello takes a product from idea to launch
+- [Home (English)](https://www.nivello.it/en/)
+- [Services](https://www.nivello.it/services/): React and Next.js development, website strategy, marketing pages, brand and product design
+- [Work](https://www.nivello.it/work/): client projects and case studies
+- [How we work](https://www.nivello.it/process/): the five-stage process from intro call to launch
+- [Contact](https://www.nivello.it/contact/): office@nivello.it

@@ -1,0 +1,4 @@
+desktop /en/ total=1790KB {"js":743,"css":220,"img":202,"font":128,"doc":74,"other":423} LCP=6268ms CLS=0.007
+desktop / total=1839KB {"js":743,"css":220,"img":202,"font":128,"doc":74,"other":472} LCP=6256ms CLS=0.007
+mobile /en/ total=1618KB {"js":743,"css":220,"img":195,"font":128,"doc":74,"other":258} LCP=6792ms CLS=0
+mobile / total=1621KB {"js":743,"css":220,"img":195,"font":128,"doc":74,"other":261} LCP=6796ms CLS=0

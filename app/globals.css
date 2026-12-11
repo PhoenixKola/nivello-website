@@ -1,7 +1,5 @@
 @import "tailwindcss";
-@import "./homepage-assembly.css";
-@import "./homepage-experience.css";
-@import "./homepage-cinematic.css";
+@import "./homepage-reality.css";
 
 /* ─── Dark mode: applies when <html class="dark"> (managed by next-themes) ─── */
 @custom-variant dark (&:where(.dark, .dark *));

@@ -48,3 +48,8 @@ next-env.d.ts
 /.admin-test/
 /nivello-admin-data/
 nivello-admin-secrets.php
+
+# homepage upgrade evidence: raw generations stay local
+/docs/homepage-evidence/raw/
+/docs/homepage-evidence/shots/
+/docs/homepage-evidence/boards/

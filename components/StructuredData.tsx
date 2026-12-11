@@ -10,6 +10,10 @@ export default function StructuredData() {
         '@type': 'Organization',
         '@id': 'https://www.nivello.it/#organization',
         name: 'Nivello',
+        alternateName: 'Nivello Soluzioni Digitali',
+        description: 'Nivello is a web development studio that designs and builds fast, maintainable websites and web applications with React and Next.js for businesses in Italy and Europe.',
+        // "Nivello" is also a brand of floor-levelling compounds; this tells search and AI systems which Nivello this is
+        disambiguatingDescription: 'Web development and digital product studio at nivello.it; not related to Nivello self-levelling floor screeds or other building products.',
         url: 'https://www.nivello.it',
         logo: 'https://www.nivello.it/nivello-icon.png',
         email: 'office@nivello.it',
@@ -18,13 +22,16 @@ export default function StructuredData() {
           { '@type': 'Country', name: 'Italy' },
           { '@type': 'Place', name: 'Europe' }
         ],
-        serviceType: ['web development', 'software development', 'website design', 'marketing strategy']
+        serviceType: ['web development', 'software development', 'website design', 'marketing strategy'],
+        knowsAbout: ['Web development', 'Web applications', 'React', 'Next.js', 'Website design', 'Search engine optimization']
       },
       {
         '@type': 'WebSite',
         '@id': 'https://www.nivello.it/#website',
         url: 'https://www.nivello.it',
         name: 'Nivello',
+        alternateName: 'Nivello Soluzioni Digitali',
+        description: 'Nivello web development studio: websites and web applications built with React and Next.js.',
         publisher: { '@id': 'https://www.nivello.it/#organization' },
         inLanguage: ['en', 'it']
       },

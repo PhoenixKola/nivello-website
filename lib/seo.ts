@@ -79,13 +79,13 @@ export function makeMetadata({
 export const pageSeo = {
   home: makeMetadata({
     title: 'Websites & Custom Web Applications',
-    description: 'Modern React and Next.js development for fast, maintainable websites and web apps, supported by strategy, design, and marketing.',
+    description: 'Nivello is a web development studio building fast, maintainable React and Next.js websites and web apps, supported by strategy, design, and marketing.',
     route: 'home',
     ogSlug: 'home'
   }),
   homeIt: makeMetadata({
     title: 'Siti web e applicazioni web su misura',
-    description: 'Sviluppo React e Next.js per siti e applicazioni web veloci e facili da mantenere, supportato da strategia, design e marketing.',
+    description: 'Nivello è uno studio di sviluppo web: siti e applicazioni web in React e Next.js veloci e facili da mantenere, con strategia, design e marketing.',
     route: 'home',
     ogSlug: 'home-it',
     locale: 'it'

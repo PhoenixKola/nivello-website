@@ -63,7 +63,9 @@ test('featured work defaults to ProGreen and exposes both project surfaces', asy
   await expect(appMode).toHaveAttribute('aria-pressed', 'true')
   await expect(spotlight.getByText('Operations web app', { exact: true })).toBeVisible()
   await expect(spotlight.getByText('Daily reports and progress updates', { exact: true })).toBeVisible()
-  await expect(spotlight.getByRole('img', { name: 'Anonymised preview of the ProGreen web app' })).toBeVisible()
+  // The screenshot sits on the shared studio display, outside the panel; exactly one surface is exposed at a time.
+  await expect(page.getByRole('img', { name: 'Anonymised preview of the ProGreen web app' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'ProGreen website preview' })).toHaveCount(0)
 })
 
 test('contact page loads without launcher context', async ({ page }) => {
@@ -128,9 +130,9 @@ for (const [path, cta, email] of [['/en/', 'Start a conversation', 'office@nivel
 }
 
 
-test('classic homepage does not mount the dormant 3D experience', async ({ page }) => {
+test('homepage does not mount the dormant 3D experience', async ({ page }) => {
   await page.goto('/en/')
-  await expect(page.locator('.home-assembly-hero')).toBeVisible()
+  await expect(page.locator('.rs-stage')).toBeVisible()
   await expect(page.locator('[data-cin-root], canvas')).toHaveCount(0)
 })
 
