@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { KeyRound, LogOut } from 'lucide-react'
+import { KeyRound, LogOut, MonitorX } from 'lucide-react'
 import { api } from '@/lib/admin/api'
 import { formatDateTime } from '@/lib/admin/format'
 import { useAdmin } from '../../AdminContext'
@@ -10,18 +10,20 @@ import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
 import { TextField } from '../../ui/Inputs'
 import { FormSection } from '../../ui/Layout'
+import { ConfirmDialog } from '../../ui/Overlay'
 import { useToast } from '../../ui/Toast'
 import UserAvatar from '../../ui/UserAvatar'
 import MfaSettings from '../MfaSettings'
 
 /** Settings → Account: the signed-in user's own sign-in details. */
 export default function AccountSettings() {
-  const { me, setMe, logout } = useAdmin()
+  const { me, setMe, logout, logoutEverywhere } = useAdmin()
   const toast = useToast()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [repeat, setRepeat] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmEverywhere, setConfirmEverywhere] = useState(false)
   const mismatch = repeat.length > 0 && next !== repeat
 
   const change = async (event: FormEvent) => {
@@ -41,6 +43,14 @@ export default function AccountSettings() {
       toast.error('Not changed', (err as Error).message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  const signOutEverywhere = async () => {
+    try {
+      await logoutEverywhere()
+    } catch (err) {
+      toast.error('Not signed out', (err as Error).message)
     }
   }
 
@@ -81,7 +91,7 @@ export default function AccountSettings() {
         <MfaSettings />
       </FormSection>
 
-      <FormSection title="Session" description="Sessions end after 12 hours of inactivity.">
+      <FormSection title="Session" description="Sessions end after 8 hours of inactivity, or 14 days after sign-in if you chose to stay signed in.">
         <Card className="flex flex-wrap items-center gap-3 p-4">
           <span className="min-w-0 flex-1 text-sm text-slate-600 dark:text-slate-300">
             Signed in as {me.displayName} <Badge tone="green">Active</Badge>
@@ -89,7 +99,19 @@ export default function AccountSettings() {
           <Button variant="secondary" icon={<LogOut className="h-4 w-4" />} onClick={logout}>
             Log out
           </Button>
+          <Button variant="secondary" icon={<MonitorX className="h-4 w-4" />} onClick={() => setConfirmEverywhere(true)}>
+            Sign out of all devices
+          </Button>
         </Card>
+        <ConfirmDialog
+          open={confirmEverywhere}
+          onClose={() => setConfirmEverywhere(false)}
+          onConfirm={signOutEverywhere}
+          title="Sign out of all devices?"
+          description="Every session of your account ends, including this one. You will need your access code and authenticator to sign in again."
+          confirmLabel="Sign out everywhere"
+          danger
+        />
       </FormSection>
     </div>
   )

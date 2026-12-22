@@ -66,6 +66,8 @@ define('ADMIN_PUBLIC_BASE_URL', getenv('NIVELLO_ADMIN_PUBLIC_BASE_URL') ?: '');
 
 const SESSION_IDLE_SECONDS = 8 * 3600;
 const SESSION_MAX_SECONDS = 7 * 24 * 3600;
+// "Keep me signed in": a fixed lifetime counted from sign-in, with no idle limit.
+const SESSION_REMEMBER_SECONDS = 14 * 24 * 3600;
 const MFA_PENDING_SECONDS = 5 * 60;
 const MFA_ENROLLMENT_SECONDS = 10 * 60;
 

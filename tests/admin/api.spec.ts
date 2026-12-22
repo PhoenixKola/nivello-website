@@ -51,6 +51,31 @@ test.describe('auth', () => {
     await anon.dispose()
   })
 
+  test('keep me signed in sets a 14-day cookie; signing out everywhere ends every session', async () => {
+    const login = async (remember: boolean) => {
+      const ctx = await request.newContext({ baseURL: ADMIN_BASE })
+      const res = await ctx.post('/admin-api/auth.php?action=login', { data: { identifier: OWNER_LOGIN, code: accessCode(), remember } })
+      expect(res.status()).toBe(200)
+      const cookie = (await ctx.storageState()).cookies.find(c => c.name === 'nivello_admin')!
+      return { ctx, cookie, csrf: (await res.json()).data.csrfToken as string }
+    }
+    const plain = await login(false)
+    const kept = await login(true)
+    expect(plain.cookie.expires).toBe(-1)
+    const days = (kept.cookie.expires - Date.now() / 1000) / 86400
+    expect(days).toBeGreaterThan(13.9)
+    expect(days).toBeLessThan(14.1)
+
+    const everywhere = '/admin-api/auth.php?action=logout-everywhere'
+    expect((await plain.ctx.post(everywhere, { data: {} })).status()).toBe(403)
+    expect((await plain.ctx.post(everywhere, { data: {}, headers: { 'X-CSRF-Token': plain.csrf } })).status()).toBe(200)
+    for (const { ctx } of [plain, kept]) {
+      expect((await ctx.get('/admin-api/dashboard.php?action=summary')).status()).toBe(401)
+      await ctx.dispose()
+    }
+    api = await loginApi()
+  })
+
   test('internal PHP files are not directly usable', async () => {
     const anon = await request.newContext({ baseURL: ADMIN_BASE })
     for (const file of ['_config.php', '_store.php', '_github.php']) {

@@ -33,7 +33,7 @@ api_run([
         if (!is_string($code) || $code === '' || strlen($code) > 200) {
             throw new ApiError('VALIDATION_ERROR', 'Enter the access code.', 422);
         }
-        return admin_login($identifier, $code);
+        return admin_login($identifier, $code, ($body['remember'] ?? false) === true);
     },
     'POST mfa-verify' => function () {
         $token = json_body()['token'] ?? '';
@@ -103,6 +103,12 @@ api_run([
             throw new ApiError('VALIDATION_ERROR', 'Enter the six-digit authenticator code.', 422);
         }
         return admin_setup_complete(setup_token_param($body['token'] ?? ''), trim($totp));
+    },
+    'POST logout-everywhere' => function () {
+        require_auth();
+        require_csrf();
+        admin_logout_everywhere();
+        return ['authenticated' => false];
     },
     'POST logout' => function () {
         admin_logout();

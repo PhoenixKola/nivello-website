@@ -29,6 +29,8 @@ type AdminContextValue = {
   closeLead: () => void
   leadId: string | null
   logout: () => Promise<void>
+  /** Ends every session of this account. Rejects (and stays signed in) when the server could not do it. */
+  logoutEverywhere: () => Promise<void>
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null)
@@ -134,6 +136,11 @@ export function AdminProvider({ route, navigate, onLogout, me, onMeChange, child
     }
   }, [onLogout])
 
+  const logoutEverywhere = useCallback(async () => {
+    await api.logoutEverywhere()
+    onLogout()
+  }, [onLogout])
+
   const value = useMemo<AdminContextValue>(
     () => ({
       me,
@@ -154,9 +161,10 @@ export function AdminProvider({ route, navigate, onLogout, me, onMeChange, child
       openLead: setLeadId,
       closeLead: () => setLeadId(null),
       leadId,
-      logout
+      logout,
+      logoutEverywhere
     }),
-    [me, onMeChange, people, refreshPeople, route, navigate, tags, refreshTags, createTag, health, refreshHealth, openBatches, trackBatch, dataVersion, notifyChanged, leadId, logout]
+    [me, onMeChange, people, refreshPeople, route, navigate, tags, refreshTags, createTag, health, refreshHealth, openBatches, trackBatch, dataVersion, notifyChanged, leadId, logout, logoutEverywhere]
   )
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>

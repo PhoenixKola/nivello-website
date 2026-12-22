@@ -122,7 +122,6 @@ check('backups rotate and keep the most recent ' . BACKUP_KEEP, function () use 
 // ── Session expiry ──────────────────────────────────────────────────────────
 
 check('an idle session expires and reports SESSION_EXPIRED', function () use ($tmp) {
-    ini_set('session.save_path', $tmp);
     ob_start();
     session_id('unittestsession01');
     admin_session_start();
@@ -614,6 +613,30 @@ check('invoice balances derive from linked payments in the same currency only', 
     ensure(invoice_balance($state, $inv)['paymentStatus'] === null, 'drafts have no receivable');
     $r = project_reconciliation($state, $state['projects'][0]);
     ensure($r['unallocatedPaid'] === 5000 && $r['allocatedPaid'] === 30000, 'project split: ' . json_encode($r));
+});
+
+check('a remembered session has no idle limit but ends 14 days after sign-in', function () {
+    ob_start();
+    $owner = users_all()[0];
+    $probe = function (string $id, int $age, bool $remember) use ($owner): bool {
+        session_id($id);
+        admin_session_start();
+        $_SESSION = [
+            'auth' => true, 'userId' => $owner['id'], 'authVersion' => (int) $owner['authVersion'], 'csrf' => 'x',
+            'mfaGeneration' => (string) $owner['mfa']['generation'],
+            'loginAt' => time() - $age, 'lastSeen' => time() - $age, 'remember' => $remember,
+        ];
+        session_write_close();
+        return current_session()['authenticated'];
+    };
+    $results = [
+        $probe('unittestsession02', SESSION_REMEMBER_SECONDS - 60, true),
+        $probe('unittestsession03', SESSION_REMEMBER_SECONDS + 60, true),
+        $probe('unittestsession04', SESSION_IDLE_SECONDS + 60, false),
+    ];
+    ob_end_clean();
+    ensure($results === [true, false, false], 'got ' . json_encode($results));
+    ensure(is_dir(ADMIN_DATA_DIR . '/sessions') && glob(ADMIN_DATA_DIR . '/sessions/sess_*') !== [], 'sessions stored privately');
 });
 
 check('analytics: daily documents past the retention window are pruned', function () {

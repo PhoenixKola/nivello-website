@@ -15,17 +15,34 @@ function request_is_https(): bool
         || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
 }
 
-function admin_session_start(): void
+/** Sessions live in the private data directory: the host's shared session folder may be cleaned early. */
+function admin_session_dir(): ?string
+{
+    $dir = ADMIN_DATA_DIR . '/sessions';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        return null;
+    }
+    return is_writable($dir) ? $dir : null;
+}
+
+function admin_session_start(int $cookieLifetime = 0): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    ini_set('session.gc_maxlifetime', (string) SESSION_IDLE_SECONDS);
+    ini_set('session.gc_maxlifetime', (string) SESSION_REMEMBER_SECONDS);
+    $dir = admin_session_dir();
+    if ($dir !== null) {
+        session_save_path($dir);
+        // Some hosts disable PHP's own cleanup and only sweep their shared folder.
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+    }
     session_name('nivello_admin');
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $cookieLifetime,
         'path' => '/',
         'secure' => request_is_https(),
         'httponly' => true,
@@ -73,7 +90,10 @@ function current_session(): array
         $idle = $now - (int) ($_SESSION['lastSeen'] ?? 0);
         $age = $now - (int) ($_SESSION['loginAt'] ?? 0);
         $user = session_user_valid($_SESSION);
-        if ($idle > SESSION_IDLE_SECONDS || $age > SESSION_MAX_SECONDS || $user === null) {
+        $timedOut = !empty($_SESSION['remember'])
+            ? $age > SESSION_REMEMBER_SECONDS
+            : $idle > SESSION_IDLE_SECONDS || $age > SESSION_MAX_SECONDS;
+        if ($timedOut || $user === null) {
             $_SESSION = [];
             session_regenerate_id(true);
             $authenticated = false;
@@ -126,9 +146,9 @@ function access_code_matches(string $code): bool
     return strlen($plain) >= 8 && hash_equals($plain, $code);
 }
 
-function admin_complete_login(array $user, string $mfaGeneration = ''): string
+function admin_complete_login(array $user, string $mfaGeneration = '', bool $remember = false): string
 {
-    admin_session_start();
+    admin_session_start($remember ? SESSION_REMEMBER_SECONDS : 0);
     session_regenerate_id(true);
     $now = time();
     $_SESSION = [
@@ -139,6 +159,7 @@ function admin_complete_login(array $user, string $mfaGeneration = ''): string
         'lastSeen' => $now,
         'csrf' => bin2hex(random_bytes(32)),
         'mfaGeneration' => $mfaGeneration,
+        'remember' => $remember,
     ];
     $csrf = $_SESSION['csrf'];
     session_write_close();
@@ -185,7 +206,7 @@ function throttle_clear(array $throttles): void
  * Identifier + access code. Unknown, disabled and not-yet-set-up accounts fail exactly like a wrong
  * code, so the response does not reveal which identifiers exist.
  */
-function admin_login(string $identifier, string $code): array
+function admin_login(string $identifier, string $code, bool $remember = false): array
 {
     $users = users_all();
     if (!access_code_configured() && !array_filter($users, fn ($u) => $u['accessCodeHash'] !== '')) {
@@ -213,13 +234,14 @@ function admin_login(string $identifier, string $code): array
             'mfaPendingAt' => time(),
             'mfaAttempts' => 0,
             'mfaUserId' => $user['id'],
+            'remember' => $remember,
         ];
         session_write_close();
         return ['authenticated' => false, 'mfaRequired' => true, 'csrfToken' => null];
     }
 
     throttle_clear($throttles);
-    return ['authenticated' => true, 'mfaRequired' => false, 'csrfToken' => admin_complete_login($user)];
+    return ['authenticated' => true, 'mfaRequired' => false, 'csrfToken' => admin_complete_login($user, '', $remember)];
 }
 
 /** Second factor for the user who passed the first step; never checked against any other account. */
@@ -229,6 +251,7 @@ function admin_verify_mfa(string $token): array
     $now = time();
     $pending = !empty($_SESSION['mfaPending']) && $now - (int) ($_SESSION['mfaPendingAt'] ?? 0) <= MFA_PENDING_SECONDS;
     $userId = (string) ($_SESSION['mfaUserId'] ?? '');
+    $remember = !empty($_SESSION['remember']);
     session_write_close();
     $user = $pending && $userId !== '' ? user_by_id($userId) : null;
     if (!$user || $user['status'] !== 'active') {
@@ -258,7 +281,7 @@ function admin_verify_mfa(string $token): array
     return [
         'authenticated' => true,
         'mfaRequired' => false,
-        'csrfToken' => admin_complete_login(user_by_id($user['id']), (string) $verified['generation']),
+        'csrfToken' => admin_complete_login(user_by_id($user['id']), (string) $verified['generation'], $remember),
         'usedRecoveryCode' => $verified['kind'] === 'recovery',
     ];
 }
@@ -443,6 +466,15 @@ function admin_logout(): void
         'samesite' => 'Strict',
     ]);
     session_destroy();
+}
+
+/** Ends every session of the signed-in user, this one included. */
+function admin_logout_everywhere(): void
+{
+    users_mutate_one(current_admin()['id'], function (array &$u) {
+        $u['authVersion']++;
+    });
+    admin_logout();
 }
 
 /** Failed-attempt counter for one subject (client IP by default, or "user:<id>"), kept next to the data file. */

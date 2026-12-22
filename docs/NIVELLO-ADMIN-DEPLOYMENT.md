@@ -69,6 +69,8 @@ Each admin has their own TOTP authenticator. It is required for accounts created
 
 Each admin's TOTP seed is written to `<parent of public_html>/nivello-admin-data/auth/users.json`, outside the served site, and the application attempts to set file permissions to `600`. Recovery codes are stored only as password hashes. Enabling MFA invalidates other admin sessions that have not verified the current MFA generation.
 
+Sessions end after 8 hours of inactivity (7 days at most). With **Keep me signed in for 14 days** ticked at sign-in, the session lasts exactly 14 days on that browser, without an idle limit. **Settings → Account & security → Sign out of all devices** ends every session of the account. Session files are kept in `nivello-admin-data/sessions/`, so the host's cleanup of its shared session folder does not end them early.
+
 The phone and server calculate the same code from the shared seed and current time, so the phone works offline. The server clock must remain accurate. The QR code is rendered in the browser and is not sent to a QR service.
 
 If the authenticator is unavailable, enter one saved recovery code at the MFA login step. Each recovery code works once. Losing both the authenticator and every recovery code requires another admin to use **Settings → Team → Reset sign-in** (or a server-side edit of `auth/users.json` for the last admin); allowing the access code alone to reset MFA would defeat the second factor.

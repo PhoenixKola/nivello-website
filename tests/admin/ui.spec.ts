@@ -35,6 +35,14 @@ test('login: wrong code shows an error, the right code opens the workspace witho
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
+test('signing out of all devices asks first, then returns to the sign-in screen', async ({ page }) => {
+  await login(page)
+  await page.goto('/admin/#/settings?tab=account')
+  await page.getByRole('button', { name: 'Sign out of all devices' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in to Nivello Admin' })).toBeVisible()
+})
+
 test('the access code is not in the page or its JavaScript', async ({ page, request }) => {
   await page.goto('/admin/')
   const html = await page.content()
@@ -66,11 +74,14 @@ test('authenticator setup, second-step login and recovery work from the UI', asy
   await page.getByRole('button', { name: 'Log out' }).click()
   await page.getByLabel('Username or email').fill(OWNER_LOGIN)
   await page.getByLabel('Access code', { exact: true }).fill(accessCode())
+  await page.getByLabel('Keep me signed in for 14 days').check()
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('heading', { name: 'Verify it’s you' })).toBeVisible()
   await page.getByLabel('Authenticator or recovery code').fill(recoveryCodes[0])
   await page.getByRole('button', { name: 'Verify and continue' }).click()
   await expect(page.getByText('Two-factor authentication', { exact: true })).toBeVisible()
+  const cookie = (await page.context().cookies()).find(c => c.name === 'nivello_admin')!
+  expect(cookie.expires).toBeGreaterThan(Date.now() / 1000 + 13 * 86400)
 
   await page.getByRole('button', { name: 'Disable' }).click()
   dialog = page.getByRole('dialog')

@@ -20,6 +20,7 @@ export default function LoginScreen({
   const [step, setStep] = useState<'access' | 'mfa'>(initialMfaRequired ? 'mfa' : 'access')
   const [identifier, setIdentifier] = useState('')
   const [code, setCode] = useState('')
+  const [remember, setRemember] = useState(false)
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -31,7 +32,7 @@ export default function LoginScreen({
     setBusy(true)
     setError(null)
     try {
-      const result = step === 'access' ? await api.login(identifier.trim(), code) : await api.verifyMfa(value)
+      const result = step === 'access' ? await api.login(identifier.trim(), code, remember) : await api.verifyMfa(value)
       if (result.authenticated && result.csrfToken) {
         onSuccess(result.csrfToken)
       } else if (result.mfaRequired) {
@@ -126,6 +127,17 @@ export default function LoginScreen({
             <p id="login-error" role="alert" className="mt-2 min-h-5 text-xs text-red-600 dark:text-red-300">
               {error}
             </p>
+            {step === 'access' && (
+              <label className="mt-1 flex min-h-9 cursor-pointer items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={event => setRemember(event.target.checked)}
+                  className={cx('h-4 w-4 cursor-pointer accent-brand-blue dark:accent-brand-gold', focusRing)}
+                />
+                Keep me signed in for 14 days
+              </label>
+            )}
             <Button type="submit" variant="primary" size="lg" loading={busy} disabled={!code.trim() || (step === 'access' && !identifier.trim())} className="mt-2 w-full">
               {step === 'access' ? 'Sign in' : 'Verify and continue'}
             </Button>
