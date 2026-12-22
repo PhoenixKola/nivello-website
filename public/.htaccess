@@ -7,13 +7,13 @@ ErrorDocument 404 /404.html
 </Files>
 
 # Canonical host: the apex permanently redirects to www for public GET/HEAD requests, keeping path and query.
-# Exact hostname only (sibling subdomains are untouched); the admin, its API and ACME challenges are excluded.
+# Exact hostname only (sibling subdomains are untouched); the admin API and ACME challenges are excluded.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^nivello\.it$ [NC]
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-  RewriteCond %{REQUEST_URI} !^/(admin|admin-api|\.well-known)(/|$)
+  RewriteCond %{REQUEST_URI} !^/(admin-api|\.well-known)(/|$)
   RewriteRule ^(.*)$ https://www.nivello.it/$1 [R=301,L]
 
   # The Italian homepage lives at /, so /it/ is a duplicate; the Italian legal notes moved from /it/impronta/.
