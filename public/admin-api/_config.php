@@ -64,7 +64,7 @@ define('GITHUB_API_BASE', getenv('NIVELLO_GITHUB_API_BASE') ?: 'https://api.gith
 // Public base URL the runner calls back to. Empty = derive from the current HTTPS request host.
 define('ADMIN_PUBLIC_BASE_URL', getenv('NIVELLO_ADMIN_PUBLIC_BASE_URL') ?: '');
 
-const SESSION_IDLE_SECONDS = 12 * 3600;
+const SESSION_IDLE_SECONDS = 8 * 3600;
 const SESSION_MAX_SECONDS = 7 * 24 * 3600;
 const MFA_PENDING_SECONDS = 5 * 60;
 const MFA_ENROLLMENT_SECONDS = 10 * 60;

@@ -20,6 +20,8 @@ const ANALYTICS_LOCALES = ['en', 'it'];
 const ANALYTICS_MAX_KEYS = 400;
 const ANALYTICS_MAX_SESSIONS_PER_DAY = 50000;
 const ANALYTICS_MAX_RANGE_DAYS = 366;
+/** Daily documents older than this are deleted; it covers the longest range the dashboard can show. */
+const ANALYTICS_RETENTION_DAYS = 400;
 
 function analytics_blank(): array
 {
@@ -165,7 +167,8 @@ function analytics_validate(array $in): array
 function analytics_record(array $in, ?string $date = null): void
 {
     $e = analytics_validate($in);
-    analytics_day($date ?? gmdate('Y-m-d'))->mutate(function (array &$day) use ($e) {
+    $date ??= gmdate('Y-m-d');
+    $firstOfDay = analytics_day($date)->mutate(function (array &$day) use ($e) {
         $newSession = !isset($day['sessionIds'][$e['session']]);
         if ($newSession) {
             $day['sessions']++;
@@ -183,13 +186,32 @@ function analytics_record(array $in, ?string $date = null): void
         if ($e['event'] === 'page_view') {
             $day['pageViews']++;
             bump($day['pages'], $e['path']);
-            return;
+        } else {
+            bump($day['events'], $e['event'], 20);
+            if ($e['label'] !== null) {
+                bump($day['labels'], $e['event'] . ':' . $e['label']);
+            }
         }
-        bump($day['events'], $e['event'], 20);
-        if ($e['label'] !== null) {
-            bump($day['labels'], $e['event'] . ':' . $e['label']);
-        }
+        return $newSession && $day['sessions'] === 1;
     });
+    if ($firstOfDay) {
+        analytics_prune($date);
+    }
+}
+
+/** Deletes daily documents (and their lock files) older than the retention window; runs once per new day. */
+function analytics_prune(string $today): int
+{
+    $cutoff = gmdate('Y-m-d', strtotime($today . ' 00:00:00 UTC') - ANALYTICS_RETENTION_DAYS * 86400);
+    $removed = 0;
+    foreach (glob(ADMIN_DATA_DIR . '/analytics/*.json') ?: [] as $file) {
+        $day = basename($file, '.json');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) && $day < $cutoff && @unlink($file)) {
+            @unlink(substr($file, 0, -5) . '.lock');
+            $removed++;
+        }
+    }
+    return $removed;
 }
 
 function parse_day(mixed $value, string $label): string

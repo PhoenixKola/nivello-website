@@ -616,6 +616,22 @@ check('invoice balances derive from linked payments in the same currency only', 
     ensure($r['unallocatedPaid'] === 5000 && $r['allocatedPaid'] === 30000, 'project split: ' . json_encode($r));
 });
 
+check('analytics: daily documents past the retention window are pruned', function () {
+    require_once __DIR__ . '/../../../public/admin-api/_analytics.php';
+    $dir = ADMIN_DATA_DIR . '/analytics';
+    @mkdir($dir, 0770, true);
+    foreach (['2025-01-01', '2025-11-17', '2026-12-01'] as $day) {
+        file_put_contents("$dir/$day.json", '{}');
+        file_put_contents("$dir/$day.lock", '');
+    }
+    file_put_contents("$dir/notes.json", '{}');
+    $removed = analytics_prune('2026-12-22');
+    ensure($removed === 1, "removed $removed documents");
+    ensure(!is_file("$dir/2025-01-01.json") && !is_file("$dir/2025-01-01.lock"), 'old day and its lock are gone');
+    ensure(is_file("$dir/2025-11-17.json") && is_file("$dir/2026-12-01.json"), 'days inside the window are kept');
+    ensure(is_file("$dir/notes.json"), 'non-day files are never touched');
+});
+
 // cleanup
 $it =new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmp, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
 foreach ($it as $file) {
