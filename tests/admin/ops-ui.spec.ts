@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { expect, request, test, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 import { accessCode, ADMIN_BASE, OWNER_LOGIN } from './helpers'
+import { failOnCspViolations } from '../csp-guard'
+
+failOnCspViolations()
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 

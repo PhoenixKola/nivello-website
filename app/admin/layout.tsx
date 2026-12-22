@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import '@/app/globals.css'
+import './admin.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { ADMIN_CSP } from '@/lib/csp'
 import { fraunces, inter } from '@/lib/fonts'
 import { siteViewport } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site'
@@ -18,7 +20,10 @@ export const viewport: Viewport = siteViewport
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} bg-[#f7f6f2] text-slate-900 antialiased dark:bg-[#05070b] dark:text-slate-50`}>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={ADMIN_CSP} />
+      </head>
+      <body suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} bg-admin-canvas text-slate-900 antialiased dark:bg-admin-ink dark:text-slate-50`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

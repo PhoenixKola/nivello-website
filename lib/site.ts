@@ -28,7 +28,7 @@ export const siteRoutes: SiteRoute[] = [
   { key: 'process', paths: { en: '/process/', it: '/it/process/' }, labels: { en: 'How we work', it: 'Metodo' }, nav: true },
   { key: 'contact', paths: { en: '/contact/', it: '/it/contact/' }, labels: { en: 'Contact', it: 'Contatti' }, nav: true, footer: true },
   { key: 'about', paths: { en: '/about/', it: '/it/chi-siamo/' }, labels: { en: 'About', it: 'Chi siamo' }, footer: true },
-  { key: 'imprint', paths: { en: '/imprint/', it: '/it/impronta/' }, labels: { en: 'Imprint', it: 'Note legali' }, footer: true },
+  { key: 'imprint', paths: { en: '/imprint/', it: '/it/note-legali/' }, labels: { en: 'Imprint', it: 'Note legali' }, footer: true },
   { key: 'terms', paths: { en: '/terms/', it: '/it/termini/' }, labels: { en: 'Terms & Conditions', it: 'Termini e condizioni' }, footer: true },
   { key: 'privacy', paths: { en: '/privacy/', it: '/it/privacy/' }, labels: { en: 'Privacy', it: 'Privacy' }, footer: true },
   { key: 'cookies', paths: { en: '/cookie-policy/', it: '/it/cookie-policy/' }, labels: { en: 'Cookie Policy', it: 'Cookie policy' }, footer: true },

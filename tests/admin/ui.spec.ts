@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { accessCode, OWNER_LOGIN, resetMocks, totp } from './helpers'
+import { failOnCspViolations } from '../csp-guard'
+
+failOnCspViolations()
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 

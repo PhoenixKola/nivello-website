@@ -2,6 +2,9 @@
   "name": "nivello",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,33 +12,30 @@
     "lint": "eslint",
     "test:e2e": "playwright test",
     "serve:php": "php -S 127.0.0.1:4173 -t out",
-    "serve:admin": "node scripts/serve-admin-test.mjs"
+    "serve:admin": "node scripts/serve-admin-test.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "docx": "^9.8.1",
-    "framer-motion": "^12.23.24",
+    "framer-motion": "^12.43.0",
     "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.8",
-    "lucide-react": "^1.21.0",
-    "next": "^16.2.9",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.95.0",
+    "next": "^16.5.3",
     "next-themes": "^0.4.6",
     "qrcode.react": "^4.2.0",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "three": "^0.186.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/three": "^0.186.0",
-    "baseline-browser-mapping": "^2.10.40",
-    "eslint": "^9",
-    "eslint-config-next": "^16.2.9",
-    "jszip": "^3.10.2",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "baseline-browser-mapping": "^2.11.46",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
   }
 }

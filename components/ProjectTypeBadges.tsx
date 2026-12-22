@@ -25,9 +25,9 @@ export default function ProjectTypeBadges({
         return (
           <span
             key={kind}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.055] dark:text-slate-300"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.055] dark:text-slate-300"
           >
-            <Icon className="h-3 w-3 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
+            <Icon className="h-3 w-3 text-brand-blue dark:text-brand-gold" />
             {labels[locale][kind]}
           </span>
         )

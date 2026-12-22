@@ -226,7 +226,7 @@ export default function InvoiceEditor({ id, onChanged }: { id: string; onChanged
         }
       />
 
-      <div className="-mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-y border-slate-200/70 bg-[#f7f6f2]/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-[52px] lg:z-30 lg:-mx-10 lg:px-10 dark:border-white/[0.07] dark:bg-[#05070b]/90">
+      <div className="-mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-y border-slate-200/70 bg-admin-canvas/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-[52px] lg:z-30 lg:-mx-10 lg:px-10 dark:border-white/[0.07] dark:bg-admin-ink/90">
         {editable && inv.number === null && (
           <Button size="sm" variant="ghost" icon={<Trash2 className="h-3.5 w-3.5" />} className="text-red-600 dark:text-red-400" onClick={() => setDeleteOpen(true)}>
             Delete

@@ -141,10 +141,8 @@ On a throttled profile (1.6 Mbps, 150 ms latency), LCP was about 6.3–6.8 s (me
 5. The Your Assist in Italy world shows a recognisable Florence Duomo skyline. It is conceptual scenery that fits the client's location; replace it if you want something more generic.
 6. A code comment in the old ProofSection says the Le Camelie and Consteam quotes are excluded, but both quotes were in fact displayed. That behaviour is kept as-is. Please confirm which is intended.
 7. `next build` suggested a "security upgrade". It was **not** applied, because dependencies are out of scope.
-8. The old homepage code (`components/home-classic/`, `components/home-cinematic/`, and the three `homepage-*.css` files) is left unused on disk so the change is easy to roll back. It can be deleted once the new page is approved.
+8. The old homepage code (`components/home-classic/`, `components/home-cinematic/`, the three `homepage-*.css` files and the 3D model) was deleted after approval. It remains in git history before that commit.
 9. A port-3100 process that was already running was left alone.
-
-**Rollback:** in [HomePage.tsx](../components/HomePage.tsx), restore the classic components, and in `app/globals.css`, restore the three previous imports. You can also simply run `git checkout -- components/HomePage.tsx app/globals.css`, but only after reviewing that diff.
 
 ## 7. Files changed
 

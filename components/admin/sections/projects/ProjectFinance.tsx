@@ -35,7 +35,7 @@ export function FinanceSummary({ finance, compact }: { finance: Finance; compact
     <div className="space-y-4">
       <dl className={cx('grid gap-px overflow-hidden rounded-lg border border-slate-200/70 bg-slate-200/70 dark:border-white/[0.07] dark:bg-white/[0.07]', compact ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-4')}>
         {items.map(item => (
-          <div key={item.label} className="min-w-0 bg-white px-4 py-3 dark:bg-[#0b0e15]">
+          <div key={item.label} className="min-w-0 bg-white px-4 py-3 dark:bg-admin-surface">
             <dt className="text-xs text-slate-500 dark:text-slate-400">{item.label}</dt>
             <dd className={cx('mt-1 truncate text-lg font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white', item.tone)}>{item.value}</dd>
             {item.hint && <dd className="mt-0.5 truncate text-[11px] text-slate-400 dark:text-slate-500">{item.hint}</dd>}

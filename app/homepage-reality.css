@@ -1,7 +1,7 @@
 /* Homepage: The Reality Engine. One studio display carries six chapters; the room around it changes. */
 
 .rs-main {
-  --rs-bg: #fafaf9;
+  --rs-bg: var(--canvas);
   --rs-ink: #17140f;
   --rs-muted: #5d564c;
   --rs-line: rgb(23 20 15 / 0.14);
@@ -11,7 +11,6 @@
   color: var(--rs-ink);
 }
 .dark .rs-main {
-  --rs-bg: #020618;
   --rs-ink: #f3efe7;
   --rs-muted: rgb(243 239 231 / 0.68);
   --rs-line: rgb(243 239 231 / 0.14);
@@ -449,11 +448,32 @@
 @media (prefers-reduced-motion: no-preference) {
   .rs-trust-track { animation: rs-trust 38s linear infinite; }
   .rs-trust-viewport:hover .rs-trust-track,
-  .rs-trust-viewport:focus-within .rs-trust-track { animation-play-state: paused; }
+  .rs-trust-viewport:focus-within .rs-trust-track,
+  .rs-trust[data-paused] .rs-trust-track { animation-play-state: paused; }
 }
+.rs-trust-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+.rs-trust-head .rs-trust-label { flex: 1; margin: 0; }
+.rs-trust-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--rs-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rs-bg) 72%, transparent);
+  color: var(--rs-muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.rs-trust-toggle:hover { color: var(--rs-ink); border-color: color-mix(in srgb, var(--rs-ink) 35%, transparent); }
+.rs-trust-toggle:focus-visible { outline: 2px solid var(--rs-accent); outline-offset: 2px; }
+.rs-trust-toggle svg { width: 0.8rem; height: 0.8rem; }
 /* moves left to right: starts shifted by one of the three copies and slides back to zero */
 @keyframes rs-trust { from { transform: translateX(-33.3333%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
+  .rs-trust-toggle { display: none; }
   .rs-trust-viewport { overflow-x: auto; scrollbar-width: none; }
   .rs-trust-row[aria-hidden] { display: none; }
 }

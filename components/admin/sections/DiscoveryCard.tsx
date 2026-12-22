@@ -197,7 +197,7 @@ export default function DiscoveryCard({ batch, compact, onChanged }: { batch: Ba
             href={batch.github.runUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]"
+            className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[#0b6fc0] hover:underline dark:text-brand-gold"
           >
             GitHub Actions run <ExternalLink aria-hidden="true" className="h-3 w-3" />
           </a>

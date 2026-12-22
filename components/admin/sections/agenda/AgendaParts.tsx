@@ -16,7 +16,7 @@ export const SOURCE_STYLE: Record<Source, { label: string; icon: ComponentType<{
   milestone: { label: 'Milestone', icon: Flag, chip: 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-400/10', bar: 'bg-violet-500' },
   project: { label: 'Project target', icon: FolderKanban, chip: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-400/10', bar: 'bg-teal-500' },
   proposal: { label: 'Proposal expiry', icon: FileText, chip: 'text-amber-800 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', bar: 'bg-amber-500' },
-  event: { label: 'Event', icon: CalendarDays, chip: 'text-[#0b6fc0] bg-[var(--brand-blue)]/10 dark:text-[var(--brand-gold)] dark:bg-[var(--brand-gold)]/12', bar: 'bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]' },
+  event: { label: 'Event', icon: CalendarDays, chip: 'text-[#0b6fc0] bg-brand-blue/10 dark:text-brand-gold dark:bg-brand-gold/12', bar: 'bg-brand-blue dark:bg-brand-gold' },
   inbox: { label: 'Inquiry', icon: Inbox, chip: 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', bar: 'bg-sky-500' },
   health: { label: 'Site health', icon: Activity, chip: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-400/10', bar: 'bg-red-500' }
 }

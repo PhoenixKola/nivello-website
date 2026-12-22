@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
     'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/20 dark:hover:bg-white/[0.08]',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.07] dark:hover:text-white',
   subtle:
-    'bg-[var(--brand-blue)]/10 text-[#0b6fc0] hover:bg-[var(--brand-blue)]/15 dark:bg-[var(--brand-gold)]/12 dark:text-[var(--brand-gold)] dark:hover:bg-[var(--brand-gold)]/20',
+    'bg-brand-blue/10 text-[#0b6fc0] hover:bg-brand-blue/15 dark:bg-brand-gold/12 dark:text-brand-gold dark:hover:bg-brand-gold/20',
   danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/50 dark:bg-red-500 dark:hover:bg-red-600'
 }
 

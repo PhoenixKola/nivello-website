@@ -1,12 +1,13 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Image from 'next/image'
+import { Pause, Play } from 'lucide-react'
 import Link from 'next/link'
 import { getProjectPath, getProjects } from '@/lib/projects'
 import type { Locale } from '@/lib/site'
 
 type LogoAsset = { src: string; width: number; height: number; size: number }
 
-// Same files and contrast handling as ClientLogoMarquee; `size` is the rendered height in px, tuned so marks read at equal weight.
+// `size` is the rendered height in px, tuned so marks read at equal weight.
 // `dark` swaps in a version drawn for dark backgrounds; `contrast` inverts a one-colour logo in the theme where it would vanish.
 const LOGOS: Record<string, LogoAsset & { contrast?: 'dark-logo' | 'light-logo'; dark?: LogoAsset }> = {
   progreen: { src: '/client-logos/progreen.webp', width: 400, height: 151, size: 40 },
@@ -23,7 +24,11 @@ const LOGOS: Record<string, LogoAsset & { contrast?: 'dark-logo' | 'light-logo';
   'your-assist-in-italy': { src: '/client-logos/your-assist-in-italy.svg', width: 130, height: 49, size: 46 }
 }
 
-export default function HeroLogos({ locale, label, viewLabel }: { locale: Locale; label: string; viewLabel: string }) {
+type Props = { locale: Locale; label: string; viewLabel: string; pauseLabel: string; playLabel: string }
+
+export default function HeroLogos({ locale, label, viewLabel, pauseLabel, playLabel }: Props) {
+  // Moving content that runs for more than five seconds needs a way to stop it (WCAG 2.2.2).
+  const [paused, setPaused] = useState(false)
   const projects = getProjects(locale)
     .filter(project => LOGOS[project.slug])
     .sort((a, b) => Number(b.slug === 'progreen') - Number(a.slug === 'progreen'))
@@ -68,8 +73,13 @@ export default function HeroLogos({ locale, label, viewLabel }: { locale: Locale
   )
 
   return (
-    <div className="rs-trust">
-      <p className="rs-trust-label">{label}</p>
+    <div className="rs-trust" data-paused={paused || undefined}>
+      <div className="rs-trust-head">
+        <p className="rs-trust-label">{label}</p>
+        <button type="button" className="rs-trust-toggle" aria-pressed={paused} aria-label={paused ? playLabel : pauseLabel} onClick={() => setPaused(value => !value)}>
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        </button>
+      </div>
       <div className="rs-trust-viewport">
         <div className="rs-trust-track">
           {row(false)}

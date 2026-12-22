@@ -250,7 +250,7 @@ function LeadDetailView({ id, onClose }: { id: string; onClose: () => void }) {
 
   return (
     <>
-      <header className="border-b border-slate-200/70 bg-white px-5 py-4 dark:border-white/[0.07] dark:bg-[#0b0e15] sm:px-6">
+      <header className="border-b border-slate-200/70 bg-white px-5 py-4 dark:border-white/[0.07] dark:bg-admin-surface sm:px-6">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg font-semibold tracking-tight text-slate-900 dark:text-white">{lead.companyName}</h2>
@@ -446,7 +446,7 @@ function LeadDetailView({ id, onClose }: { id: string; onClose: () => void }) {
                 <span className="text-sm text-slate-400">/ 100</span>
               </p>
               <div className="mt-2 h-1.5 rounded-full bg-slate-100 dark:bg-white/[0.07]">
-                <div className="h-full rounded-full bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]" style={{ width: `${score.score}%` }} />
+                <div className="h-full rounded-full bg-brand-blue dark:bg-brand-gold" style={{ width: `${score.score}%` }} />
               </div>
               <ul className="mt-3 space-y-1 text-sm" aria-label="Score reasons">
                 {score.reasons.map(reason => (
@@ -516,7 +516,7 @@ function LeadDetailView({ id, onClose }: { id: string; onClose: () => void }) {
                           navigate('leads', { batch: detail.batch!.id })
                           onClose()
                         }}
-                        className={cx('cursor-pointer rounded text-left text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]', focusRing)}
+                        className={cx('cursor-pointer rounded text-left text-[#0b6fc0] hover:underline dark:text-brand-gold', focusRing)}
                       >
                         {detail.batch.label}
                       </button>
@@ -608,7 +608,7 @@ function RelatedRecords({ detail, go }: { detail: LeadDetail; go: (section: 'inb
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const { inbox, projects, proposals } = detail.related
-  const link = 'cursor-pointer rounded text-left text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]'
+  const link = 'cursor-pointer rounded text-left text-[#0b6fc0] hover:underline dark:text-brand-gold'
   const createProject = async () => {
     setBusy(true)
     try {

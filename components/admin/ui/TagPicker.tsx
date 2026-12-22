@@ -112,7 +112,7 @@ export default function TagPicker({ tags, value, onChange, onCreate, label = 'Ta
               >
                 <TagSwatch color={tag.color} />
                 <span className="flex-1 truncate">{tag.name}</span>
-                {isSelected && <Check aria-hidden="true" className="h-4 w-4 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />}
+                {isSelected && <Check aria-hidden="true" className="h-4 w-4 text-brand-blue dark:text-brand-gold" />}
               </div>
             )
           })}

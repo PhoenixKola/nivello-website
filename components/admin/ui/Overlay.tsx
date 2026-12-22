@@ -141,10 +141,11 @@ export function ConfirmDialog({
       description={description}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
+          {/* Destructive actions start on Cancel, so a stray Enter never deletes. */}
+          <Button variant="ghost" onClick={onClose} disabled={busy} data-autofocus={danger ? true : undefined}>
             Cancel
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={confirm} loading={busy} disabled={confirmDisabled} data-autofocus>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={confirm} loading={busy} disabled={confirmDisabled} data-autofocus={danger ? undefined : true}>
             {confirmLabel}
           </Button>
         </>
@@ -168,7 +169,7 @@ export function Drawer({ open, onClose, label, children }: { open: boolean; onCl
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="admin-slide-in absolute inset-y-0 right-0 flex w-full max-w-[min(100vw,54rem)] flex-col border-l border-slate-200 bg-[#f7f6f2] shadow-2xl outline-none dark:border-white/10 dark:bg-[#07090e]"
+        className="admin-slide-in absolute inset-y-0 right-0 flex w-full max-w-[min(100vw,54rem)] flex-col border-l border-slate-200 bg-admin-canvas shadow-2xl outline-none dark:border-white/10 dark:bg-admin-ink"
       >
         {children}
       </div>

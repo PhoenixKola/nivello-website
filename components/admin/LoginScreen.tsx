@@ -60,7 +60,7 @@ export default function LoginScreen({
           <Image src="/nivello-logo-text-light.svg" alt="Nivello" width={160} height={46} priority className="h-auto w-[132px] dark:hidden" />
           <Image src="/nivello-logo-text.svg" alt="Nivello" width={160} height={46} priority className="hidden h-auto w-[132px] dark:block" />
           <div className="mt-7 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--brand-blue)]/10 text-[var(--brand-blue)] dark:bg-[var(--brand-gold)]/15 dark:text-[var(--brand-gold)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-blue/10 text-brand-blue dark:bg-brand-gold/15 dark:text-brand-gold">
               {step === 'access' ? <Lock aria-hidden="true" className="h-3.5 w-3.5" /> : <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />}
             </span>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{step === 'access' ? 'Internal workspace' : 'Security check'}</p>

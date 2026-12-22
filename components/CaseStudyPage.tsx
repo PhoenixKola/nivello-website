@@ -10,7 +10,8 @@ import ProjectTypeBadges from '@/components/ProjectTypeBadges'
 import { track } from '@/lib/analytics'
 import type { Locale } from '@/lib/site'
 import { getRoutePath } from '@/lib/site'
-import { getProject, getProjectPath, getProjects, getProjectImageAlt } from '@/lib/projects'
+import { getProject, getProjectDomain, getProjectPath, getProjects, getProjectImageAlt } from '@/lib/projects'
+import { buttonClass } from '@/components/ui'
 
 const copy = {
   en: {
@@ -20,7 +21,6 @@ const copy = {
     shipped: 'What we shipped',
     productsEyebrow: 'One business, two connected products',
     productsTitle: 'The public experience and the private workspace.',
-    productsIntro: 'ProGreen needed more than a new front door. We designed the customer journey and the operational tool as two parts of the same system.',
     websiteLabel: 'Website / landing page',
     websiteTitle: 'A clear public face',
     appLabel: 'Private web app',
@@ -40,7 +40,6 @@ const copy = {
     shipped: 'Cosa abbiamo realizzato',
     productsEyebrow: 'Un business, due prodotti connessi',
     productsTitle: 'L’esperienza pubblica e lo spazio di lavoro privato.',
-    productsIntro: 'ProGreen aveva bisogno di più di una nuova vetrina. Abbiamo progettato il percorso cliente e lo strumento operativo come due parti dello stesso sistema.',
     websiteLabel: 'Sito / landing page',
     websiteTitle: 'Un volto pubblico chiaro',
     appLabel: 'App web privata',
@@ -62,14 +61,6 @@ const productAppMediaClass = `${productMediaClass} bg-white`
 const productImageClass = 'object-contain object-top transition-transform duration-700 group-hover:scale-[1.015]'
 const productBodyClass = 'flex flex-1 flex-col p-6 sm:p-7'
 
-function getDomain(href: string) {
-  try {
-    return new URL(href).hostname.replace(/^www\./, '')
-  } catch {
-    return href
-  }
-}
-
 export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; locale?: Locale }) {
   const project = getProject(slug, locale)
   const reducedMotion = useReducedMotion()
@@ -80,7 +71,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
 
   const t = copy[locale]
   const color = project.color
-  const domain = getDomain(project.href)
+  const domain = getProjectDomain(project.href)
 
   const siblings = getProjects(locale)
   const currentIndex = siblings.findIndex(item => item.slug === project.slug)
@@ -104,10 +95,10 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
   })
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 outline-none bg-stone-50 dark:bg-slate-950/95" style={{ ['--pc' as string]: color }}>
+    <main id="main-content" tabIndex={-1} className="flex-1 outline-none bg-canvas" style={{ ['--pc' as string]: color }}>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:px-8 lg:pb-24 lg:pt-14">
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
@@ -126,7 +117,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{project.category}</p>
             </div>
 
-            <h1 className="mt-3.5 font-display text-[2.9rem] font-bold leading-[0.98] tracking-tight text-slate-900 sm:text-6xl lg:text-[4rem] dark:text-white">
+            <h1 className="mt-3.5 font-display text-[2.9rem] font-medium leading-[0.98] tracking-tight text-slate-900 sm:text-6xl lg:text-[4rem] dark:text-white">
               {project.title}
             </h1>
             <div className="mt-5 h-1 w-14 rounded-full" style={{ backgroundColor: color }} />
@@ -151,14 +142,14 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                 href={project.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(15,23,42,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-10px_rgba(15,23,42,0.55)] dark:bg-white dark:text-slate-950"
+                className={buttonClass()}
               >
                 {t.liveSite}
                 <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <Link
                 href={getRoutePath('work', locale)}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3.5 text-sm font-medium text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-white/12 dark:text-slate-300 dark:hover:border-white/30 dark:hover:text-white"
+                className={buttonClass('secondary')}
               >
                 {t.allWork}
               </Link>
@@ -228,9 +219,9 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
         <section id="connected-products">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <motion.div {...rise()} className="mb-10 max-w-3xl">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{t.productsEyebrow}</p>
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{t.productsTitle}</h2>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-500 dark:text-slate-300/80">{t.productsIntro}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">{t.productsEyebrow}</p>
+              <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl dark:text-white">{t.productsTitle}</h2>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-500 dark:text-slate-300/80">{project.app.intro}</p>
             </motion.div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -239,11 +230,11 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                   <Image src={project.shot} alt={getProjectImageAlt(project.title, 'website', locale)} fill sizes="(max-width: 1024px) 100vw, 50vw" className={productImageClass} />
                 </div>
                 <div className={productBodyClass}>
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-blue dark:text-brand-gold">
                     <Globe2 className="h-3.5 w-3.5" />
                     {t.websiteLabel}
                   </div>
-                  <h3 className="mt-3 font-display text-2xl font-semibold text-slate-900 dark:text-white">{t.websiteTitle}</h3>
+                  <h3 className="mt-3 font-display text-2xl font-medium text-slate-900 dark:text-white">{t.websiteTitle}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">{project.websiteSummary || project.body}</p>
                 </div>
               </motion.article>
@@ -253,11 +244,11 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                   <Image src={project.appShot || '/work-progreen-app-redacted.webp'} alt={getProjectImageAlt(project.title, 'app', locale)} fill sizes="(max-width: 1024px) 100vw, 50vw" className={productImageClass} />
                 </div>
                 <div className={productBodyClass}>
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-blue dark:text-brand-gold">
                     <LayoutDashboard className="h-3.5 w-3.5" />
                     {t.appLabel}
                   </div>
-                  <h3 className="mt-3 font-display text-2xl font-semibold text-slate-900 dark:text-white">{project.app.title}</h3>
+                  <h3 className="mt-3 font-display text-2xl font-medium text-slate-900 dark:text-white">{project.app.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">{project.app.description}</p>
                 </div>
               </motion.article>
@@ -270,10 +261,10 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
       <section>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <motion.div {...rise()} className="mb-10 max-w-2xl">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">
               {t.storyEyebrow}
             </p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{t.storyTitle}</h2>
+            <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl dark:text-white">{t.storyTitle}</h2>
           </motion.div>
 
           <div className="grid gap-5 md:grid-cols-3">
@@ -281,11 +272,11 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
               <motion.article
                 key={item.title}
                 {...rise(i * 0.09)}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--pc)] hover:shadow-[0_22px_60px_-24px_rgba(15,23,42,0.3)] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
+                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--pc)] hover:shadow-[0_22px_60px_-24px_rgba(15,23,42,0.3)] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute -right-4 -top-6 font-display text-[5.5rem] font-bold leading-none text-slate-900/[0.05] transition-colors duration-300 dark:text-white/[0.06]"
+                  className="pointer-events-none absolute -right-4 -top-6 font-display text-[5.5rem] font-medium leading-none text-slate-900/[0.05] transition-colors duration-300 dark:text-white/[0.06]"
                 >
                   {`0${i + 1}`}
                 </span>
@@ -295,7 +286,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                 >
                   <item.Icon className="h-5 w-5" style={{ color }} />
                 </span>
-                <h3 className="relative mt-5 font-display text-xl font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+                <h3 className="relative mt-5 font-display text-xl font-medium text-slate-900 dark:text-white">{item.title}</h3>
                 <p className="relative mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-300/85">{item.body}</p>
               </motion.article>
             ))}
@@ -305,7 +296,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
             <Link
               href={getRoutePath('contact', locale)}
               data-track-cta="case_study_contact"
-              className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-[var(--brand-blue)] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--brand-blue)]/40 hover:shadow dark:border-white/10 dark:bg-white/[0.03] dark:text-[var(--brand-gold)] dark:hover:border-[var(--brand-gold)]/40"
+              className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-brand-blue shadow-sm transition hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow dark:border-white/10 dark:bg-white/[0.03] dark:text-brand-gold dark:hover:border-brand-gold/40"
             >
               {t.similar}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -321,7 +312,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
             <motion.div {...rise()}>
               <Link
                 href={getProjectPath(nextProject.slug, locale)}
-                className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--npc)] hover:shadow-[0_24px_70px_-28px_rgba(15,23,42,0.35)] md:grid-cols-[0.9fr_1.1fr] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
+                className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--npc)] hover:shadow-[0_24px_70px_-28px_rgba(15,23,42,0.35)] md:grid-cols-[0.9fr_1.1fr] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
                 style={{ ['--npc' as string]: nextProject.color }}
               >
                 <div className="flex flex-col justify-center gap-3 p-7 lg:p-9">
@@ -329,7 +320,7 @@ export default function CaseStudyPage({ slug, locale = 'en' }: { slug: string; l
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: nextProject.color }} />
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{t.nextEyebrow}</p>
                   </div>
-                  <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+                  <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                     {nextProject.title}
                   </h2>
                   <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-300/85">{nextProject.body}</p>

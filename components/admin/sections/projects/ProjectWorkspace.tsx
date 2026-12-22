@@ -204,7 +204,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
 
       <div className={cx(inset, 'mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3')}>
         <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-blue)]/12 text-[#0b6fc0] dark:bg-[var(--brand-gold)]/15 dark:text-[var(--brand-gold)]" aria-hidden="true">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-blue/12 text-[#0b6fc0] dark:bg-brand-gold/15 dark:text-brand-gold" aria-hidden="true">
             <ArrowRight className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -214,7 +214,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
             ) : (
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Nothing planned.{' '}
-                <button type="button" onClick={editDetails} className={cx('cursor-pointer rounded font-medium text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]', focusRing)}>
+                <button type="button" onClick={editDetails} className={cx('cursor-pointer rounded font-medium text-[#0b6fc0] hover:underline dark:text-brand-gold', focusRing)}>
                   Set the next action
                 </button>
               </p>
@@ -245,7 +245,7 @@ export default function ProjectWorkspace({ id, tab: requestedTab, onChanged }: {
           },
           { label: 'Tasks', value: progress.hasTasks ? `${progress.completedTasks}/${progress.taskCount}` : '—', hint: progress.overdueTasks ? `${progress.overdueTasks} overdue` : 'Done / total', tone: progress.overdueTasks ? 'text-orange-600 dark:text-orange-300' : undefined }
         ].map(item => (
-          <div key={item.label} className="min-w-0 bg-white px-4 py-3 dark:bg-[#0b0e15]">
+          <div key={item.label} className="min-w-0 bg-white px-4 py-3 dark:bg-admin-surface">
             <dt className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
               {item.icon && <CalendarClock aria-hidden="true" className="h-3.5 w-3.5" />}
               {item.label}
@@ -401,7 +401,7 @@ function Overview({ data, goTab, openLead, navigate }: { data: ProjectDetail; go
             <ul className="space-y-1 px-4 py-3">
               {p.links.map(link => (
                 <li key={link.url}>
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" className={cx('text-sm text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]', focusRing)}>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" className={cx('text-sm text-[#0b6fc0] hover:underline dark:text-brand-gold', focusRing)}>
                     {link.label}
                   </a>
                 </li>

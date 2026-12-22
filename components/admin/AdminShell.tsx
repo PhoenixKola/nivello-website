@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState, type ComponentType } from 'react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { ChevronDown, LogOut, Menu as MenuIcon, UserRound, X } from 'lucide-react'
+import { ChevronDown, Loader2, LogOut, Menu as MenuIcon, UserRound, X } from 'lucide-react'
 import type { AdminSection } from '@/lib/admin/hooks'
 import { useAdmin } from './AdminContext'
 import AdminThemeToggle from './AdminThemeToggle'
@@ -11,42 +12,39 @@ import NotificationBell from './NotificationBell'
 import { AREA_GROUPS, areaFor, LEADFORGE_TABS, SECTION_TITLES, type AreaId } from './navigation'
 import LeadDrawer from './sections/LeadDrawer'
 import Dashboard from './sections/Dashboard'
-import FindLeads from './sections/FindLeads'
-import LeadsPage from './sections/LeadsPage'
-import FollowUps from './sections/FollowUps'
-import DuplicateReview from './sections/DuplicateReview'
-import DiscoveryHistory from './sections/DiscoveryHistory'
-import Analytics from './sections/Analytics'
-import Calendar from './sections/Calendar'
-import LeadInsights from './sections/LeadInsights'
-import SettingsPage from './sections/Settings'
-import SiteHealth from './sections/SiteHealth'
-import Inbox from './sections/Inbox'
-import Projects from './sections/Projects'
-import Proposals from './sections/Proposals'
-import Clients from './sections/clients/Clients'
 import { IconButton } from './ui/Button'
 import LocalNav from './ui/LocalNav'
 import { Menu } from './ui/Listbox'
 import { canvas, cx, focusRing } from './ui/styles'
 import UserAvatar from './ui/UserAvatar'
 
+function SectionLoading() {
+  return (
+    <div role="status" aria-label="Loading" className="flex min-h-[40vh] items-center justify-center">
+      <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-slate-400" />
+    </div>
+  )
+}
+
+// The Overview is the landing screen and ships with the shell; every other section loads when first opened.
+const LeadsPage = dynamic(() => import('./sections/LeadsPage'), { loading: SectionLoading })
+
 /** Screens that exist; sidebar areas without a screen are not shown. */
 const VIEWS: Partial<Record<AdminSection, ComponentType>> = {
   dashboard: Dashboard,
-  find: FindLeads,
-  followups: FollowUps,
-  duplicates: DuplicateReview,
-  history: DiscoveryHistory,
-  insights: LeadInsights,
-  analytics: Analytics,
-  health: SiteHealth,
-  inbox: Inbox,
-  calendar: Calendar,
-  projects: Projects,
-  proposals: Proposals,
-  clients: Clients,
-  settings: SettingsPage
+  find: dynamic(() => import('./sections/FindLeads'), { loading: SectionLoading }),
+  followups: dynamic(() => import('./sections/FollowUps'), { loading: SectionLoading }),
+  duplicates: dynamic(() => import('./sections/DuplicateReview'), { loading: SectionLoading }),
+  history: dynamic(() => import('./sections/DiscoveryHistory'), { loading: SectionLoading }),
+  insights: dynamic(() => import('./sections/LeadInsights'), { loading: SectionLoading }),
+  analytics: dynamic(() => import('./sections/Analytics'), { loading: SectionLoading }),
+  health: dynamic(() => import('./sections/SiteHealth'), { loading: SectionLoading }),
+  inbox: dynamic(() => import('./sections/Inbox'), { loading: SectionLoading }),
+  calendar: dynamic(() => import('./sections/Calendar'), { loading: SectionLoading }),
+  projects: dynamic(() => import('./sections/Projects'), { loading: SectionLoading }),
+  proposals: dynamic(() => import('./sections/Proposals'), { loading: SectionLoading }),
+  clients: dynamic(() => import('./sections/clients/Clients'), { loading: SectionLoading }),
+  settings: dynamic(() => import('./sections/Settings'), { loading: SectionLoading })
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
@@ -87,7 +85,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                         focusRing
                       )}
                     >
-                      <area.icon className={cx('h-4 w-4 shrink-0', active ? 'text-[var(--brand-blue)] dark:text-[var(--brand-gold)]' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300')} />
+                      <area.icon className={cx('h-4 w-4 shrink-0', active ? 'text-brand-blue dark:text-brand-gold' : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300')} />
                       <span className="flex-1 truncate">{area.label}</span>
                       {count !== null && (
                         <span className="min-w-[1.25rem] rounded-full bg-slate-900/[0.07] px-1.5 text-center text-[10.5px] font-semibold tabular-nums text-slate-600 dark:bg-white/[0.1] dark:text-slate-300">{count}</span>
@@ -272,7 +270,7 @@ export default function AdminShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-[52px] items-center gap-2 border-b border-slate-200/70 bg-[#f7f6f2]/85 px-3 backdrop-blur-md sm:px-6 lg:px-10 dark:border-white/[0.06] dark:bg-[#05070b]/85">
+        <header className="sticky top-0 z-40 flex h-[52px] items-center gap-2 border-b border-slate-200/70 bg-admin-canvas/85 px-3 backdrop-blur-md sm:px-6 lg:px-10 dark:border-white/[0.06] dark:bg-admin-ink/85">
           <IconButton label="Open navigation" className="lg:hidden" onClick={() => setMobileOpen(true)}>
             <MenuIcon className="h-5 w-5" />
           </IconButton>

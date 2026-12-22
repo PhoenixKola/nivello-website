@@ -8,7 +8,7 @@ type Tone = 'slate' | 'blue' | 'gold' | 'green' | 'red' | 'purple' | 'teal' | 'p
 const tones: Record<Tone, string> = {
   slate: 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10',
   blue: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25',
-  gold: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-[var(--brand-gold)]/12 dark:text-[var(--brand-gold)] dark:ring-[var(--brand-gold)]/30',
+  gold: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-brand-gold/12 dark:text-brand-gold dark:ring-brand-gold/30',
   amber: 'bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-400/10 dark:text-orange-300 dark:ring-orange-400/25',
   green: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25',
   red: 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/25',
@@ -21,7 +21,7 @@ const tones: Record<Tone, string> = {
 const dots: Record<Tone, string> = {
   slate: 'bg-slate-400',
   blue: 'bg-sky-500',
-  gold: 'bg-amber-500 dark:bg-[var(--brand-gold)]',
+  gold: 'bg-amber-500 dark:bg-brand-gold',
   amber: 'bg-orange-500',
   green: 'bg-emerald-500',
   red: 'bg-red-500',

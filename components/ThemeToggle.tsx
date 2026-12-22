@@ -2,6 +2,7 @@
 
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import type { Locale } from '@/lib/site'
 
 const labels: Record<Locale, { toLight: string; toDark: string }> = {
@@ -9,55 +10,31 @@ const labels: Record<Locale, { toLight: string; toDark: string }> = {
   it: { toLight: 'Passa al tema chiaro', toDark: 'Passa al tema scuro' }
 }
 
+const shape = 'flex h-10 w-10 items-center justify-center rounded-full border md:h-9 md:w-9'
+
 export default function ThemeToggle({ locale = 'en' }: { locale?: Locale }) {
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
+  // The theme is only known on the client; a placeholder of the same size avoids a hydration mismatch and layout shift.
   useEffect(() => {
     const frame = requestAnimationFrame(() => setMounted(true))
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  if (!mounted) {
-    return (
-      <div className="h-8 w-8 rounded-full border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800" />
-    )
-  }
+  if (!mounted) return <div className={`${shape} border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800`} />
 
-  const isDark = theme === 'dark'
+  const isDark = resolvedTheme === 'dark'
+  const Icon = isDark ? Moon : Sun
 
   return (
     <button
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? labels[locale].toLight : labels[locale].toDark}
-      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+      className={`${shape} cursor-pointer border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200`}
     >
-      {isDark ? (
-        /* Moon → switch to light */
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className="h-4 w-4"
-        >
-          <path
-            fillRule="evenodd"
-            d="M7.455 2.004a.75.75 0 01.26.77 7 7 0 009.958 7.967.75.75 0 011.067.853A8.5 8.5 0 116.647 1.921a.75.75 0 01.808.083z"
-            clipRule="evenodd"
-          />
-        </svg>
-      ) : (
-        /* Sun → switch to dark */
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className="h-4 w-4"
-        >
-          <path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.06l1.06-1.06zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.06 1.06l1.06 1.06zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.06a.75.75 0 10-1.061 1.06l1.06 1.06z" />
-        </svg>
-      )}
+      <Icon aria-hidden="true" className="h-4 w-4" />
     </button>
   )
 }

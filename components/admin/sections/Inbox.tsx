@@ -321,11 +321,11 @@ function Row({ item, now, active, onOpen }: { item: InboxSummary; now: number; a
         aria-current={active ? 'true' : undefined}
         className={cx(
           'relative flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]',
-          active && 'bg-slate-50 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[var(--brand-blue)] dark:bg-white/[0.05] dark:before:bg-[var(--brand-gold)]',
+          active && 'bg-slate-50 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-brand-blue dark:bg-white/[0.05] dark:before:bg-brand-gold',
           focusRing
         )}
       >
-        <span aria-hidden="true" className={cx('mt-[7px] h-2 w-2 shrink-0 rounded-full', item.status === 'new' ? 'bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]' : 'bg-transparent')} />
+        <span aria-hidden="true" className={cx('mt-[7px] h-2 w-2 shrink-0 rounded-full', item.status === 'new' ? 'bg-brand-blue dark:bg-brand-gold' : 'bg-transparent')} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-3">
             <span className={cx('truncate text-sm text-slate-900 dark:text-white', item.status === 'new' ? 'font-semibold' : 'font-medium')}>{item.name}</span>

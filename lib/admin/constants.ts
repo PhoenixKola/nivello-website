@@ -67,7 +67,6 @@ export const BATCH_STATUS_LABEL: Record<BatchStatus, string> = {
   exhausted: 'Exhausted',
   error: 'Needs attention'
 }
-export const OPEN_BATCH_STATUSES: BatchStatus[] = ['queued', 'dispatching', 'starting', 'working', 'retrying']
 
 export const TAG_COLORS: TagColor[] = ['blue', 'gold', 'purple', 'green', 'red', 'teal', 'pink', 'slate']
 
@@ -134,7 +133,6 @@ export const PROJECT_STAGES: { value: ProjectStage; label: string; dot: string }
   { value: 'archived', label: 'Archived', dot: 'bg-slate-300' }
 ]
 export const STAGE_LABEL = Object.fromEntries(PROJECT_STAGES.map(s => [s.value, s.label])) as Record<ProjectStage, string>
-export const OPEN_STAGES: ProjectStage[] = ['lead', 'discovery', 'proposal', 'approved', 'design', 'development', 'qa']
 
 /** Visual pipeline groups used by Projects and the Overview; every project keeps its exact stage. */
 export const WORKFLOW_GROUPS: { id: string; label: string; stages: ProjectStage[] }[] = [
@@ -171,7 +169,6 @@ export const AGENDA_SOURCES: { value: AgendaSource; label: string; short: string
   { value: 'proposal', label: 'Proposals', short: 'Proposal expires' },
   { value: 'event', label: 'Manual', short: 'Event' }
 ]
-export const AGENDA_SOURCE_META = Object.fromEntries(AGENDA_SOURCES.map(s => [s.value, s])) as Record<AgendaSource, (typeof AGENDA_SOURCES)[number]>
 
 export const CALENDAR_EVENT_CATEGORIES: { value: CalendarEventCategory; label: string }[] = [
   { value: '', label: 'No category' },

@@ -93,7 +93,7 @@ export default function LeadFiltersBar({ filters, onChange, facets, tags, batchL
         <MultiSelect label="Priority" values={filters.priority} onChange={v => set('priority', v)} options={PRIORITIES} placeholder="Any priority" />
         <Button ref={moreRef} variant="secondary" icon={<SlidersHorizontal className="h-4 w-4" />} onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen} aria-haspopup="dialog" className="sm:col-span-2 lg:col-span-1">
           More filters
-          {extraCount > 0 && <span className="rounded-full bg-[var(--brand-blue)]/12 px-1.5 text-[10px] font-semibold text-[#0b6fc0] dark:bg-[var(--brand-gold)]/15 dark:text-[var(--brand-gold)]">{extraCount}</span>}
+          {extraCount > 0 && <span className="rounded-full bg-brand-blue/12 px-1.5 text-[10px] font-semibold text-[#0b6fc0] dark:bg-brand-gold/15 dark:text-brand-gold">{extraCount}</span>}
         </Button>
       </div>
 
@@ -167,7 +167,7 @@ export default function LeadFiltersBar({ filters, onChange, facets, tags, batchL
               className={cx(
                 'inline-flex h-7 max-w-full items-center gap-1 rounded-full pl-2.5 pr-1 text-xs font-medium',
                 chip.key === 'batch'
-                  ? 'bg-[var(--brand-blue)]/10 text-[#0b6fc0] ring-1 ring-inset ring-[var(--brand-blue)]/25 dark:bg-[var(--brand-gold)]/12 dark:text-[var(--brand-gold)] dark:ring-[var(--brand-gold)]/30'
+                  ? 'bg-brand-blue/10 text-[#0b6fc0] ring-1 ring-inset ring-brand-blue/25 dark:bg-brand-gold/12 dark:text-brand-gold dark:ring-brand-gold/30'
                   : 'bg-slate-900/[0.05] text-slate-700 dark:bg-white/[0.07] dark:text-slate-200'
               )}
             >

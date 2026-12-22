@@ -2,7 +2,7 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
-import { cx, fieldBase, focusRing } from './styles'
+import { cx, focusRing } from './styles'
 
 export function Switch({ checked, onChange, label, description, disabled }: { checked: boolean; onChange: (checked: boolean) => void; label: ReactNode; description?: ReactNode; disabled?: boolean }) {
   const id = useId()
@@ -28,7 +28,7 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed',
-          checked ? 'bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]' : 'bg-slate-200 dark:bg-white/15',
+          checked ? 'bg-brand-blue dark:bg-brand-gold' : 'bg-slate-200 dark:bg-white/15',
           focusRing
         )}
       >
@@ -63,7 +63,7 @@ export function NumberStepper({ value, onChange, min, max, step = 1, label, id }
     focusRing
   )
   return (
-    <div className="flex h-9 overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-[var(--brand-blue)] focus-within:ring-2 focus-within:ring-[var(--brand-blue)]/20 dark:border-white/10 dark:bg-slate-950/60 dark:focus-within:border-[var(--brand-gold)] dark:focus-within:ring-[var(--brand-gold)]/20">
+    <div className="flex h-9 overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20 dark:border-white/10 dark:bg-slate-950/60 dark:focus-within:border-brand-gold dark:focus-within:ring-brand-gold/20">
       <button type="button" className={buttonCls} aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(clamp(value - step))}>
         <Minus className="h-4 w-4" />
       </button>
@@ -112,7 +112,7 @@ export function Pagination({ page, pages, onPage, label = 'Pagination', compact 
 export function Progress({ value, max, active, tone = 'brand', label }: { value: number; max: number; active?: boolean; tone?: 'brand' | 'green' | 'amber' | 'slate' | 'red'; label: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
   const fill = {
-    brand: 'bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]',
+    brand: 'bg-brand-blue dark:bg-brand-gold',
     green: 'bg-emerald-500',
     amber: 'bg-orange-400',
     slate: 'bg-slate-400 dark:bg-slate-500',
@@ -180,24 +180,6 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
       })}
     </div>
   )
-}
-
-export function Tooltip({ content, children }: { content: string; children: ReactNode }) {
-  return (
-    <span className="group/tip relative inline-flex">
-      {children}
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden w-max max-w-[16rem] -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-xs leading-snug text-white shadow-lg group-focus-within/tip:block group-hover/tip:block dark:bg-slate-700"
-      >
-        {content}
-      </span>
-    </span>
-  )
-}
-
-export function inputClass(extra?: string) {
-  return cx(fieldBase, 'h-9', extra)
 }
 
 /** Renders long lists in pages of `step` so hundreds of records never land in the DOM at once. */

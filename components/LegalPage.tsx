@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Cookie, FileText, Mail, Scale, ScrollText, ShieldCheck } from 'lucide-react'
 import { getRoutePath, type Locale } from '@/lib/site'
+import '@/app/legal.css'
 
 type LegalKind = 'privacy' | 'cookies' | 'disclaimer' | 'imprint' | 'terms'
 
@@ -71,20 +72,20 @@ export default function LegalPage({
   const content = copy[locale]
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 outline-none relative overflow-hidden bg-stone-50 dark:bg-slate-950/95">
+    <main id="main-content" tabIndex={-1} className="flex-1 outline-none relative overflow-hidden bg-canvas">
       <section className="relative">
-        <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 py-1.5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.05]">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-blue)]/10 dark:bg-[var(--brand-gold)]/10">
-              <Scale className="h-3 w-3 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-blue/10 dark:bg-brand-gold/10">
+              <Scale className="h-3 w-3 text-brand-blue dark:text-brand-gold" />
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.eyebrow}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.eyebrow}</span>
           </div>
 
           <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_0.55fr] lg:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{label}</p>
-              <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">{title}</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">{label}</p>
+              <h1 className="mt-3 max-w-3xl font-display text-4xl font-medium leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">{title}</h1>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300/80">{intro}</p>
           </div>
@@ -92,10 +93,10 @@ export default function LegalPage({
       </section>
 
       <section>
-        <div className="mx-auto grid max-w-6xl items-start gap-6 px-5 py-12 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:px-8 lg:py-16">
           <aside className="space-y-5 lg:sticky lg:top-28">
             <nav aria-label={content.center} className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none">
-              <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.center}</p>
+              <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.center}</p>
               {documents.map(document => {
                 const active = document.kind === kind
                 const Icon = document.icon
@@ -110,19 +111,19 @@ export default function LegalPage({
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/[0.05] dark:hover:text-white'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-[var(--brand-gold)]' : 'text-slate-400 group-hover:text-[var(--brand-blue)]'}`} />
+                    <Icon className={`h-4 w-4 ${active ? 'text-brand-gold' : 'text-slate-400 group-hover:text-brand-blue'}`} />
                     {content.labels[document.kind]}
-                    <span className={`ml-auto font-mono text-[9px] ${active ? 'text-slate-400' : 'text-slate-300 dark:text-slate-600'}`}>{documentNumbers[document.kind]}</span>
+                    <span className={`ml-auto font-mono text-[10px] ${active ? 'text-slate-400' : 'text-slate-300 dark:text-slate-600'}`}>{documentNumbers[document.kind]}</span>
                   </Link>
                 )
               })}
             </nav>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none">
-              <Mail className="h-4 w-4 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
-              <p className="mt-3 font-display text-lg font-semibold text-slate-900 dark:text-white">{content.contactTitle}</p>
+              <Mail className="h-4 w-4 text-brand-blue dark:text-brand-gold" />
+              <p className="mt-3 font-display text-lg font-medium text-slate-900 dark:text-white">{content.contactTitle}</p>
               <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{content.contactBody}</p>
-              <a href="mailto:office@nivello.it" className="group mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-[var(--brand-blue)] dark:text-white dark:hover:text-[var(--brand-gold)]">
+              <a href="mailto:office@nivello.it" className="group mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-brand-blue dark:text-white dark:hover:text-brand-gold">
                 {content.contactCta}
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
@@ -136,11 +137,11 @@ export default function LegalPage({
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.document}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.document}</p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{content.labels[kind]}</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:border-sky-400/15 dark:bg-sky-400/[0.07] dark:text-sky-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-sky-700 dark:border-sky-400/15 dark:bg-sky-400/[0.07] dark:text-sky-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
                 {content.current}
               </span>

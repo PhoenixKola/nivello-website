@@ -15,6 +15,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
   RewriteCond %{REQUEST_URI} !^/(admin|admin-api|\.well-known)(/|$)
   RewriteRule ^(.*)$ https://www.nivello.it/$1 [R=301,L]
+
+  # The Italian homepage lives at /, so /it/ is a duplicate; the Italian legal notes moved from /it/impronta/.
+  RewriteRule ^it/?$ / [R=301,L]
+  RewriteRule ^it/impronta/?$ /it/note-legali/ [R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -22,14 +26,16 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
   # Clickjacking protection: legacy header plus the CSP directive modern browsers use.
-  # frame-ancestors is the only CSP directive set, so scripts/styles/fetch are unaffected.
+  # This file also covers the sibling apps in the web root, so only frame-ancestors is set here;
+  # Nivello's own pages carry their full policy in a <meta> tag (lib/csp.ts).
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Content-Security-Policy "frame-ancestors 'self'"
 
-  # HSTS is intentionally not enabled yet: sibling subdomains share this host and HTTPS
-  # coverage for all of them has not been verified. Once it is, enable (without
-  # includeSubDomains unless every subdomain is HTTPS-only):
-  # Header always set Strict-Transport-Security "max-age=31536000"
+  # HSTS for the Nivello hosts only. Sibling subdomains served from this web root never receive it
+  # (their HTTPS coverage is not verified), and includeSubDomains is deliberately not set.
+  <If "%{HTTP_HOST} =~ /^(www\.)?nivello\.it$/i && %{HTTPS} == 'on'">
+    Header always set Strict-Transport-Security "max-age=31536000"
+  </If>
 
   # Hashed Next.js build assets never change under the same URL.
   <If "%{REQUEST_URI} =~ m#^/_next/static/#">
@@ -53,10 +59,6 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </Files>
 </IfModule>
-
-# A full Content-Security-Policy is a staged follow-up: roll it out as
-# Content-Security-Policy-Report-Only first and verify Next inline scripts, Framer Motion
-# inline styles, and the Formspree fetch (https://formspree.io) before enforcing.
 
 # Compress text responses (HTML, CSS, JS, JSON, SVG, XML) when mod_deflate is available.
 <IfModule mod_deflate.c>

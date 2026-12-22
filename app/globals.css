@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./homepage-reality.css";
 
 /* ─── Dark mode: applies when <html class="dark"> (managed by next-themes) ─── */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,10 +7,6 @@
 @theme {
   /* Display serif (Fraunces) for headlines — paired with Inter for body */
   --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-
-  /* Unified near-black canvas so every section matches the hero */
-  --color-ink: #020408;
-  --color-ink-soft: #080b12;
 }
 
 :root {
@@ -19,6 +14,29 @@
   --brand-blue: #159bff;
   --brand-purple: #7c3aed;
   --brand-pink: #e040a8;
+  /* Page background shared by the homepage stage, inner pages, header and footer. */
+  --canvas: #fafaf9;
+}
+
+.dark {
+  --canvas: #020618;
+}
+
+/* inline: utilities reference the variables above, so plain CSS and Tailwind classes stay in step. */
+@theme inline {
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-pink: var(--brand-pink);
+  --color-canvas: var(--canvas);
+}
+
+/* Admin workspace palette: a warm-neutral canvas with ink surfaces in dark mode. */
+@theme {
+  --color-admin-canvas: #f7f6f2;
+  --color-admin-ink: #05070b;
+  --color-admin-surface: #0b0e15;
+  --color-admin-raised: #10141d;
 }
 
 /* ─── Base reset ─────────────────────────────────────────────────────────── */
@@ -58,30 +76,9 @@ body {
   animation-delay: var(--nv-rise-delay, 0s);
 }
 
-@keyframes client-logos-scroll {
-  to { transform: translateX(-50%); }
-}
-
-.client-logo-track {
-  animation: client-logos-scroll 32s linear infinite;
-}
-
-.client-logo-region[data-visible='false'] .client-logo-track {
-  animation-play-state: paused;
-}
-
-.client-logo-marquee {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
-}
-
-.client-logo-marquee:has(a:hover) .client-logo-track,
-.client-logo-marquee:focus-within .client-logo-track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .client-logo-track { animation: none; }
+/* The contact page ends with its own form; the footer's second pitch would compete with it. */
+body:has([data-contact-page]) [data-footer-cta] {
+  display: none;
 }
 
 /* ─── Selection highlight ─────────────────────────────────────────────────── */
@@ -104,138 +101,4 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(100 116 139 / 0.55);
-}
-
-/* Legal documents share a quieter editorial rhythm than marketing pages. */
-.legal-copy > p:first-child {
-  margin-bottom: 2rem;
-  font-size: 1rem;
-  line-height: 1.75;
-  color: rgb(71 85 105);
-}
-
-.dark .legal-copy > p:first-child {
-  color: rgb(203 213 225);
-}
-
-.legal-copy > section {
-  border-top: 1px solid rgb(226 232 240);
-  padding-block: 1.75rem;
-}
-
-.legal-copy > section:first-of-type {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.legal-copy > section:last-child {
-  padding-bottom: 0;
-}
-
-.dark .legal-copy > section {
-  border-color: rgb(255 255 255 / 0.08);
-}
-
-.legal-copy h2 {
-  font-family: var(--font-fraunces), serif;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: rgb(15 23 42);
-}
-
-.dark .legal-copy h2 {
-  color: white;
-}
-
-.legal-copy section > p,
-.legal-copy section > ul {
-  margin-top: 0.75rem;
-}
-
-.legal-copy ul {
-  display: grid;
-  gap: 0.6rem;
-  padding-left: 0;
-  list-style: none;
-}
-
-.legal-copy li {
-  position: relative;
-  padding-left: 1.25rem;
-}
-
-.legal-copy li::before {
-  position: absolute;
-  left: 0;
-  top: 0.65rem;
-  width: 0.35rem;
-  height: 0.35rem;
-  border-radius: 9999px;
-  background: var(--brand-blue);
-  content: '';
-}
-
-.dark .legal-copy li::before {
-  background: var(--brand-gold);
-}
-
-.legal-copy a {
-  font-weight: 600;
-  color: var(--brand-blue);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--brand-blue), transparent 70%);
-  text-underline-offset: 3px;
-}
-
-.dark .legal-copy a {
-  color: var(--brand-gold);
-  text-decoration-color: color-mix(in srgb, var(--brand-gold), transparent 70%);
-}
-
-/* ─── Admin workspace motion (collapses to instant under prefers-reduced-motion) ─── */
-@keyframes admin-fade-in {
-  from { opacity: 0; }
-}
-@keyframes admin-pop-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.985); }
-}
-@keyframes admin-slide-in {
-  from { transform: translateX(24px); opacity: 0.4; }
-}
-@keyframes admin-slide-in-left {
-  from { transform: translateX(-24px); opacity: 0.4; }
-}
-@keyframes admin-sheen {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
-}
-.admin-fade-in { animation: admin-fade-in 0.18s ease-out both; }
-.admin-pop-in { animation: admin-pop-in 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.admin-slide-in { animation: admin-slide-in 0.24s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.admin-slide-in-left { animation: admin-slide-in-left 0.24s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.admin-progress-sheen {
-  overflow: hidden;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
-  animation: admin-sheen 1.6s ease-in-out infinite;
-}
-.admin-grid-bg {
-  background-image:
-    linear-gradient(to right, rgb(100 116 139 / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(100 116 139 / 0.12) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .admin-progress-sheen { animation: none; opacity: 0; }
-}
-
-/* Admin proposals: printing shows only the proposal document; its sheets carry the template margins. */
-@media print {
-  @page { size: A4; margin: 0; }
-  body:has([data-print-root]) { background: #fff !important; }
-  body:has([data-print-root]) * { visibility: hidden; }
-  body:has([data-print-root]) [data-print-root],
-  body:has([data-print-root]) [data-print-root] * { visibility: visible; }
-  body:has([data-print-root]) [data-print-root] { position: absolute; inset: 0 auto auto 0; width: 100%; overflow: visible; }
 }

@@ -215,7 +215,7 @@ function GeneralSettings() {
             <Row label="Latest workflow run">
               {d.latestRun ? (
                 d.latestRun.htmlUrl ? (
-                  <a href={d.latestRun.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0b6fc0] hover:underline dark:text-[var(--brand-gold)]">
+                  <a href={d.latestRun.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0b6fc0] hover:underline dark:text-brand-gold">
                     {d.latestRun.status}
                     {d.latestRun.conclusion ? ` · ${d.latestRun.conclusion}` : ''} <ExternalLink aria-hidden="true" className="h-3 w-3" />
                   </a>

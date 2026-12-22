@@ -34,46 +34,47 @@ export function localeAlternates(paths: Record<Locale, string>, locale: Locale):
   }
 }
 
-type PageSeo = {
+type PageMetadata = {
+  /** Page title without the " | Nivello" suffix. */
   title: string
   description: string
-  route: RouteKey
+  paths: Record<Locale, string>
+  locale: Locale
   ogSlug: string
-  locale?: Locale
+  type?: 'website' | 'article'
+  /** The root layout's title template does not reach a page in the same segment (the Italian home), so home uses an absolute title. */
+  absoluteTitle?: boolean
 }
 
-export function makeMetadata({
-  title,
-  description,
-  route,
-  ogSlug,
-  locale = 'en'
-}: PageSeo): Metadata {
-  const canonical = getRoutePath(route, locale)
-  const localeCode = locale === 'it' ? 'it_IT' : 'en_US'
+export function pageMetadata({ title, description, paths, locale, ogSlug, type = 'website', absoluteTitle }: PageMetadata): Metadata {
   const fullTitle = `${title} | Nivello`
-
+  const image = `/og/${ogSlug}`
   return {
-    // The root layout's title template does not reach a page in the same segment (the Italian home), so home uses an absolute title.
-    title: route === 'home' ? { absolute: fullTitle } : title,
+    title: absoluteTitle ? { absolute: fullTitle } : title,
     description,
-    alternates: localeAlternates({ en: getRoutePath(route, 'en'), it: getRoutePath(route, 'it') }, locale),
+    alternates: localeAlternates(paths, locale),
     openGraph: {
       title: fullTitle,
       description,
-      url: absoluteUrl(canonical),
+      url: absoluteUrl(paths[locale]),
       siteName: 'Nivello',
-      type: 'website',
-      locale: localeCode,
-      images: [{ url: `/og/${ogSlug}`, width: 1200, height: 630, alt: title }]
+      type,
+      locale: locale === 'it' ? 'it_IT' : 'en_US',
+      images: [{ url: image, width: 1200, height: 630, alt: title }]
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: fullTitle,
-      description,
-      images: [`/og/${ogSlug}`]
-    }
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [image] }
   }
+}
+
+function makeMetadata({ title, description, route, ogSlug, locale = 'en' }: { title: string; description: string; route: RouteKey; ogSlug: string; locale?: Locale }): Metadata {
+  return pageMetadata({
+    title,
+    description,
+    paths: { en: getRoutePath(route, 'en'), it: getRoutePath(route, 'it') },
+    locale,
+    ogSlug,
+    absoluteTitle: route === 'home'
+  })
 }
 
 export const pageSeo = {

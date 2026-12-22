@@ -27,8 +27,8 @@ const PRIORITIES: { value: ProjectTaskPriority; label: string }[] = [
   { value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'High' }, { value: 'urgent', label: 'Urgent' }
 ]
 const MILESTONE_DOT: Record<ProjectMilestoneStatus, string> = {
-  not_started: 'border-slate-300 bg-white dark:border-white/25 dark:bg-[#0b0e15]',
-  in_progress: 'border-[var(--brand-blue)] bg-[var(--brand-blue)]/20 dark:border-[var(--brand-gold)] dark:bg-[var(--brand-gold)]/20',
+  not_started: 'border-slate-300 bg-white dark:border-white/25 dark:bg-admin-surface',
+  in_progress: 'border-brand-blue bg-brand-blue/20 dark:border-brand-gold dark:bg-brand-gold/20',
   blocked: 'border-red-500 bg-red-500/20',
   completed: 'border-emerald-500 bg-emerald-500'
 }

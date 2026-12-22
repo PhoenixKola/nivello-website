@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react'
-import { cx, sectionTitle, surface } from './styles'
+import { cx, surface } from './styles'
 
 export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -21,6 +21,3 @@ export function CardHeader({ title, description, actions, className }: { title: 
   )
 }
 
-export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx(sectionTitle, className)}>{children}</p>
-}

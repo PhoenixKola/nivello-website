@@ -18,7 +18,7 @@ export default function LocalNav({ items, label }: { items: LocalNavItem[]; labe
               className={cx(
                 'relative -mb-px inline-flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[13px] font-medium transition-colors',
                 item.active
-                  ? 'border-[var(--brand-blue)] text-slate-900 dark:border-[var(--brand-gold)] dark:text-white'
+                  ? 'border-brand-blue text-slate-900 dark:border-brand-gold dark:text-white'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
                 focusRing
               )}

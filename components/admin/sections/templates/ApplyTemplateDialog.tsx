@@ -133,7 +133,7 @@ export default function ApplyTemplateDialog({ open, projectId, startDate, onClos
                   {preview.alreadyApplied.map(run => `${formatDay(run.appliedAt.slice(0, 10))}${run.actorName ? ` by ${run.actorName}` : ''}`).join(', ')}. Adding it again creates a second copy of every milestone and task.
                 </p>
                 <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-medium">
-                  <input type="checkbox" checked={again} onChange={event => setAgain(event.target.checked)} className="accent-[var(--brand-blue)]" />
+                  <input type="checkbox" checked={again} onChange={event => setAgain(event.target.checked)} className="accent-brand-blue" />
                   Add it again anyway
                 </label>
               </div>

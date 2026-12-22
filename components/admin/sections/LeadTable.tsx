@@ -51,7 +51,7 @@ function Priority({ priority }: { priority: LeadSummary['priority'] }) {
   return <span className="text-xs text-slate-500 dark:text-slate-400">{PRIORITY_LABEL[priority]}</span>
 }
 
-const checkboxCls = 'h-4 w-4 cursor-pointer rounded accent-[var(--brand-blue)] dark:accent-[var(--brand-gold)]'
+const checkboxCls = 'h-4 w-4 cursor-pointer rounded accent-brand-blue dark:accent-brand-gold'
 
 export default function LeadTable({ items, tags, selected, onToggle, onTogglePage, onOpen, now }: Props) {
   const allSelected = items.length > 0 && items.every(i => selected.has(i.id))
@@ -86,12 +86,12 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
             {items.map(lead => {
               const isSelected = selected.has(lead.id)
               return (
-                <tr key={lead.id} className={cx('group transition-colors', isSelected ? 'bg-[var(--brand-blue)]/[0.05] dark:bg-[var(--brand-gold)]/[0.05]' : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]')}>
+                <tr key={lead.id} className={cx('group transition-colors', isSelected ? 'bg-brand-blue/[0.05] dark:bg-brand-gold/[0.05]' : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]')}>
                   <td className="border-b border-slate-100 py-2 pl-4 dark:border-white/[0.05]">
                     <input type="checkbox" className={checkboxCls} checked={isSelected} onChange={() => onToggle(lead.id)} aria-label={`Select ${lead.companyName}`} />
                   </td>
                   <td className="max-w-[16rem] border-b border-slate-100 px-3 py-2 dark:border-white/[0.05]">
-                    <button type="button" onClick={() => onOpen(lead.id)} className={cx('block max-w-full cursor-pointer truncate rounded text-left font-medium text-slate-900 hover:text-[#0b6fc0] dark:text-white dark:hover:text-[var(--brand-gold)]', focusRing)}>
+                    <button type="button" onClick={() => onOpen(lead.id)} className={cx('block max-w-full cursor-pointer truncate rounded text-left font-medium text-slate-900 hover:text-[#0b6fc0] dark:text-white dark:hover:text-brand-gold', focusRing)}>
                       {lead.companyName}
                     </button>
                     <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{[lead.category, lead.city].filter(Boolean).join(' · ') || lead.contactPerson || '—'}</span>
@@ -132,7 +132,7 @@ export default function LeadTable({ items, tags, selected, onToggle, onTogglePag
       {/* Mobile: cards instead of a squeezed table. */}
       <ul className="divide-y divide-slate-100 md:hidden dark:divide-white/[0.06]">
         {items.map(lead => (
-          <li key={lead.id} className={cx('flex gap-3 px-4 py-3.5', selected.has(lead.id) && 'bg-[var(--brand-blue)]/[0.05] dark:bg-[var(--brand-gold)]/[0.05]')}>
+          <li key={lead.id} className={cx('flex gap-3 px-4 py-3.5', selected.has(lead.id) && 'bg-brand-blue/[0.05] dark:bg-brand-gold/[0.05]')}>
             <input type="checkbox" className={cx(checkboxCls, 'mt-1')} checked={selected.has(lead.id)} onChange={() => onToggle(lead.id)} aria-label={`Select ${lead.companyName}`} />
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">

@@ -90,7 +90,7 @@ function OptionList<T extends string>({
               <span
                 className={cx(
                   'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
-                  selected ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white dark:border-[var(--brand-gold)] dark:bg-[var(--brand-gold)] dark:text-slate-950' : 'border-slate-300 dark:border-white/25'
+                  selected ? 'border-brand-blue bg-brand-blue text-white dark:border-brand-gold dark:bg-brand-gold dark:text-slate-950' : 'border-slate-300 dark:border-white/25'
                 )}
                 aria-hidden="true"
               >
@@ -102,7 +102,7 @@ function OptionList<T extends string>({
               <span className="block truncate">{option.label}</span>
               {option.hint && <span className="block truncate text-xs text-slate-400">{option.hint}</span>}
             </span>
-            {!multi && selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />}
+            {!multi && selected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-gold" />}
           </div>
         )
       })}
@@ -207,7 +207,7 @@ export function MultiSelect<T extends string>({ values, onChange, options, label
         <span className={cx('truncate', !selected.length && 'text-slate-400')}>{text}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {selected.length > 0 && (
-            <span className="rounded-full bg-[var(--brand-blue)]/12 px-1.5 text-[10px] font-semibold tabular-nums text-[#0b6fc0] dark:bg-[var(--brand-gold)]/15 dark:text-[var(--brand-gold)]">{selected.length}</span>
+            <span className="rounded-full bg-brand-blue/12 px-1.5 text-[10px] font-semibold tabular-nums text-[#0b6fc0] dark:bg-brand-gold/15 dark:text-brand-gold">{selected.length}</span>
           )}
           <ChevronDown aria-hidden="true" className={cx('h-4 w-4 text-slate-400 transition-transform', open && 'rotate-180')} />
         </span>

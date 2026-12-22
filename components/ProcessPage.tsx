@@ -27,17 +27,17 @@ export default function ProcessPage({ locale }: { locale: Locale }) {
   const steps = getProcessStages(locale)
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 bg-stone-50 outline-none dark:bg-slate-950/95">
-      <section className="bg-stone-50 dark:bg-slate-950/95">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:px-8">
+    <main id="main-content" tabIndex={-1} className="flex-1 bg-canvas outline-none">
+      <section className="bg-canvas">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:px-8">
           <div className="nv-rise max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-sm dark:border-slate-700/60 dark:bg-slate-900/70">
-              <div className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold)]" />
+              <div className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
               <span className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">{t.eyebrow}</span>
             </div>
-            <h1 className="font-display text-[2.35rem] font-bold leading-[1.06] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] dark:text-white">
+            <h1 className="font-display text-[2.35rem] font-medium leading-[1.06] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] dark:text-white">
               {t.titleStart}
-              <span className="text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{t.titleAccent}</span>
+              <span className="text-brand-blue dark:text-brand-gold">{t.titleAccent}</span>
               {t.titleEnd}
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-500 dark:text-slate-300/80">{t.intro}</p>
@@ -48,8 +48,8 @@ export default function ProcessPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-stone-50 dark:bg-slate-950/95">
-        <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+      <section className="bg-canvas">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
           <ol className="relative space-y-6 before:absolute before:left-5 before:top-4 before:h-[calc(100%-2rem)] before:w-px before:bg-slate-200 md:before:left-1/2 dark:before:bg-slate-700/70">
             {steps.map((step, index) => (
               <Reveal

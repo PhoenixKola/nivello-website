@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertCircle, Building2, FilePlus2, FolderPlus, MoreHorizontal, Pencil, Plus, Trash2, UserPlus } from 'lucide-react'
 import { api, ApiError } from '@/lib/admin/api'
 import { PROPOSAL_STATUS_META, STAGE_LABEL } from '@/lib/admin/constants'
@@ -283,18 +283,20 @@ function ClientWorkspace({ clientId }: { clientId: string }) {
   const [picked, setPicked] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
 
-  const load = useCallback(async () => {
-    try {
-      setDetail(await api.client(clientId))
-      setError(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load the client.')
+  useEffect(() => {
+    let cancelled = false
+    api
+      .client(clientId)
+      .then(result => {
+        if (cancelled) return
+        setDetail(result)
+        setError(null)
+      })
+      .catch(err => !cancelled && setError(err instanceof Error ? err.message : 'Could not load the client.'))
+    return () => {
+      cancelled = true
     }
   }, [clientId])
-
-  useEffect(() => {
-    void load()
-  }, [load])
 
   if (error && !detail) {
     return (
@@ -547,7 +549,7 @@ function ClientWorkspace({ clientId }: { clientId: string }) {
                   const key = `${s.entity}:${s.id}`
                   return (
                     <li key={key} className="flex items-start gap-2.5 px-4 py-2.5">
-                      <input type="checkbox" id={`sg-${key}`} checked={!!picked[key]} onChange={event => setPicked(p => ({ ...p, [key]: event.target.checked }))} className="mt-1 h-4 w-4 cursor-pointer accent-[var(--brand-blue)]" />
+                      <input type="checkbox" id={`sg-${key}`} checked={!!picked[key]} onChange={event => setPicked(p => ({ ...p, [key]: event.target.checked }))} className="mt-1 h-4 w-4 cursor-pointer accent-brand-blue" />
                       <label htmlFor={`sg-${key}`} className="min-w-0 flex-1 cursor-pointer">
                         <span className="block truncate text-sm text-slate-900 dark:text-white">{s.label}</span>
                         <span className="block text-xs text-slate-500 dark:text-slate-400">

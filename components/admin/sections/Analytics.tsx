@@ -95,7 +95,7 @@ function Funnel({ steps }: { steps: { label: string; value: number }[] }) {
             </div>
             <div className="h-2 rounded-full bg-slate-100 dark:bg-white/[0.06]">
               <div
-                className="h-full rounded-full bg-[var(--brand-blue)]/80 dark:bg-[var(--brand-gold)]/80"
+                className="h-full rounded-full bg-brand-blue/80 dark:bg-brand-gold/80"
                 style={{ width: `${Math.min(100, Math.max(step.value ? 2 : 0, (step.value / top) * 100))}%` }}
               />
             </div>

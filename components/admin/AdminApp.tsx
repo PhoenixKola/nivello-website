@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { api, setCsrfToken, setUnauthenticatedHandler } from '@/lib/admin/api'
+import { api, setCsrfToken, setUnauthenticatedHandler, type AdminSession } from '@/lib/admin/api'
 import { useHashRoute } from '@/lib/admin/hooks'
 import type { AdminUser } from '@/lib/admin/types'
 import { AdminProvider } from './AdminContext'
@@ -27,9 +27,8 @@ export default function AdminApp() {
     setSession({ status: 'anonymous', notice })
   }, [])
 
-  /** Reads the session (and the signed-in user) after load or a successful sign-in. */
-  const loadSession = useCallback(async (afterLogin = false) => {
-    const result = await api.session()
+  /** Applies the session (and the signed-in user) read after load or a successful sign-in. */
+  const applySession = useCallback((result: AdminSession, afterLogin = false) => {
     setCsrfToken(result.csrfToken)
     if (result.authenticated && result.user) setSession({ status: 'authenticated', user: result.user })
     else setSession({ status: 'anonymous', notice: afterLogin ? 'Please sign in again.' : result.expired ? 'Your session expired. Please sign in again.' : null, mfaRequired: result.mfaRequired })
@@ -37,42 +36,31 @@ export default function AdminApp() {
 
   useEffect(() => {
     setUnauthenticatedHandler(expired => signOut(expired ? 'Your session expired. Please sign in again.' : 'Please sign in to continue.'))
-    let cancelled = false
     api
       .session()
-      .then(result => {
-        if (cancelled) return
-        setCsrfToken(result.csrfToken)
-        setSession(
-          result.authenticated && result.user
-            ? { status: 'authenticated', user: result.user }
-            : { status: 'anonymous', notice: result.expired ? 'Your session expired. Please sign in again.' : null, mfaRequired: result.mfaRequired }
-        )
-      })
-      .catch(error => {
-        if (!cancelled) setSession({ status: 'error', message: error.message })
-      })
-    return () => {
-      cancelled = true
-      setUnauthenticatedHandler(null)
-    }
-  }, [signOut])
+      .then(result => applySession(result))
+      .catch(error => setSession({ status: 'error', message: error.message }))
+    return () => setUnauthenticatedHandler(null)
+  }, [signOut, applySession])
 
   const signedIn = (csrf: string) => {
     setCsrfToken(csrf)
-    loadSession(true).catch(error => setSession({ status: 'error', message: error.message }))
+    api
+      .session()
+      .then(result => applySession(result, true))
+      .catch(error => setSession({ status: 'error', message: error.message }))
   }
 
   return (
     <ToastProvider>
       {session.status === 'loading' && (
-        <div className="flex min-h-screen items-center justify-center bg-[#f7f6f2] dark:bg-[#05070b]" role="status" aria-label="Loading">
+        <div className="flex min-h-screen items-center justify-center bg-admin-canvas dark:bg-admin-ink" role="status" aria-label="Loading">
           <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
         </div>
       )}
       {session.status === 'error' && (
-        <div className="flex min-h-screen items-center justify-center bg-[#f7f6f2] px-4 dark:bg-[#05070b]">
-          <div role="alert" className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-sm dark:border-red-400/20 dark:bg-[#0b0e15]">
+        <div className="flex min-h-screen items-center justify-center bg-admin-canvas px-4 dark:bg-admin-ink">
+          <div role="alert" className="max-w-md rounded-xl border border-red-200 bg-white p-6 text-sm dark:border-red-400/20 dark:bg-admin-surface">
             <p className="font-semibold text-slate-900 dark:text-white">The admin API is not available</p>
             <p className="mt-1 text-slate-500 dark:text-slate-400">{session.message}</p>
             <p className="mt-3 text-xs text-slate-400">The admin needs PHP to run /admin-api. Locally, use npm run serve:php after a build.</p>

@@ -113,7 +113,7 @@ export default function BillingSettings() {
         </Card>
       </FormSection>
 
-      <div className="sticky bottom-0 z-10 flex justify-end border-t border-slate-200/70 bg-[#f7f6f2]/90 py-3 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#05070b]/90">
+      <div className="sticky bottom-0 z-10 flex justify-end border-t border-slate-200/70 bg-admin-canvas/90 py-3 backdrop-blur-md dark:border-white/[0.07] dark:bg-admin-ink/90">
         <Button type="submit" variant="primary" loading={busy}>
           Save billing profile
         </Button>

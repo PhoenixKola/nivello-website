@@ -32,8 +32,16 @@ async function resolveFile(pathname) {
   }
 }
 
+// Mirrors the permanent redirects in public/.htaccess.
+const redirects = { '/it': '/', '/it/': '/', '/it/impronta': '/it/note-legali/', '/it/impronta/': '/it/note-legali/' }
+
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost')
+  if (redirects[pathname]) {
+    res.writeHead(301, { Location: redirects[pathname] })
+    res.end()
+    return
+  }
   const file = await resolveFile(pathname)
   try {
     if (!file) throw new Error('not found')

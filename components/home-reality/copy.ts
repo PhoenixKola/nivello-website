@@ -22,7 +22,9 @@ const en = {
     points: ['Italian & English', 'Development to launch', 'React / Next.js', 'EU-friendly'],
     scroll: 'Scroll',
     trustedBy: 'Trusted by',
-    viewProject: 'View project'
+    viewProject: 'View project',
+    pauseLogos: 'Pause the client logos',
+    playLogos: 'Play the client logos'
   },
   design: {
     chapter: '02 · Design',
@@ -156,7 +158,9 @@ const it: Copy = {
     points: ['Italiano e inglese', 'Dallo sviluppo al lancio', 'React / Next.js', 'Mercato europeo'],
     scroll: 'Scorri',
     trustedBy: 'Hanno scelto Nivello',
-    viewProject: 'Vedi progetto'
+    viewProject: 'Vedi progetto',
+    pauseLogos: 'Metti in pausa i loghi dei clienti',
+    playLogos: 'Riprendi i loghi dei clienti'
   },
   design: {
     chapter: '02 · Design',

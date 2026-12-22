@@ -20,8 +20,8 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
         <div className="mb-14 grid gap-5 md:grid-cols-[1fr_0.75fr] md:items-end">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{content.eyebrow}</p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{content.title}</h2>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">{content.eyebrow}</p>
+            <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl dark:text-white">{content.title}</h2>
           </div>
           <p className="text-sm leading-relaxed text-slate-500 md:pb-1 dark:text-slate-300/80">{content.body}</p>
         </div>
@@ -34,7 +34,7 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
             return (
               <article
                 key={item.name}
-                className={`group relative flex min-h-[460px] flex-col overflow-hidden rounded-2xl border bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--package-accent)] hover:shadow-[0_26px_70px_-36px_rgba(15,23,42,0.45)] dark:bg-white/[0.03] dark:shadow-none dark:hover:border-[var(--package-accent)] sm:p-7 ${featured ? 'border-[var(--brand-blue)]/45 shadow-[0_22px_60px_-38px_rgba(21,155,255,0.55)] lg:-translate-y-3 lg:hover:-translate-y-4 dark:border-[var(--brand-blue)]/45' : 'border-slate-200 dark:border-white/10 dark:hover:bg-white/[0.045]'}`}
+                className={`group relative flex min-h-[460px] flex-col overflow-hidden rounded-2xl border bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-[var(--package-accent)] hover:shadow-[0_26px_70px_-36px_rgba(15,23,42,0.45)] dark:bg-white/[0.03] dark:shadow-none dark:hover:border-[var(--package-accent)] sm:p-7 ${featured ? 'border-brand-blue/45 shadow-[0_22px_60px_-38px_rgba(21,155,255,0.55)] lg:-translate-y-3 lg:hover:-translate-y-4 dark:border-brand-blue/45' : 'border-slate-200 dark:border-white/10 dark:hover:bg-white/[0.045]'}`}
                 style={{ ['--package-accent' as string]: accent }}
               >
                 <span className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: accent }} />
@@ -43,14 +43,14 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
                     <Icon className="h-5 w-5" style={{ color: accent }} />
                   </span>
                   {featured ? (
-                    <span className="rounded-full border border-[var(--brand-blue)]/25 bg-[var(--brand-blue)]/[0.08] px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.15em] text-[var(--brand-blue)] dark:border-[var(--brand-blue)]/30 dark:bg-[var(--brand-blue)]/[0.1] dark:text-sky-400">{t.recommended}</span>
+                    <span className="rounded-full border border-brand-blue/25 bg-brand-blue/[0.08] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-brand-blue dark:border-brand-blue/30 dark:bg-brand-blue/[0.1] dark:text-sky-400">{t.recommended}</span>
                   ) : (
-                    <span aria-hidden="true" className="font-display text-3xl font-semibold text-slate-100 dark:text-white/[0.06]">0{index + 1}</span>
+                    <span aria-hidden="true" className="font-display text-3xl font-medium text-slate-100 dark:text-white/[0.06]">0{index + 1}</span>
                   )}
                 </div>
 
-                <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{item.name}</p>
-                <p className="mt-2 font-display text-3xl font-semibold leading-tight text-slate-900 dark:text-white">{item.range}</p>
+                <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{item.name}</p>
+                <p className="mt-2 font-display text-3xl font-medium leading-tight text-slate-900 dark:text-white">{item.range}</p>
                 <p className="mt-4 min-h-12 text-sm leading-relaxed text-slate-500 dark:text-slate-300/80">{item.desc}</p>
 
                 <div className="my-6 h-px bg-slate-100 dark:bg-white/[0.08]" />
@@ -66,7 +66,7 @@ export default function PricingSection({ locale = 'en' }: { locale?: Locale }) {
                 </ul>
 
                 <div className="mt-auto pt-8">
-                  <Link href={getRoutePath('contact', locale)} className={`inline-flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all ${featured ? 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100' : 'border border-slate-200 text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-white/10 dark:text-slate-200 dark:hover:border-white dark:hover:bg-white dark:hover:text-slate-950'}`}>
+                  <Link href={getRoutePath('contact', locale)} className={`inline-flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition ${featured ? 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100' : 'border border-slate-200 text-slate-700 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-white/10 dark:text-slate-200 dark:hover:border-white dark:hover:bg-white dark:hover:text-slate-950'}`}>
                     {t.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>

@@ -51,14 +51,14 @@ export default function PrivacyNotice({ locale }: { locale: Locale }) {
     >
       <p className="leading-relaxed">
         {t.text}{' '}
-        <Link href={getRoutePath('cookies', locale)} className="font-semibold text-slate-900 underline underline-offset-2 hover:text-[var(--brand-blue)] dark:text-white dark:hover:text-[var(--brand-gold)]">
+        <Link href={getRoutePath('cookies', locale)} className="font-semibold text-slate-900 underline underline-offset-2 hover:text-brand-blue dark:text-white dark:hover:text-brand-gold">
           {t.more}
         </Link>
       </p>
       <button
         type="button"
         onClick={dismiss}
-        className="shrink-0 cursor-pointer self-end rounded-full bg-slate-900 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] sm:self-auto dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 dark:focus-visible:outline-[var(--brand-gold)]"
+        className="shrink-0 cursor-pointer self-end rounded-full bg-slate-900 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue sm:self-auto dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 dark:focus-visible:outline-brand-gold"
       >
         {t.ok}
       </button>

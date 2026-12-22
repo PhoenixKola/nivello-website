@@ -3,6 +3,8 @@ import type { Locale } from './site'
 export type ProjectKind = 'website' | 'app'
 
 export type AppHighlight = {
+  /** Introduces the public site and the private app as one system on the case-study page. */
+  intro: string
   title: string
   description: string
   details: string[]
@@ -41,6 +43,7 @@ export type Project = {
   category: string
   body: string
   desc: string
+  metaDesc?: string
   websiteSummary?: string
   website?: WebsiteHighlight
   app?: AppHighlight
@@ -223,6 +226,7 @@ const projects = [
           result: 'A credible public presence with a direct path from service discovery to a site-visit request.'
         },
         app: {
+          intro: 'ProGreen needed more than a new front door. We designed the customer journey and the operational tool as two parts of the same system.',
           title: 'Site operations, organised in one place.',
           description: 'A private operational platform that brings active sites, daily activity, documents, costs, and deadlines into one shared team workspace.',
           details: ['Active-site and job overview', 'Daily reports and progress updates', 'Documents, costs, deadlines, and operational activity', 'One shared workspace for the team'],
@@ -246,6 +250,7 @@ const projects = [
           result: 'Una presenza pubblica credibile, con un percorso diretto dalla scoperta dei servizi alla richiesta di sopralluogo.'
         },
         app: {
+          intro: 'ProGreen aveva bisogno di più di una nuova vetrina. Abbiamo progettato il percorso cliente e lo strumento operativo come due parti dello stesso sistema.',
           title: 'La gestione dei cantieri, in un unico spazio.',
           description: 'Una piattaforma operativa privata che riunisce cantieri attivi, attività giornaliere, documenti, costi e scadenze in un unico spazio condiviso dal team.',
           details: ['Panoramica di cantieri e lavori attivi', 'Rapportini giornalieri e avanzamento', 'Documenti, costi, scadenze e attività operative', 'Un solo spazio di lavoro per il team'],
@@ -261,27 +266,7 @@ const projects = [
   }
 ]
 
-export function getProjects(locale: Locale): Project[] {
-  return projects.map(project => ({
-    href: project.href,
-    slug: project.slug,
-    shot: project.shot,
-    appShot: 'appShot' in project ? project.appShot : undefined,
-    title: project.title,
-    color: project.color,
-    kinds: project.kinds,
-    ...project.locales[locale]
-  }))
-}
-
-export function getProjectId(title: string) {
-  return title.toLowerCase().replaceAll(' ', '-')
-}
-
-export function getProject(slug: string, locale: Locale) {
-  const project = projects.find(item => item.slug === slug)
-  if (!project) return null
-
+function localize(project: (typeof projects)[number], locale: Locale): Project {
   return {
     href: project.href,
     slug: project.slug,
@@ -291,6 +276,28 @@ export function getProject(slug: string, locale: Locale) {
     color: project.color,
     kinds: project.kinds,
     ...project.locales[locale]
+  }
+}
+
+export function getProjects(locale: Locale): Project[] {
+  return projects.map(project => localize(project, locale))
+}
+
+export function getProjectId(title: string) {
+  return title.toLowerCase().replaceAll(' ', '-')
+}
+
+export function getProject(slug: string, locale: Locale) {
+  const project = projects.find(item => item.slug === slug)
+  return project ? localize(project, locale) : null
+}
+
+/** The bare host shown in browser-frame mockups, e.g. "rombonord.com". */
+export function getProjectDomain(href: string) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '')
+  } catch {
+    return href
   }
 }
 

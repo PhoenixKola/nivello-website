@@ -215,7 +215,7 @@ export default function DateTimePicker({ value, onChange, label, placeholder = '
                 className={cx(
                   'flex h-9 cursor-pointer items-center justify-center rounded-lg text-sm tabular-nums transition-colors',
                   selected
-                    ? 'bg-[var(--brand-blue)] font-semibold text-white dark:bg-[var(--brand-gold)] dark:text-slate-950'
+                    ? 'bg-brand-blue font-semibold text-white dark:bg-brand-gold dark:text-slate-950'
                     : inMonth
                       ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10'
                       : 'text-slate-300 hover:bg-slate-50 dark:text-slate-600 dark:hover:bg-white/5',

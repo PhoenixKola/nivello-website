@@ -56,7 +56,7 @@ function firstInSession(event: AnalyticsEvent) {
   return true
 }
 
-/** The browser's IANA time zone; the server turns it into a country code. No IP is used. */
+/** The browser's IANA time zone: the server's fallback for the visitor country when its IP lookup finds nothing. The IP itself is never stored. */
 function timeZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined

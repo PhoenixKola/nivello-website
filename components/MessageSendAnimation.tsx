@@ -35,7 +35,7 @@ export default function MessageSendAnimation() {
       {/* ambient glow behind the graphic */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-full bg-[var(--brand-blue)]/15 blur-[90px] dark:bg-[var(--brand-gold)]/15"
+        className="pointer-events-none absolute inset-0 rounded-full bg-brand-blue/15 blur-[90px] dark:bg-brand-gold/15"
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.7 }}
         transition={fadeIn(0.1)}
@@ -89,7 +89,7 @@ export default function MessageSendAnimation() {
               rx="4"
               className={
                 index === barWidths.length - 1
-                  ? 'fill-[var(--brand-blue)] dark:fill-[var(--brand-gold)]'
+                  ? 'fill-brand-blue dark:fill-brand-gold'
                   : 'fill-slate-200 dark:fill-slate-600'
               }
               initial={{ scaleX: 0 }}
@@ -174,7 +174,7 @@ export default function MessageSendAnimation() {
           transition={{ opacity: tr([0, 0.85, 0.91, 1]), scale: tr([0, 0.85, 0.92, 0.96, 1]) }}
           style={{ transformOrigin: '276px 222px' }}
         >
-          <circle cx="276" cy="222" r="26" className="fill-[var(--brand-blue)] dark:fill-[var(--brand-gold)]" />
+          <circle cx="276" cy="222" r="26" className="fill-brand-blue dark:fill-brand-gold" />
           <path
             d="M264 222 L273 231 L289 214"
             strokeWidth="3.25"
@@ -195,7 +195,7 @@ export default function MessageSendAnimation() {
             cx={dot.cx}
             cy={dot.cy}
             r={dot.r}
-            className="fill-[var(--brand-blue)] dark:fill-[var(--brand-gold)]"
+            className="fill-brand-blue dark:fill-brand-gold"
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.55 }}
             transition={fadeIn(dot.delay)}

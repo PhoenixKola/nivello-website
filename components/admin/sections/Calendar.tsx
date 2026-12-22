@@ -103,7 +103,7 @@ function DayList({ days, byDay, today, onOpen, empty }: { days: string[]; byDay:
     <div className="space-y-3 px-2 py-3">
       {withItems.map(day => (
         <section key={day} aria-label={relativeDayLabel(day, today, true)}>
-          <h3 className={cx('px-3 text-xs font-semibold', day === today ? 'text-[#0b6fc0] dark:text-[var(--brand-gold)]' : 'text-slate-500 dark:text-slate-400')}>{relativeDayLabel(day, today, true)}</h3>
+          <h3 className={cx('px-3 text-xs font-semibold', day === today ? 'text-[#0b6fc0] dark:text-brand-gold' : 'text-slate-500 dark:text-slate-400')}>{relativeDayLabel(day, today, true)}</h3>
           <ul className="mt-1">
             {byDay.get(day)!.map(item => (
               <ItemRow key={`${day}-${item.id}`} item={item} onOpen={onOpen} overdue={!item.done && isPast(item, today)} />
@@ -146,7 +146,7 @@ function MonthView({ anchor, today, byDay, selected, onSelect, onOpen, compact }
                 type="button"
                 onClick={() => onSelect(day)}
                 aria-label={`${relativeDayLabel(day, today, true)}${items.length ? `, ${items.length} item${items.length === 1 ? '' : 's'}` : ''}`}
-                className={cx('flex cursor-pointer items-center justify-center rounded-full text-xs tabular-nums', compact ? 'mx-auto mt-1.5 h-7 w-7' : 'h-6 w-6', isToday ? 'bg-[var(--brand-blue)] font-semibold text-white dark:bg-[var(--brand-gold)] dark:text-slate-950' : inMonth ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10' : 'text-slate-400', focusRing)}
+                className={cx('flex cursor-pointer items-center justify-center rounded-full text-xs tabular-nums', compact ? 'mx-auto mt-1.5 h-7 w-7' : 'h-6 w-6', isToday ? 'bg-brand-blue font-semibold text-white dark:bg-brand-gold dark:text-slate-950' : inMonth ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10' : 'text-slate-400', focusRing)}
               >
                 {Number(day.slice(8))}
               </button>
@@ -186,7 +186,7 @@ function WeekView({ anchor, today, byDay, onOpen }: { anchor: string; today: str
         const items = byDay.get(day) ?? []
         return (
           <section key={day} aria-label={relativeDayLabel(day, today, true)} className="min-w-0 p-2 lg:min-h-[22rem]">
-            <h3 className={cx('px-1 pb-2 text-xs font-semibold', day === today ? 'text-[#0b6fc0] dark:text-[var(--brand-gold)]' : 'text-slate-500 dark:text-slate-400')}>
+            <h3 className={cx('px-1 pb-2 text-xs font-semibold', day === today ? 'text-[#0b6fc0] dark:text-brand-gold' : 'text-slate-500 dark:text-slate-400')}>
               {WEEKDAYS[(fromDay(day).getDay() + 6) % 7]} <span className="tabular-nums">{Number(day.slice(8))}</span>
               {day === today && <span className="ml-1 font-normal">· Today</span>}
             </h3>

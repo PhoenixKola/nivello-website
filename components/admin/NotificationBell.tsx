@@ -113,7 +113,7 @@ export default function NotificationBell() {
       >
         <Bell className="h-4 w-4" />
         {unread > 0 && (
-          <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-blue)] px-1 text-[10px] font-semibold leading-none text-white dark:bg-[var(--brand-gold)] dark:text-slate-950">
+          <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-blue px-1 text-[10px] font-semibold leading-none text-white dark:bg-brand-gold dark:text-slate-950">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -149,7 +149,7 @@ export default function NotificationBell() {
                       <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{item.body}</span>
                       <span className="mt-0.5 block text-[11px] text-slate-400 dark:text-slate-500">{formatRelative(item.at, now)}</span>
                     </span>
-                    {!item.read && <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]" />}
+                    {!item.read && <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-blue dark:bg-brand-gold" />}
                   </button>
                 </li>
               )

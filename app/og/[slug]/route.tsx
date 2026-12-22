@@ -1,9 +1,23 @@
 import { ImageResponse } from 'next/og'
 import { loadOgFonts, OgCard, ogSize } from '@/lib/og'
+import { getProjects } from '@/lib/projects'
 
 export const dynamic = 'force-static'
 
-const pages: Record<string, { title: string; eyebrow: string; description: string }> = {
+type Card = { title: string; eyebrow: string; description: string }
+
+// One card per case study and locale: work-<slug> and work-<slug>-it.
+const caseStudies: Record<string, Card> = Object.fromEntries(
+  (['en', 'it'] as const).flatMap(locale =>
+    getProjects(locale).map(project => [
+      `work-${project.slug}${locale === 'it' ? '-it' : ''}`,
+      { eyebrow: `Case study · ${project.category}`, title: project.title, description: project.body }
+    ])
+  )
+)
+
+const pages: Record<string, Card> = {
+  ...caseStudies,
   home: {
     eyebrow: 'Nivello',
     title: 'Modern web development for ambitious brands',
@@ -82,7 +96,7 @@ export async function GET(
   const fonts = await loadOgFonts()
 
   return new ImageResponse(
-    <OgCard eyebrow={page.eyebrow} title={page.title} description={page.description} />,
+    <OgCard eyebrow={page.eyebrow} title={page.title} description={page.description} tagline={slug.endsWith('-it') ? 'Sviluppo · Design · Strategia' : undefined} />,
     { ...ogSize, fonts: fonts.length ? fonts : undefined }
   )
 }

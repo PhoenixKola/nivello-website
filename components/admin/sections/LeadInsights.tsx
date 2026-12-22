@@ -68,7 +68,7 @@ export default function LeadInsights() {
                 <button type="button" onClick={() => navigate('leads', { status: s.value })} className={cx('grid w-full cursor-pointer grid-cols-[6rem_minmax(0,1fr)_3rem] items-center gap-3 rounded text-left text-xs', focusRing)}>
                   <span className="truncate text-slate-600 dark:text-slate-300">{s.label}</span>
                   <span className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
-                    <span className="block h-full rounded-full bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]" style={{ width: `${(data.byStatus[s.value] / max) * 100}%` }} />
+                    <span className="block h-full rounded-full bg-brand-blue dark:bg-brand-gold" style={{ width: `${(data.byStatus[s.value] / max) * 100}%` }} />
                   </span>
                   <span className="text-right font-medium tabular-nums text-slate-900 dark:text-white">{data.byStatus[s.value]}</span>
                 </button>

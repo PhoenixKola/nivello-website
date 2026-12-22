@@ -24,7 +24,7 @@ const copy = {
     next: 'Prossimo checkpoint',
     nextValue: 'Approvazione sviluppo'
   }
-} satisfies Record<Locale, Record<string, string | string[]>>
+} satisfies Record<Locale, Record<string, string | readonly string[]>>
 
 const colors = [
   'var(--brand-gold)',
@@ -36,17 +36,17 @@ const colors = [
 
 export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
   const content = copy[locale]
-  const stages = content.stages as string[]
+  const stages = content.stages
 
   return (
     <div className="relative overflow-hidden border border-slate-200 bg-white p-4 shadow-[0_28px_80px_-45px_rgba(15,23,42,0.35)] sm:p-5 dark:border-white/10 dark:bg-white/[0.035] dark:shadow-none">
       <div className="flex items-start justify-between gap-5 border-b border-slate-200 pb-4 dark:border-white/10">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--brand-blue)] dark:text-sky-400">
-            {content.eyebrow as string}
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-blue dark:text-sky-400">
+            {content.eyebrow}
           </p>
           <p className="mt-1.5 max-w-xs text-lg font-semibold leading-tight text-slate-900 dark:text-white">
-            {content.title as string}
+            {content.title}
           </p>
         </div>
         <LayoutPanelTop className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400" />
@@ -75,23 +75,23 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
               03 / 05
             </span>
             <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-              {content.status as string}
+              {content.status}
             </span>
           </div>
 
           <p className="mt-5 text-base font-semibold leading-snug text-slate-900 dark:text-white">
-            {content.active as string}
+            {content.active}
           </p>
 
-          <div className="mt-4 border-l-2 border-[var(--brand-purple)] bg-slate-50 p-3 dark:bg-white/[0.04]">
+          <div className="mt-4 border-l-2 border-brand-purple bg-slate-50 p-3 dark:bg-white/[0.04]">
             <div className="flex gap-3">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-purple)]" />
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-purple" />
               <div className="min-w-0">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
-                  {content.ready as string}
+                  {content.ready}
                 </p>
                 <p className="mt-1 truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {content.deliverable as string}
+                  {content.deliverable}
                 </p>
               </div>
             </div>
@@ -100,9 +100,9 @@ export default function ProcessHeroGraphic({ locale }: { locale: Locale }) {
           <div className="mt-auto flex items-end justify-between gap-3 pt-6">
             <div>
               <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
-                {content.next as string}
+                {content.next}
               </p>
-              <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-200">{content.nextValue as string}</p>
+              <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-200">{content.nextValue}</p>
             </div>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-slate-900 text-white dark:bg-white dark:text-slate-950">
               <ArrowUpRight className="h-4 w-4" />

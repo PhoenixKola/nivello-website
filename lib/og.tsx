@@ -111,11 +111,13 @@ function getLogoDataUri() {
 export function OgCard({
   eyebrow,
   title,
-  description
+  description,
+  tagline = 'Development · Design · Strategy'
 }: {
   eyebrow: string
   title: string
   description: string
+  tagline?: string
 }): ReactElement {
   const logo = getLogoDataUri()
 
@@ -212,7 +214,7 @@ export function OgCard({
         >
           <div style={{ display: 'flex', fontSize: 24, fontWeight: 600, color: '#e2e8f0' }}>nivello.it</div>
           <div style={{ display: 'flex', fontSize: 21, color: '#7c8ba1', letterSpacing: 0.4 }}>
-            Development · Design · Strategy
+            {tagline}
           </div>
         </div>
       </div>

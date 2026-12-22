@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import { cx, focusRing, sectionTitle, surface } from './styles'
+import { cx, focusRing, surface } from './styles'
 
 export type Stat = {
   label: string
@@ -30,9 +30,9 @@ export function StatStrip({ stats, label, className }: { stats: Stat[]; label: s
             <span className="mt-0.5 block h-4 truncate text-[11px] text-slate-400 dark:text-slate-500">{stat.hint}</span>
           </>
         )
-        const cell = 'min-w-0 bg-white px-4 py-3 text-left dark:bg-[#0b0e15]'
+        const cell = 'min-w-0 bg-white px-4 py-3 text-left dark:bg-admin-surface'
         return stat.onClick ? (
-          <button key={stat.label} type="button" onClick={stat.onClick} className={cx(cell, 'cursor-pointer transition-colors hover:bg-slate-50 focus-visible:relative focus-visible:z-10 dark:hover:bg-[#10141d]', focusRing)}>
+          <button key={stat.label} type="button" onClick={stat.onClick} className={cx(cell, 'cursor-pointer transition-colors hover:bg-slate-50 focus-visible:relative focus-visible:z-10 dark:hover:bg-admin-raised', focusRing)}>
             {body}
           </button>
         ) : (
@@ -77,6 +77,3 @@ export function Block({ title, description, actions, children, boxed = true, cla
   )
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx(sectionTitle, className)}>{children}</p>
-}

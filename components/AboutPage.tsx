@@ -14,6 +14,7 @@ import {
   Sparkles
 } from 'lucide-react'
 import { getRoutePath, type Locale } from '@/lib/site'
+import { buttonClass } from '@/components/ui'
 
 const copy = {
   en: {
@@ -151,12 +152,12 @@ function StudioSystemGraphic({ locale, reducedMotion }: { locale: Locale; reduce
       className="relative mx-auto aspect-square w-full max-w-[520px]"
     >
       <motion.div
-        className="absolute inset-[8%] rounded-full border border-[var(--brand-blue)]/20 dark:border-[var(--brand-blue)]/25"
+        className="absolute inset-[8%] rounded-full border border-brand-blue/20 dark:border-brand-blue/25"
         animate={reducedMotion ? undefined : { rotate: 360 }}
         transition={reducedMotion ? undefined : { duration: 32, repeat: Infinity, ease: 'linear' }}
       >
-        <span className="absolute left-[12%] top-[5%] h-2.5 w-2.5 rounded-full bg-[var(--brand-gold)]" />
-        <span className="absolute bottom-[10%] right-[8%] h-2.5 w-2.5 rounded-full bg-[var(--brand-purple)]" />
+        <span className="absolute left-[12%] top-[5%] h-2.5 w-2.5 rounded-full bg-brand-gold" />
+        <span className="absolute bottom-[10%] right-[8%] h-2.5 w-2.5 rounded-full bg-brand-purple" />
       </motion.div>
 
       <motion.div
@@ -166,31 +167,31 @@ function StudioSystemGraphic({ locale, reducedMotion }: { locale: Locale; reduce
       >
         <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/10">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-[var(--brand-blue)] dark:border-white/10 dark:bg-white/[0.05] dark:text-[var(--brand-gold)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-brand-blue dark:border-white/10 dark:bg-white/[0.05] dark:text-brand-gold">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">{content.eyebrow}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{content.eyebrow}</p>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">{content.status}</span>
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{content.status}</span>
               </div>
             </div>
           </div>
-          <span className="font-mono text-[10px] font-semibold text-slate-400">04 / 04</span>
+          <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">04 / 04</span>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[1.15fr_0.85fr]">
           <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 text-slate-900 dark:border-white/10 dark:bg-slate-950 dark:text-white">
-            <p className="relative text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-sky-300">{content.core}</p>
-            <p className="relative mt-2 font-display text-2xl font-semibold">{content.title}</p>
+            <p className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-brand-blue dark:text-sky-300">{content.core}</p>
+            <p className="relative mt-2 font-display text-2xl font-medium">{content.title}</p>
             <p className="relative mt-2 max-w-[16rem] text-xs leading-relaxed text-slate-500 dark:text-slate-400">{content.description}</p>
 
             <div className="relative mt-6 space-y-2.5 rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-white/[0.04]">
               {codeLines.map((width, index) => (
                 <motion.span
                   key={width}
-                  className={`block h-1.5 rounded-full bg-[var(--brand-blue)] ${width}`}
+                  className={`block h-1.5 rounded-full bg-brand-blue ${width}`}
                   animate={reducedMotion ? undefined : { opacity: [0.35, 1, 0.35], scaleX: [0.92, 1, 0.92] }}
                   transition={reducedMotion ? undefined : { duration: 2.8, repeat: Infinity, delay: index * 0.25, ease: 'easeInOut' }}
                   style={{ transformOrigin: 'left' }}
@@ -223,7 +224,7 @@ function StudioSystemGraphic({ locale, reducedMotion }: { locale: Locale; reduce
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">{content.release}</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">{content.release}</span>
             </div>
           </div>
         </div>
@@ -246,9 +247,9 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
   const badgeIcons = [Code2, Languages, Globe2]
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 outline-none overflow-hidden bg-stone-50 dark:bg-slate-950/95">
+    <main id="main-content" tabIndex={-1} className="flex-1 outline-none overflow-hidden bg-canvas">
       <section className="relative">
-        <div className="relative mx-auto grid min-h-[78vh] max-w-7xl items-center gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:px-10 lg:py-16">
+        <div className="relative mx-auto grid min-h-[78vh] max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:px-10 lg:py-16">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -256,13 +257,13 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
             className="relative z-10 max-w-2xl"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 py-1.5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.05]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--brand-gold)]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-gold" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{content.eyebrow}</span>
             </div>
 
-            <h1 className="mt-6 font-display text-[3rem] font-bold leading-[0.98] tracking-tight text-slate-900 sm:text-6xl lg:text-[4.4rem] dark:text-white">
+            <h1 className="mt-6 font-display text-[3rem] font-medium leading-[0.98] tracking-tight text-slate-900 sm:text-6xl lg:text-[4.4rem] dark:text-white">
               {content.titleStart}
-              <span className="text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{content.titleAccent}</span>
+              <span className="text-brand-blue dark:text-brand-gold">{content.titleAccent}</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300/85">{content.intro}</p>
@@ -270,14 +271,14 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={getRoutePath('work', locale)}
-                className="group inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                className={buttonClass()}
               >
                 {content.workCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href={getRoutePath('contact', locale)}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/75 px-6 py-3 text-sm font-semibold text-slate-700 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[var(--brand-blue)] dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-[var(--brand-gold)]/60"
+                className={buttonClass('secondary')}
               >
                 {content.contactCta}
               </Link>
@@ -288,7 +289,7 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                 const Icon = badgeIcons[index]
                 return (
                   <span key={badge} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                    <Icon className="h-3.5 w-3.5 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
+                    <Icon className="h-3.5 w-3.5 text-brand-blue dark:text-brand-gold" />
                     {badge}
                   </span>
                 )
@@ -301,11 +302,11 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
       </section>
 
       <section id="principles" className="relative scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <motion.div {...rise()} className="mb-12 grid gap-6 lg:grid-cols-[1fr_0.72fr] lg:items-end">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{content.principlesEyebrow}</p>
-              <h2 className="max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl dark:text-white">{content.principlesTitle}</h2>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">{content.principlesEyebrow}</p>
+              <h2 className="max-w-3xl font-display text-3xl font-medium leading-tight tracking-tight text-slate-900 sm:text-5xl dark:text-white">{content.principlesTitle}</h2>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base dark:text-slate-300/80">{content.principlesIntro}</p>
           </motion.div>
@@ -320,7 +321,7 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                 <motion.article
                   key={principle.title}
                   {...rise(index * 0.06)}
-                  className={`group relative overflow-hidden rounded-[1.75rem] border p-6 transition-all duration-300 hover:-translate-y-1 sm:p-7 ${layout} ${
+                  className={`group relative overflow-hidden rounded-[1.75rem] border p-6 transition duration-300 hover:-translate-y-1 sm:p-7 ${layout} ${
                     core
                       ? 'min-h-[420px] border-slate-200 bg-white text-slate-900 shadow-sm dark:border-white/10 dark:bg-white/[0.035] dark:text-white dark:shadow-none'
                       : 'border-slate-200 bg-white text-slate-900 shadow-sm dark:border-white/10 dark:bg-white/[0.035] dark:text-white dark:shadow-none'
@@ -335,8 +336,8 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                     </div>
 
                     <div className={core ? 'mt-auto pt-20' : index === 3 ? 'mt-5 md:mt-0' : 'mt-8'}>
-                      <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${core ? 'text-[var(--brand-blue)] dark:text-sky-300' : 'text-slate-500 dark:text-slate-400'}`}>{principle.label}</p>
-                      <h3 className={`${core ? 'mt-3 max-w-md text-3xl sm:text-4xl' : 'mt-2 text-xl'} font-display font-semibold tracking-tight`}>{principle.title}</h3>
+                      <p className={`text-[11px] font-bold uppercase tracking-[0.18em] ${core ? 'text-brand-blue dark:text-sky-300' : 'text-slate-500 dark:text-slate-400'}`}>{principle.label}</p>
+                      <h3 className={`${core ? 'mt-3 max-w-md text-3xl sm:text-4xl' : 'mt-2 text-xl'} font-display font-medium tracking-tight`}>{principle.title}</h3>
                     </div>
 
                     <p className={`${core ? 'mt-4 max-w-xl text-slate-500 dark:text-slate-400' : index === 3 ? 'mt-4 text-slate-500 dark:text-slate-300/80 md:mt-0' : 'mt-3 text-slate-500 dark:text-slate-300/80'} text-sm leading-relaxed`}>{principle.body}</p>
@@ -348,7 +349,7 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
                             key={technology}
                             animate={reducedMotion ? undefined : { opacity: [0.55, 1, 0.55] }}
                             transition={reducedMotion ? undefined : { duration: 3, repeat: Infinity, delay: technologyIndex * 0.4 }}
-                            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center font-mono text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300"
+                            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center font-mono text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300"
                           >
                             {technology}
                           </motion.span>
@@ -370,12 +371,12 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
         >
           <div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{content.processEyebrow}</p>
-              <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{content.processTitle}</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">{content.processEyebrow}</p>
+              <h2 className="mt-3 max-w-xl font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{content.processTitle}</h2>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">{content.processBody}</p>
               <Link
                 href={getRoutePath('process', locale)}
-                className="group mt-7 inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                className={buttonClass('primary', 'mt-7')}
               >
                 {content.processCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -386,13 +387,13 @@ export default function AboutPage({ locale = 'en' }: { locale?: Locale }) {
               {content.stages.map((stage, index) => (
                 <li key={stage} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.055]">
                   <motion.span
-                    className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[var(--brand-blue)] dark:bg-[var(--brand-gold)]"
+                    className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand-blue dark:bg-brand-gold"
                     initial={{ scaleX: 0 }}
                     whileInView={{ scaleX: 1 }}
                     viewport={{ once: true }}
                     transition={reducedMotion ? { duration: 0 } : { duration: 0.55, delay: 0.12 + index * 0.12, ease: 'easeOut' }}
                   />
-                  <span className="font-mono text-[9px] font-semibold text-slate-500 dark:text-slate-400">0{index + 1}</span>
+                  <span className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">0{index + 1}</span>
                   <span className="mt-5 block text-xs font-semibold text-slate-700 dark:text-slate-200">{stage}</span>
                 </li>
               ))}

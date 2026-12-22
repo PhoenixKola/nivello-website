@@ -1,5 +1,6 @@
 import RealityStage from '@/components/home-reality/RealityStage'
 import { INTRO_KEY } from '@/components/home-reality/constants'
+import '@/app/homepage-reality.css'
 import type { Locale } from '@/lib/site'
 
 // Marks a repeat visit before first paint, so the drawing intro never flashes or replays.

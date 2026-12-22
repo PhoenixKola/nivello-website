@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { failOnCspViolations } from './csp-guard'
+
+failOnCspViolations()
 
 test('EN homepage renders', async ({ page }) => {
   await page.goto('/en/')
@@ -10,7 +13,7 @@ test('EN homepage renders', async ({ page }) => {
 })
 
 test('IT homepage renders', async ({ page }) => {
-  await page.goto('/it/')
+  await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
   await expect(page).toHaveTitle('Siti web e applicazioni web su misura | Nivello')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sviluppo web moderno')
@@ -81,7 +84,7 @@ test('case study loads', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-for (const path of ['/', '/en/', '/it/', '/work/', '/contact/']) {
+for (const path of ['/', '/en/', '/it/services/', '/work/', '/contact/']) {
   test(`no horizontal overflow on mobile: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)
@@ -118,7 +121,7 @@ test('the 404 page offers the other language home, not a missing page', async ({
   await expect(page.locator('a[href*="_not-found"]')).toHaveCount(0)
 })
 
-for (const [path, cta, email] of [['/en/', 'Start a conversation', 'office@nivello.it'], ['/it/', 'Iniziamo a parlarne', 'office@nivello.it']]) {
+for (const [path, cta, email] of [['/en/', 'Start a conversation', 'office@nivello.it'], ['/', 'Iniziamo a parlarne', 'office@nivello.it']]) {
   test(`homepage footer renders once with working links (${path})`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('footer#site-footer')).toHaveCount(1)
@@ -130,10 +133,10 @@ for (const [path, cta, email] of [['/en/', 'Start a conversation', 'office@nivel
 }
 
 
-test('homepage does not mount the dormant 3D experience', async ({ page }) => {
+test('homepage renders the studio stage without a 3D canvas', async ({ page }) => {
   await page.goto('/en/')
   await expect(page.locator('.rs-stage')).toBeVisible()
-  await expect(page.locator('[data-cin-root], canvas')).toHaveCount(0)
+  await expect(page.locator('canvas')).toHaveCount(0)
 })
 
 test('Italian is the default homepage and English remains accessible', async ({ page }) => {
@@ -144,4 +147,31 @@ test('Italian is the default homepage and English remains accessible', async ({ 
   await page.locator('header a[aria-label="English"]').first().click()
   await expect(page).toHaveURL(/\/en\/$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
+
+for (const [from, to] of [['/it/', '/'], ['/it/impronta/', '/it/note-legali/']]) {
+  test(`legacy URL ${from} permanently redirects to ${to}`, async ({ request }) => {
+    const response = await request.get(from, { maxRedirects: 0 })
+    expect(response.status()).toBe(301)
+    expect(response.headers().location).toBe(to)
+  })
+}
+
+test('the contact page shows its own form and no second footer pitch', async ({ page }) => {
+  await page.goto('/contact/')
+  await expect(page.locator('[data-footer-cta]')).toBeHidden()
+  await page.goto('/services/')
+  await expect(page.locator('[data-footer-cta]')).toBeVisible()
+})
+
+test('mobile menu opens, closes with Escape and returns focus to its button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/en/')
+  const button = page.getByRole('button', { name: 'Open menu' })
+  await button.click()
+  const menu = page.locator('#mobile-menu')
+  await expect(menu.getByRole('link', { name: 'Services' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused()
+  await expect(menu).toHaveAttribute('inert', '')
 })

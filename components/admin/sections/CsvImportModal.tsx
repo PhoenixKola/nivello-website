@@ -154,7 +154,7 @@ export default function CsvImportModal({ open, onClose, onImported }: { open: bo
             setDragging(false)
             upload(event.dataTransfer.files[0])
           }}
-          className={cx('flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors', dragging ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)]/5 dark:border-[var(--brand-gold)]' : 'border-slate-200 dark:border-white/10')}
+          className={cx('flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors', dragging ? 'border-brand-blue bg-brand-blue/5 dark:border-brand-gold' : 'border-slate-200 dark:border-white/10')}
         >
           <FileUp aria-hidden="true" className="h-8 w-8 text-slate-400" />
           <p className="mt-3 text-sm font-medium text-slate-800 dark:text-slate-100">Drop a CSV file here</p>

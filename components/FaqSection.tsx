@@ -71,13 +71,13 @@ export default function FaqSection({ locale = 'en' }: { locale?: Locale }) {
   const content = copy[locale]
 
   return (
-    <section className="bg-stone-50 dark:bg-slate-950/95">
-      <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+    <section className="bg-canvas">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
         <div className="mb-10">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">
             FAQ
           </p>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] dark:text-white">
+          <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] dark:text-white">
             {content.title}
           </h2>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-500 dark:text-slate-300/80">
@@ -108,7 +108,7 @@ export default function FaqSection({ locale = 'en' }: { locale?: Locale }) {
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       isOpen
-                        ? 'border-[var(--brand-gold)] text-[var(--brand-gold)]'
+                        ? 'border-brand-gold text-brand-gold'
                         : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-400'
                     }`}
                   >
@@ -139,7 +139,7 @@ export default function FaqSection({ locale = 'en' }: { locale?: Locale }) {
 
         <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
           {content.outroStart}{' '}
-          <Link href={getRoutePath('contact', locale)} className="text-[var(--brand-blue)] hover:text-blue-500 dark:text-[var(--brand-gold)] dark:hover:text-yellow-300">
+          <Link href={getRoutePath('contact', locale)} className="text-brand-blue hover:text-blue-500 dark:text-brand-gold dark:hover:text-yellow-300">
             {content.link}
           </Link>{' '}
           {content.outroEnd}

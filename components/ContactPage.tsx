@@ -6,6 +6,7 @@ import { Check, Clock3, Globe2, Mail, MessageSquare, Plus, Send } from 'lucide-r
 import ContactForm from '@/components/ContactForm'
 import MessageSendAnimation from '@/components/MessageSendAnimation'
 import type { Locale } from '@/lib/site'
+import { buttonClass } from '@/components/ui'
 
 type Step = { title: string; body: string }
 type Faq = { question: string; answer: string }
@@ -118,7 +119,7 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
   })
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex-1 outline-none bg-stone-50 dark:bg-slate-950/95">
+    <main id="main-content" tabIndex={-1} data-contact-page className="flex-1 outline-none bg-canvas">
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -141,15 +142,15 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
             transition={reducedMotion ? { duration: 0 } : { duration: 0.7, ease: 'easeOut' }}
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 py-1.5 shadow-sm backdrop-blur dark:border-slate-700/60 dark:bg-slate-900/70">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--brand-gold)]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-gold" />
               <span className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
                 {content.eyebrow}
               </span>
             </div>
 
-            <h1 className="mt-6 font-display text-[2.7rem] font-bold leading-[1.02] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.6rem] dark:text-white">
+            <h1 className="mt-6 font-display text-[2.7rem] font-medium leading-[1.02] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.6rem] dark:text-white">
               {content.titleStart}
-              <span className="text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">{content.titleAccent}</span>
+              <span className="text-brand-blue dark:text-brand-gold">{content.titleAccent}</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300/85">{content.intro}</p>
@@ -170,7 +171,7 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
                     key={label}
                     className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-3.5 py-1.5 text-sm text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
                   >
-                    <Icon className="h-4 w-4 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
+                    <Icon className="h-4 w-4 text-brand-blue dark:text-brand-gold" />
                     {label}
                   </span>
                 )
@@ -201,14 +202,14 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
             >
               <div className="flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
-                <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">{content.nextTitle}</p>
+                <Clock3 className="h-4 w-4 text-brand-blue dark:text-brand-gold" />
+                <p className="font-display text-lg font-medium text-slate-900 dark:text-white">{content.nextTitle}</p>
               </div>
 
               <ol className="relative mt-5 space-y-5">
                 <span
                   aria-hidden
-                  className="absolute left-[13px] top-2 h-[calc(100%-1.5rem)] w-px bg-gradient-to-b from-[var(--brand-blue)]/40 via-slate-200 to-transparent dark:from-[var(--brand-gold)]/40 dark:via-white/10"
+                  className="absolute left-[13px] top-2 h-[calc(100%-1.5rem)] w-px bg-gradient-to-b from-brand-blue/40 via-slate-200 to-transparent dark:from-brand-gold/40 dark:via-white/10"
                 />
                 {content.steps.map((step, index) => (
                   <li key={step.title} className="relative flex gap-4">
@@ -230,14 +231,14 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
               className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none"
             >
               <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" />
-                <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">{content.includesTitle}</p>
+                <MessageSquare className="h-4 w-4 text-brand-blue dark:text-brand-gold" />
+                <p className="font-display text-lg font-medium text-slate-900 dark:text-white">{content.includesTitle}</p>
               </div>
               <ul className="mt-4 space-y-3">
                 {content.includes.map(item => (
                   <li key={item} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--brand-blue)]/12 dark:bg-[var(--brand-gold)]/15">
-                      <Check className="h-3 w-3 text-[var(--brand-blue)] dark:text-[var(--brand-gold)]" strokeWidth={3} />
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-blue/12 dark:bg-brand-gold/15">
+                      <Check className="h-3 w-3 text-brand-blue dark:text-brand-gold" strokeWidth={3} />
                     </span>
                     <span className="text-sm leading-relaxed text-slate-500 dark:text-slate-300">{item}</span>
                   </li>
@@ -250,11 +251,11 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
               {...rise(0.18)}
               className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-6 shadow-sm dark:border-white/10 dark:from-white/[0.05] dark:to-transparent dark:shadow-none"
             >
-              <p className="font-display text-lg font-semibold text-slate-900 dark:text-white">{content.directTitle}</p>
+              <p className="font-display text-lg font-medium text-slate-900 dark:text-white">{content.directTitle}</p>
               <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{content.directBody}</p>
               <a
                 href="mailto:office@nivello.it"
-                className="group mt-4 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 dark:bg-white dark:text-slate-950"
+                className={buttonClass('primary', 'mt-4')}
               >
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 office@nivello.it
@@ -268,10 +269,10 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
       <section className="relative border-t border-slate-200/70 dark:border-white/[0.06]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <motion.div {...rise()} className="mb-8 max-w-2xl">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-blue)] dark:text-[var(--brand-gold)]">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-gold">
               {content.faqEyebrow}
             </p>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            <h2 className="font-display text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl dark:text-white">
               {content.faqTitle}
             </h2>
           </motion.div>
@@ -302,7 +303,7 @@ export default function ContactPage({ locale = 'en' }: { locale?: Locale }) {
                       transition={reducedMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeInOut' }}
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         isOpen
-                          ? 'border-[var(--brand-blue)] text-[var(--brand-blue)] dark:border-[var(--brand-gold)] dark:text-[var(--brand-gold)]'
+                          ? 'border-brand-blue text-brand-blue dark:border-brand-gold dark:text-brand-gold'
                           : 'border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-400'
                       }`}
                     >

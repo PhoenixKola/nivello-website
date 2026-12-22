@@ -106,7 +106,7 @@ function NewInvoice({ proposalId, projectId }: { proposalId: string | null; proj
             role="radio"
             aria-checked={mode === value}
             onClick={() => setMode(value)}
-            className={cx('w-full cursor-pointer rounded-xl border px-4 py-3 text-left transition-colors', mode === value ? 'border-[var(--brand-blue)] bg-sky-50/60 dark:border-[var(--brand-gold)] dark:bg-white/[0.05]' : 'border-slate-200 hover:border-slate-300 dark:border-white/10', focusRing)}
+            className={cx('w-full cursor-pointer rounded-xl border px-4 py-3 text-left transition-colors', mode === value ? 'border-brand-blue bg-sky-50/60 dark:border-brand-gold dark:bg-white/[0.05]' : 'border-slate-200 hover:border-slate-300 dark:border-white/10', focusRing)}
           >
             <span className="block text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
             <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>

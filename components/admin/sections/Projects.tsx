@@ -148,7 +148,7 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
             onDrop={event => drop(event, group)}
             className={cx(
               'flex min-w-0 flex-col rounded-xl border p-2 transition-colors',
-              over === group.id ? 'border-[var(--brand-blue)] bg-sky-50 dark:border-[var(--brand-gold)] dark:bg-white/[0.06]' : 'border-transparent bg-slate-900/[0.035] dark:bg-white/[0.03]'
+              over === group.id ? 'border-brand-blue bg-sky-50 dark:border-brand-gold dark:bg-white/[0.06]' : 'border-transparent bg-slate-900/[0.035] dark:bg-white/[0.03]'
             )}
           >
             <h3>
@@ -168,7 +168,7 @@ function Board({ projects, onOpen, onMove, draggable }: { projects: Project[]; o
               </button>
             </h3>
             {choosing && (
-              <div role="group" aria-label={`Choose a stage for ${choosing.name}`} className="mb-2 rounded-lg border border-[var(--brand-blue)]/40 bg-white p-3 dark:border-[var(--brand-gold)]/40 dark:bg-[#0b0e15]">
+              <div role="group" aria-label={`Choose a stage for ${choosing.name}`} className="mb-2 rounded-lg border border-brand-blue/40 bg-white p-3 dark:border-brand-gold/40 dark:bg-admin-surface">
                 <p className="text-xs text-slate-600 dark:text-slate-300">
                   Move <span className="font-semibold text-slate-900 dark:text-white">{choosing.name}</span> to:
                 </p>

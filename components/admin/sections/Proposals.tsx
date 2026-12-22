@@ -159,12 +159,12 @@ function AcceptDialog({ open, hasProject, onClose, onConfirm }: { open: boolean;
             ]
         ).map(([value, label]) => (
           <label key={value} className="flex cursor-pointer items-center gap-2">
-            <input type="radio" name="accept-mode" value={value} checked={mode === value} onChange={() => setMode(value as typeof mode)} className="accent-[var(--brand-blue)]" />
+            <input type="radio" name="accept-mode" value={value} checked={mode === value} onChange={() => setMode(value as typeof mode)} className="accent-brand-blue" />
             {label}
           </label>
         ))}
         <label className="mt-4 flex cursor-pointer items-start gap-2 border-t border-slate-100 pt-4 dark:border-white/[0.07]">
-          <input type="checkbox" checked={createTasks} disabled={mode === 'none'} onChange={event => setCreateTasks(event.target.checked)} className="mt-0.5 accent-[var(--brand-blue)]" />
+          <input type="checkbox" checked={createTasks} disabled={mode === 'none'} onChange={event => setCreateTasks(event.target.checked)} className="mt-0.5 accent-brand-blue" />
           <span><span className="block font-medium">Create milestones and tasks</span><span className="mt-0.5 block text-xs text-slate-500">Each section becomes a milestone and each quoted item becomes a task.</span></span>
         </label>
       </fieldset>
@@ -364,7 +364,7 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
         />
       </div>
 
-      <div className="-mx-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-slate-200/70 bg-[#f7f6f2]/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-[52px] lg:z-30 lg:-mx-10 lg:px-10 print:hidden dark:border-white/[0.07] dark:bg-[#05070b]/90">
+      <div className="-mx-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-slate-200/70 bg-admin-canvas/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-[52px] lg:z-30 lg:-mx-10 lg:px-10 print:hidden dark:border-white/[0.07] dark:bg-admin-ink/90">
         <Tabs
           label="Editor mode"
           value={mode}
@@ -562,7 +562,7 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                     return (
                       <section key={section.key} className="overflow-hidden rounded-lg border border-slate-200/80 dark:border-white/[0.08]">
                         <div className="flex flex-wrap items-start gap-2 bg-slate-50 p-3 dark:bg-white/[0.035]">
-                          <span className="mt-2 w-5 text-center font-mono text-xs font-semibold text-[#0b6fc0] dark:text-[var(--brand-gold)]">{String.fromCharCode(65 + sectionIndex)}</span>
+                          <span className="mt-2 w-5 text-center font-mono text-xs font-semibold text-[#0b6fc0] dark:text-brand-gold">{String.fromCharCode(65 + sectionIndex)}</span>
                           <div className="min-w-44 flex-1 space-y-2">
                             <input aria-label={`Section ${sectionIndex + 1} title`} value={section.title} maxLength={160} placeholder="Section title" onChange={event => setSection(section.key, { title: event.target.value })} className={cx(fieldBase, 'h-9 font-semibold')} />
                             <input aria-label={`Section ${sectionIndex + 1} note`} value={section.note} maxLength={500} placeholder="Section note (optional)" onChange={event => setSection(section.key, { note: event.target.value })} className={cx(fieldBase, 'h-9 text-sm')} />
@@ -594,7 +594,7 @@ function Editor({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                                   <Select label={`Line ${index + 1} unit`} size="sm" value={item.unit} onChange={unit => setItem(item.key, { unit, quantity: unit === 'fixed' ? '1' : item.quantity })} options={PROPOSAL_UNITS} disabled={!editable} />
                                   <input aria-label={`Line ${index + 1} quantity`} inputMode="decimal" value={item.quantity} disabled={item.unit === 'fixed'} onChange={event => setItem(item.key, { quantity: event.target.value })} className={cx(fieldBase, 'h-9 text-right tabular-nums disabled:opacity-50')} />
                                   <MoneyInput label={`Line ${index + 1} price`} value={item.unitPrice} onChange={unitPrice => setItem(item.key, { unitPrice })} />
-                                  <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end"><label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"><input type="checkbox" checked={item.optional} onChange={event => setItem(item.key, { optional: event.target.checked })} className="accent-[var(--brand-blue)]" />Optional</label><span className="min-w-20 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{money(totals.items[index] ?? 0)}</span></div>
+                                  <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:justify-end"><label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"><input type="checkbox" checked={item.optional} onChange={event => setItem(item.key, { optional: event.target.checked })} className="accent-brand-blue" />Optional</label><span className="min-w-20 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{money(totals.items[index] ?? 0)}</span></div>
                                 </div>
                               </div>
                             )

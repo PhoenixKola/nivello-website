@@ -121,7 +121,7 @@ function DuplicateCard({ item, onResolved }: { item: DuplicateItem; onResolved: 
                         checked={checked}
                         onChange={() => setFields(list => (checked ? list.filter(f => f !== field) : [...list, field]))}
                         aria-label={`Use candidate ${FIELD_LABELS[field]}`}
-                        className="h-4 w-4 cursor-pointer accent-[var(--brand-blue)] dark:accent-[var(--brand-gold)]"
+                        className="h-4 w-4 cursor-pointer accent-brand-blue dark:accent-brand-gold"
                       />
                     )}
                   </td>

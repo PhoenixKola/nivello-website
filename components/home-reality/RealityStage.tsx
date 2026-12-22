@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, CheckCircle2, Code2, Globe2, Languages, Lock } from 'lucide-react'
 import { getProcessStages } from '@/lib/process'
-import { getProjects, type Project } from '@/lib/projects'
+import { getProjectDomain, getProjects, type Project } from '@/lib/projects'
 import type { ProjectBrief } from '@/lib/projectBrief'
 import { getRoutePath, type Locale } from '@/lib/site'
 import { CHAPTER_IDS, DEMO_TABS, realityCopy, type DemoTab, type RealityCopy } from './copy'
@@ -17,14 +17,6 @@ import { useStageController } from './useStageController'
 
 const POINT_ICONS = [Languages, CheckCircle2, Code2, Globe2]
 const WORK = 4
-
-function domainOf(href: string) {
-  try {
-    return new URL(href).hostname.replace(/^www\./, '')
-  } catch {
-    return href
-  }
-}
 
 /** The display's project surface: real screenshots, one coordinated crossfade per selection. */
 function ProjectScreen({ projects, index, showingApp, armed, t }: {
@@ -40,7 +32,7 @@ function ProjectScreen({ projects, index, showingApp, armed, t }: {
       <div className="pj-chrome" aria-hidden="true">
         <i /><i /><i />
         <span className="pj-address">
-          {showingApp ? <><Lock />{project.title} · {t.privateWorkspace}</> : domainOf(project.href)}
+          {showingApp ? <><Lock />{project.title} · {t.privateWorkspace}</> : getProjectDomain(project.href)}
         </span>
       </div>
       <div className="pj-media">
@@ -226,7 +218,7 @@ export default function RealityStage({ locale }: { locale: Locale }) {
                 return <li key={label}><Icon aria-hidden="true" />{label}</li>
               })}
             </ul>
-            <HeroLogos locale={locale} label={t.idea.trustedBy} viewLabel={t.idea.viewProject} />
+            <HeroLogos locale={locale} label={t.idea.trustedBy} viewLabel={t.idea.viewProject} pauseLabel={t.idea.pauseLogos} playLabel={t.idea.playLogos} />
           </div>
         </section>
 
