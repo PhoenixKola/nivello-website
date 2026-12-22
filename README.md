@@ -1,6 +1,6 @@
 # Nivello website
 
-Marketing site for [nivello.it](https://www.nivello.it): Next.js 16 (App Router) with React 19, Tailwind CSS 4 and Framer Motion, exported as static files (`output: "export"`) and served by Apache on Hetzner. English lives at `/`, Italian at `/it/`.
+Marketing site for [nivello.it](https://www.nivello.it): Next.js 16 (App Router) with React 19, Tailwind CSS 4 and Framer Motion, exported as static files (`output: "export"`) and served by Apache on Hetzner. Italian is the default: its homepage is `/` and its other pages live under `/it/`. The English homepage is `/en/` and the other English pages sit at the root (`/services/`, `/work/`, …).
 
 ## Commands
 
@@ -8,6 +8,7 @@ Marketing site for [nivello.it](https://www.nivello.it): Next.js 16 (App Router)
 npm ci                              # install
 npm run dev                         # local dev server on http://localhost:3000
 npm run lint                        # ESLint
+npm run typecheck                   # TypeScript only
 npm run build                       # type-check + static export to ./out
 npx playwright install chromium     # once, to get the test browser
 npm run test:e2e                    # public smoke + admin suites against ./out (run `npm run build` first; admin suites need the PHP CLI)
@@ -18,10 +19,12 @@ The smoke suite (`tests/smoke.spec.ts`) serves `./out` with `scripts/serve-out.m
 
 ## Structure
 
-- `app/(en)/` and `app/it/` are two root layouts so each locale renders its own `<html lang>`. Both use `components/SiteShell.tsx`. URLs are unaffected by the `(en)` group.
+- `app/(default)/` (the Italian homepage at `/`), `app/(en)/` and `app/it/` are separate root layouts so each locale renders its own `<html lang>`. All use `components/SiteShell.tsx`. URLs are unaffected by the route groups. `app/admin/` is a fourth root layout without the public header and footer.
 - `components/HomePage.tsx`, `ProcessPage.tsx`, etc. are shared across locales and take a `locale` prop; interactive sections are small client components.
 - `lib/site.ts` holds routes and site config, `lib/seo.ts` page metadata, `lib/projects.ts` / `lib/services.ts` content. `app/sitemap.ts` generates `sitemap.xml` from those.
-- `public/.htaccess` sets security and caching headers for Apache.
+- `components/ui.tsx` holds the shared public primitives (`Container`, `buttonClass`). Brand colours and the page canvas are Tailwind theme tokens in `app/globals.css` (`text-brand-gold`, `bg-canvas`, …). The homepage styles (`app/homepage-reality.css`), legal-page styles and admin styles are imported only where they are used.
+- `lib/csp.ts` defines the Content-Security-Policy, set as a `<meta>` tag by the public and admin layouts; the tests fail on any violation.
+- `public/.htaccess` sets caching headers, the permanent redirects and the headers that are safe for the whole shared web root (it also reaches the sibling apps).
 
 ## Deployment
 
